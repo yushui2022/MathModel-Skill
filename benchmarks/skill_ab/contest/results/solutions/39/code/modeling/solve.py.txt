@@ -1,0 +1,24 @@
+"""轻量复现。仅需标准库和题内两份 CSV，重算三问并写出动作表。"""
+from inputs import OUT, HOURS, read_data, write_csv
+from dispatch import Day, ALL, NORMAL, ZERO, money, tied_normal
+
+
+def main():
+    day = Day(read_data())
+    print("无储能",money(day.bill(ZERO)["cost"]))
+    opt = []
+    for label,scenarios in [("正常日",NORMAL),("三情景",ALL)]:
+        sol = day.solve(scenarios)
+        if sol is None or sol["value"] != day.direct_check(scenarios):
+            raise ArithmeticError("不可行或两种动态规划结果不符")
+        print(label,money(sol["value"]),"并列方案数",sol["ties"])
+        for b in sol["bills"]:
+            print("  ",b["scenario"],"峰值",b["peak"],"账单",money(b["cost"]))
+        opt.append(sol)
+    t = tied_normal(day,opt[0])
+    print("正常日并列方案中三情景可行数",t["feasible"],"其中最小最坏费用",money(t["best_worst"]))
+    write_csv(OUT/"schedule.csv",["hour","normal","robust"],zip(HOURS,*[x["path"] for x in opt],strict=True))
+
+
+if __name__ == "__main__":
+    main()

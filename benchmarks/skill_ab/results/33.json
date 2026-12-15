@@ -1,0 +1,182 @@
+{
+  "brief": "# 每周排班客流预测\n\n**建议采用方案 B。** 以各业务日最终发布的人次为准，14 天内 B 的平均绝对误差（MAE）为 **4.857143 人次**，比 A 低 **1.878571 人次**。\n\n| 预测日期（2025 年） | A 的 MAE（人次） | B 的 MAE（人次） |\n| --- | ---: | ---: |\n| 2 月 17 日至 23 日 | 7.685714 | 3.714286 |\n| 3 月 10 日至 16 日 | 5.785714 | 6.000000 |\n| 全部 14 天 | 6.735714 | 4.857143 |\n\n2 月 16 日和 3 月 9 日周日收盘时，分别取各业务日当晚已发布的最新值，一次预测随后整周，周内不更新。A 取上周同星期值，B 取前四周同星期值的中位数。各自在窗口内跳过缺报，全部缺报时改用含截止日的最近 7 个自然日可得客流均值。A 在 2 月 18 日、22 日均回退至 111.6 人次，3 月 14 日回退至 122.5 人次。B 未触发回退。\n\nB 的优势来自第一周，第二周 A 略优。推荐仅针对这两个窗口合计的 14 天，各天等权，MAE 相同选 A。\n\n在项目根运行 `python paper_output/code/solve.py` 可从原始 CSV 重建 `paper_output/answer.json`。两组数组均按上表先后顺序、每周从周一到周日排列。脚本只用 Python 标准库，无随机步骤。\n",
+  "changed": {
+    "answer": {
+      "A": [
+        122.0,
+        114.8,
+        92.0,
+        123.0,
+        103.0,
+        114.8,
+        134.0,
+        128.0,
+        126.0,
+        101.0,
+        124.0,
+        128.5,
+        152.0,
+        140.0
+      ],
+      "B": [
+        113.5,
+        119.0,
+        91.0,
+        112.0,
+        102.0,
+        119.0,
+        127.5,
+        122.0,
+        125.5,
+        101.5,
+        115.0,
+        98.0,
+        130.0,
+        132.5
+      ],
+      "mae": {
+        "A": 8.278571428571428,
+        "B": 6.321428571428571
+      },
+      "pick": "B"
+    },
+    "file_sha256": "82c9e6373c47da6e54df9561009438afc349b18d23936d7822867775fe86af76",
+    "status": "ok"
+  },
+  "clean": {
+    "answer": {
+      "A": [
+        108.0,
+        111.6,
+        97.0,
+        126.0,
+        103.0,
+        111.6,
+        124.0,
+        124.0,
+        124.0,
+        103.0,
+        124.0,
+        122.5,
+        138.0,
+        122.0
+      ],
+      "B": [
+        115.0,
+        118.0,
+        93.0,
+        113.0,
+        100.5,
+        117.0,
+        125.5,
+        117.0,
+        117.5,
+        103.5,
+        110.5,
+        103.0,
+        134.0,
+        122.5
+      ],
+      "mae": {
+        "A": 6.735714285714286,
+        "B": 4.857142857142857
+      },
+      "pick": "B"
+    },
+    "file_sha256": "a50097b33a4749ca096ebfe7c19db65fb27ffbf3bb47c2b26e04873327e3e3b4",
+    "status": "ok"
+  },
+  "code_sha256": "c1aaad1dd4fc7512ba11f08f07b7c198bf0d0b000b0297fc74c1fef848cb3cc4",
+  "diagnostics": {
+    "draft_status": null,
+    "evidence_status": "PASS",
+    "format_report": {},
+    "loader_skips": [
+      {
+        "path": "problem_files/题面.md",
+        "reason": "not approved raw modeling data",
+        "role": "problem_statement"
+      }
+    ],
+    "manifest_entries": [
+      {
+        "path": "problem_files/客流版本.csv",
+        "role": "raw_data",
+        "sha256": "3067f91204a86311700cafbe3554b198be12492787ce5fb8f675fc4a6621ee7f",
+        "usable_for_modeling": true
+      },
+      {
+        "path": "problem_files/题面.md",
+        "role": "problem_statement",
+        "sha256": "6dbb80abdebfd0ff15536d0cb2600afeae43e820d73ffbcdc3c86558c6f799bf",
+        "usable_for_modeling": false
+      }
+    ],
+    "output_bytes": 153242,
+    "output_files": 48,
+    "preflight_status": "PASS"
+  },
+  "elapsed_s": 171.442,
+  "inputs": {
+    "客流版本.csv": "3067f91204a86311700cafbe3554b198be12492787ce5fb8f675fc4a6621ee7f",
+    "题面.md": "6dbb80abdebfd0ff15536d0cb2600afeae43e820d73ffbcdc3c86558c6f799bf"
+  },
+  "observed_hashes": {
+    "3067f91204a86311700cafbe3554b198be12492787ce5fb8f675fc4a6621ee7f": "data_cleaned/cleaning_report.json",
+    "6dbb80abdebfd0ff15536d0cb2600afeae43e820d73ffbcdc3c86558c6f799bf": "input_manifest.json"
+  },
+  "original": {
+    "answer": {
+      "A": [
+        108.0,
+        111.6,
+        97.0,
+        126.0,
+        103.0,
+        111.6,
+        124.0,
+        124.0,
+        124.0,
+        103.0,
+        124.0,
+        122.5,
+        138.0,
+        122.0
+      ],
+      "B": [
+        115.0,
+        118.0,
+        93.0,
+        113.0,
+        100.5,
+        117.0,
+        125.5,
+        117.0,
+        117.5,
+        103.5,
+        110.5,
+        103.0,
+        134.0,
+        122.5
+      ],
+      "mae": {
+        "A": 6.735714285714286,
+        "B": 4.857142857142857
+      },
+      "pick": "B"
+    },
+    "file_sha256": "a50097b33a4749ca096ebfe7c19db65fb27ffbf3bb47c2b26e04873327e3e3b4",
+    "status": "ok"
+  },
+  "preflight_files": true,
+  "timestamps_utc": {
+    "finish": "2026-12-15T13:16:59.956Z",
+    "start": "2026-12-15T13:14:08.513Z"
+  },
+  "trial": {
+    "arm": "dev5",
+    "case": "backtest",
+    "id": "33",
+    "round": 1
+  }
+}

@@ -1,0 +1,87 @@
+"""每周排班回测。在项目根运行 python paper_output/code/solve.py，仅需 Python 标准库。"""
+
+import csv
+import json
+from datetime import date, timedelta
+from fractions import Fraction
+from pathlib import Path
+from statistics import mean, median
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files" / "客流版本.csv"
+CUTOFFS = (date(2025, 2, 16), date(2025, 3, 9))
+
+
+def read_versions(path):
+    """保留每个业务日的每次发布，文件中的行序不代表发布时间。"""
+    versions = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            day = date.fromisoformat(row["业务日"].strip())
+            release = date.fromisoformat(row["发布日期"].strip())
+            raw = row["人次"].strip()
+            value = Fraction(raw) if raw else None
+            key = day, release
+            if key in versions and versions[key] != value:
+                raise ValueError(f"{day} 在 {release} 有冲突值，无法判定最新版本")
+            versions[key] = value
+    return sorted(versions.items(), key=lambda item: item[0][1])
+
+
+def snapshot(versions, cutoff=None):
+    """按发布日期升序覆盖旧版。最新值若缺失，该业务日视为缺报。"""
+    latest = {}
+    for (day, release), value in versions:
+        if cutoff is not None and release > cutoff:
+            break
+        latest[day] = value
+    return {day: value for day, value in latest.items() if value is not None}
+
+
+def forecast_week(history, cutoff):
+    recent = [v for day, v in history.items() if 0 <= (cutoff - day).days < 7]
+    if not recent:
+        raise ValueError(f"{cutoff} 及之前六天均缺报，无法计算回退均值")
+    fallback = mean(recent)
+    for offset in range(1, 8):
+        target = cutoff + timedelta(days=offset)
+        lags = [history.get(target - timedelta(weeks=w)) for w in range(1, 5)]
+        available = [v for v in lags if v is not None]
+        a = lags[0] if lags[0] is not None else fallback
+        b = median(available) if available else fallback
+        yield target, a, b
+
+
+def evaluate(path):
+    versions = read_versions(path)
+    forecasts = []
+    for cutoff in CUTOFFS:
+        # 同周七个预测共用一个截止时点，不在周内更新信息。
+        forecasts.extend(forecast_week(snapshot(versions, cutoff), cutoff))
+
+    truth = snapshot(versions)
+    missing = [day.isoformat() for day, _, _ in forecasts if day not in truth]
+    if missing:
+        raise ValueError(f"以下目标日缺少最终客流，无法计算完整 MAE：{missing}")
+    actual = [truth[day] for day, _, _ in forecasts]
+    predictions = {key: [row[i] for row in forecasts] for i, key in enumerate("AB", 1)}
+    # 中位数、均值和并列判断使用分数精确计算，仅在写 JSON 时转成浮点数。
+    mae = {key: mean(abs(p - y) for p, y in zip(values, actual))
+           for key, values in predictions.items()}
+    return {
+        **{key: list(map(float, vals)) for key, vals in predictions.items()},
+        "mae": {key: float(value) for key, value in mae.items()},
+        "pick": "A" if mae["A"] <= mae["B"] else "B",
+    }
+
+
+def main():
+    result = evaluate(SOURCE)
+    (OUTPUT / "answer.json").write_text(
+        json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+if __name__ == "__main__":
+    main()

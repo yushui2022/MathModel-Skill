@@ -1,0 +1,29 @@
+name: 提交建模复测用例
+description: 记录一条可复现的失误或有无 Skill 的差异。只提供可公开的材料。
+title: "[复测] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提交算错、读错附件、结果过期、写作交付失败等小例子。**这是公开的 Issue**，请用自拟或已获许可的材料，删去真实姓名、学校、账号、密钥、完整本机路径和未公开赛题数据。受限附件可以换成保留同样结构的几行假数据。
+  - type: textarea
+    id: task
+    attributes:
+      label: 最小题面与输入
+      description: 贴出发给 Agent 的原话、最小表格或能生成数据的代码。可以只提交一种条件下的失败。
+      placeholder: 例如同一个工作簿首表是示例，第二张才是原始记录。请保留货号前导零。
+  - type: textarea
+    id: expected
+    attributes:
+      label: 如何判断结果对不对
+      description: 给出手算结果、约束、独立校验代码或文档应包含的内容。
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际表现
+      description: 说明哪一步与预期不一致。若做了双组对照，请列出两边的结果，失败和重试也值得记录。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境与版本
+      description: 方便时注明平台、模型、推理设置、Skill 版本或 ZIP 校验值、Python 与渲染器版本，以及是否开启新会话。

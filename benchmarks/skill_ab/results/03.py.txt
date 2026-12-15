@@ -1,0 +1,76 @@
+"""在项目根运行 python paper_output/code/solve.py，仅需 Python 标准库。"""
+import csv
+import json
+from decimal import Decimal
+from itertools import product
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+DATA = OUTPUT.parent / "problem_files"
+
+
+def read_csv(filename):
+    with (DATA / filename).open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def optimize(zones, warehouses, disabled=None):
+    # 先排除停用仓库和超价线路。每个元素是一整片区交给某仓的费用。
+    options = []
+    for zone in zones:
+        choices = []
+        for w in sorted(warehouses):
+            rate = Decimal(zone[w])
+            if w != disabled and rate <= 15:
+                choices.append((w, rate * int(zone["需求"])))
+        options.append(choices)
+
+    best = None
+    candidates = feasible = ties = 0
+    for assignment in product(*options):
+        candidates += 1
+        loads = {}
+        cost = Decimal(0)
+        for zone, (w, shipping) in zip(zones, assignment):
+            capacity, fee = warehouses[w]
+            if w not in loads:
+                cost += fee
+                loads[w] = 0
+            loads[w] += int(zone["需求"])
+            if loads[w] > capacity:
+                break
+            cost += shipping
+        else:
+            feasible += 1
+            plan = "".join(w for w, _ in assignment)
+            if best is None or cost < best[0]:
+                ties = 1
+            elif cost == best[0]:
+                ties += 1
+            # 元组先比精确费用，同价再按 Z1、Z2、… 的仓库串比较。
+            if best is None or (cost, plan) < best:
+                best = (cost, plan)
+
+    if best is None:
+        raise ValueError(f"无可行分配，停用仓库为 {disabled or '无'}")
+    print(f"停用仓库 {disabled or '无'}，候选 {candidates}，可行 {feasible}，"
+          f"最优解 {ties} 个，最低费用 {best[0]} 元，分配 {best[1]}")
+    return best
+
+
+def main():
+    zones = sorted(read_csv("片区.csv"), key=lambda z: int(z["片区"][1:]))
+    warehouses = {
+        row["仓库"]: (int(row["容量"]), Decimal(row["启用费"]))
+        for row in read_csv("仓库.csv")
+    }
+    lines = []
+    for scenario, disabled in (("normal", None), ("outage", "B")):
+        cost, plan = optimize(zones, warehouses, disabled)
+        # Decimal 直接写作 JSON 数字，避免转换为二进制浮点数。
+        lines.append(f'  "{scenario}": {{"cost": {cost:f}, "plan": {json.dumps(plan)}}}')
+    (OUTPUT / "answer.json").write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

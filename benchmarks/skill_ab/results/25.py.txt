@@ -1,0 +1,162 @@
+"""在项目根运行 python paper_output/code/solve.py [--report]。依赖 numpy、pandas、scipy。"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import linprog
+from scipy.sparse import eye, hstack
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+DAY, AREA, ID, Y = "日期", "片区", "记录号", "订单量"
+TEMP, RAIN, WEEKEND, EVENT = "预报气温", "降雨", "周末", "活动"
+BASE = "上周同期"
+MODELS = ("无趋势", "完全分区", "分区趋势", "比例趋势", "比例趋势中位数")
+
+
+def load(filename, history):
+    data = pd.read_csv(SOURCE / filename, encoding="utf-8-sig", dtype={ID: str, AREA: str},
+                       keep_default_na=False)
+    data[DAY] = pd.to_datetime(data[DAY], errors="raise")
+    numeric = [TEMP, RAIN, WEEKEND, EVENT] + ([Y] if history else [])
+    data[numeric] = data[numeric].apply(pd.to_numeric, errors="raise")
+    if (data.empty or not np.isfinite(data[numeric].to_numpy(dtype=float)).all()
+            or data[DAY].isna().any() or data[[AREA, ID]].eq("").any().any()
+            or data[ID].duplicated().any() or data.duplicated([DAY, AREA]).any()):
+        raise ValueError(f"{filename} 有缺失、无效数值或重复键")
+    if history and (data[Y] < 0).any():
+        raise ValueError("历史订单量不能为负数")
+    return data.sort_values([DAY, AREA]).reset_index(drop=True)
+
+
+def median_regression(x, y):
+    """最小化绝对误差总和。给定验证集后，WAPE 的分母对各模型相同。"""
+    n, p = x.shape
+    # y - X b = u - v，u、v 非负，b 无符号约束。使用稀疏矩阵节省内存。
+    identity = eye(n, format="csc")
+    result = linprog(np.r_[np.zeros(p), np.ones(2 * n)],
+                     A_eq=hstack((x, identity, -identity), format="csc"), b_eq=y,
+                     bounds=[(None, None)] * p + [(0, None)] * (2 * n), method="highs")
+    if not result.success:
+        raise RuntimeError(result.message)
+    return result.x[:p]
+
+
+def forecast(train, target, model):
+    if target[DAY].min() <= train[DAY].max():
+        raise ValueError("目标日期必须晚于训练截止日期")
+    if model == BASE:
+        # 两周都查截止日之前最后一个同星期几，不用目标期第一周的真实订单。
+        known = train.assign(weekday=train[DAY].dt.day_of_week)
+        table = known.groupby([AREA, "weekday"])[Y].last()
+        keys = pd.MultiIndex.from_arrays([target[AREA], target[DAY].dt.day_of_week])
+        return table.loc[keys].to_numpy(dtype=float)
+
+    means = train.groupby(AREA)[Y].mean()
+    if not target[AREA].isin(means.index).all():
+        raise ValueError("目标片区缺少历史数据")
+    mean_scale = means / max(float(means.mean()), 1.0)
+    origin = train[DAY].min()
+    center = train[TEMP].mean()
+
+    def design(data):
+        zone = (data[AREA].to_numpy()[:, None] == means.index.to_numpy()).astype(float)
+        t = (data[DAY] - origin).dt.days.to_numpy(dtype=float)[:, None]
+        temp = data[[TEMP]].to_numpy(dtype=float) - center
+        rain = data[[RAIN]].to_numpy(dtype=float)
+        terms = [zone, zone * data[[WEEKEND]].to_numpy(), zone * data[[EVENT]].to_numpy()]
+        if model == "完全分区":
+            terms += [temp * zone, rain * zone]
+        else:
+            terms += [temp, rain]
+        if model in ("完全分区", "分区趋势"):
+            terms.append(t * zone)
+        elif model in ("比例趋势", "比例趋势中位数"):
+            # 每个片区的日增长量与训练期日均订单量成比例，所有片区共用一个系数。
+            terms.append(t * data[AREA].map(mean_scale).to_numpy()[:, None])
+        return np.column_stack(terms)
+
+    x, y = design(train), train[Y].to_numpy(dtype=float)
+    if model == "比例趋势中位数":
+        coeff = median_regression(x, y)
+    else:
+        coeff = np.linalg.lstsq(x, y, rcond=None)[0]
+    return np.maximum(0.0, design(target) @ coeff)
+
+
+def validate(history):
+    # 从末日向前划分完整、不重叠的两周窗口。至少留六周用于初次拟合。
+    end = history[DAY].max() + pd.Timedelta(days=1)
+    span = (end - history[DAY].min()).days
+    blocks = min(5, (span - 42) // 14)
+    results = []
+    for k in range(blocks, 0, -1):
+        start = end - pd.Timedelta(days=14 * k)
+        train = history[history[DAY] < start]
+        mask = (history[DAY] >= start) & (history[DAY] < start + pd.Timedelta(days=14))
+        test = history[mask].copy()
+        if test.empty:
+            continue
+        features = test.drop(columns=[Y])
+        test["起点"] = start
+        for name in (BASE,) + MODELS:
+            test[name] = forecast(train, features, name)
+        results.append(test)
+    if not results:
+        return "比例趋势", None
+    scores = pd.concat(results, ignore_index=True)
+    # 留出最近一窗复核。其余窗口按记录合并后比较 WAPE 的分子，基线只用于评估。
+    selection = scores[scores["起点"] < scores["起点"].max()] if len(results) > 1 else scores
+    best = min(MODELS, key=lambda name: (selection[name] - selection[Y]).abs().sum())
+    return best, scores
+
+
+def report(best, scores, future):
+    print("采用", best)
+    if scores is not None:
+        def wape(d, name):
+            return (d[name] - d[Y]).abs().sum() / d[Y].sum() if d[Y].sum() else np.nan
+
+        print("各窗口和合并 WAPE", BASE, *MODELS)
+        windows = [(start.date(), part) for start, part in scores.groupby("起点")]
+        if len(windows) > 1:
+            windows.append(("选模合并", scores[scores["起点"] < scores["起点"].max()]))
+        for label, d in windows + [("全部合并", scores)]:
+            print(label, *(f"{wape(d, name):.5%}" for name in (BASE,) + MODELS))
+        for label, d in [("全部", scores), *scores.groupby(AREA),
+                         ("活动", scores[scores[EVENT] == 1]),
+                         ("降雨", scores[scores[RAIN] == 1])]:
+            if d.empty:
+                continue
+            e = d[best] - d[Y]
+            print(label, len(d), "实际合计", d[Y].sum(), "基线绝对误差和",
+                  (d[BASE] - d[Y]).abs().sum(), "绝对误差和", round(e.abs().sum(), 5),
+                  "WAPE", f"{wape(d, best):.4%}", "平均预测减实际", round(e.mean(), 4),
+                  "实际减预测的90%分位", round((-e).quantile(.9), 4))
+    print("分周预测")
+    weeks = (future[DAY] - future[DAY].min()).dt.days // 7 + 1
+    print(future.groupby([weeks, AREA])["预测"].sum().unstack().to_string())
+    print("逐日预测")
+    print(future.pivot(index=DAY, columns=AREA, values="预测").to_string())
+    print("总量", future["预测"].sum())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", action="store_true", help="打印回测和预测汇总")
+    args = parser.parse_args()
+    history = load("历史.csv", True)
+    future = load("未来.csv", False)
+    best, scores = validate(history)
+    future["预测"] = forecast(history, future, best)
+    pred = dict(zip(future[ID], future["预测"].astype(float)))
+    payload = json.dumps({"pred": pred}, ensure_ascii=False, allow_nan=False, indent=2)
+    (OUTPUT / "answer.json").write_text(payload + "\n", encoding="utf-8")
+    if args.report:
+        report(best, scores, future)
+
+
+if __name__ == "__main__":
+    main()

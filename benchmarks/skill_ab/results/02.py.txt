@@ -1,0 +1,96 @@
+"""从原始 CSV 穷举整批配送方案。仅使用 Python 标准库，无随机步骤。"""
+import csv
+import json
+from decimal import Decimal, InvalidOperation
+from itertools import product
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DEPOTS = "ABCD"
+ZONES = tuple(f"Z{i}" for i in range(1, 8))
+LIMIT = Decimal("15")
+
+
+def read_table(path, key, ids, columns):
+    """按标识取数，CSV 行序和列序均不决定方案顺序。"""
+    rows = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        if not {key, *columns}.issubset(reader.fieldnames or []):
+            raise ValueError(f"{path.name} 缺少必需列")
+        for row in reader:
+            name = (row[key] or "").strip()
+            if name in rows or name not in ids:
+                raise ValueError(f"{path.name} 标识重复或未知：{name}")
+            values = {}
+            for col in columns:
+                try:
+                    value = Decimal(row[col] or "")
+                except InvalidOperation as exc:
+                    raise ValueError(f"{name} 的 {col} 不是数值") from exc
+                if not value.is_finite() or value < 0:
+                    raise ValueError(f"{name} 的 {col} 必须为非负有限数")
+                if col in ("需求", "容量"):
+                    if value != value.to_integral_value():
+                        raise ValueError(f"{name} 的 {col} 应为整数箱")
+                    value = int(value)
+                values[col] = value
+            rows[name] = values
+    if set(rows) != set(ids):
+        raise ValueError(f"{path.name} 缺少 {sorted(set(ids) - set(rows))}")
+    return rows
+
+
+def load(warehouse_file, zone_file):
+    warehouses = read_table(warehouse_file, "仓库", tuple(DEPOTS), ("容量", "启用费"))
+    zones = read_table(zone_file, "片区", ZONES, ("需求", *DEPOTS))
+    return warehouses, zones
+
+
+def optimize(warehouses, zones, outage):
+    allowed = [w for w in DEPOTS if not (outage and w == "B")]
+    choices = [[w for w in allowed if zones[z][w] <= LIMIT] for z in ZONES]
+    freight = [{w: zones[z]["需求"] * zones[z][w] for w in options}
+               for z, options in zip(ZONES, choices)]
+    best = None
+    candidates = feasible = tied = 0
+    for assignment in product(*choices):
+        candidates += 1
+        loads = dict.fromkeys(DEPOTS, 0)
+        for z, w in zip(ZONES, assignment):
+            loads[w] += zones[z]["需求"]
+        if any(loads[w] > warehouses[w]["容量"] for w in allowed):
+            continue
+        feasible += 1
+        shipping = sum(row[w] for row, w in zip(freight, assignment))
+        fixed = sum(warehouses[w]["启用费"] for w in sorted(set(assignment)))
+        cost = shipping + fixed
+        key = (cost, "".join(assignment))
+        if best is None or cost < best[0]:
+            tied = 0
+        if best is None or key < best:
+            best = key
+            detail = dict(loads=loads, shipping=shipping, fixed=fixed)
+        if cost == best[0]:
+            tied += 1
+    if best is None:
+        scenario = "B 仓停用" if outage else "正常"
+        raise ValueError(f"{scenario}情景没有可行的整批分配方案")
+    detail.update(candidates=candidates, feasible=feasible, tied=tied)
+    return best, detail
+
+
+def main():
+    data = ROOT / "problem_files"
+    warehouses, zones = load(data / "仓库.csv", data / "片区.csv")
+    entries = []
+    for scenario, outage in (("normal", False), ("outage", True)):
+        (cost, plan), _ = optimize(warehouses, zones, outage)
+        # 直接写十进制数字，避免先转二进制浮点数再序列化。
+        entries.append(f'  "{scenario}": {{"cost": {cost:f}, "plan": {json.dumps(plan)}}}')
+    output = ROOT / "paper_output" / "answer.json"
+    output.write_text("{\n" + ",\n".join(entries) + "\n}\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

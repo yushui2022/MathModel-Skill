@@ -1,0 +1,74 @@
+"""生鲜配送。仅用标准库，从两张原始 CSV 重新枚举两个情景。"""
+import csv
+import json
+from decimal import Decimal
+from itertools import product
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+DATA = OUTPUT.parent / "problem_files"
+ZONES = tuple(f"Z{i}" for i in range(1, 8))
+WAREHOUSES = "ABCD"
+
+
+def read_rows(name, key, expected):
+    """按标识关联，防止表格换行次序影响分配串。"""
+    with (DATA / name).open(encoding="utf-8-sig", newline="") as file:
+        rows = list(csv.DictReader(file))
+    mapping = {row[key].strip(): row for row in rows}
+    if set(mapping) != set(expected) or len(rows) != len(mapping):
+        raise ValueError(f"{name} 的{key}编号缺失、重复或超出范围")
+    return mapping
+
+
+def load_data():
+    warehouses = read_rows("仓库.csv", "仓库", WAREHOUSES)
+    zones = read_rows("片区.csv", "片区", ZONES)
+    capacity = {w: int(row["容量"]) for w, row in warehouses.items()}
+    fixed = {w: Decimal(row["启用费"]) for w, row in warehouses.items()}
+    demand = {z: int(row["需求"]) for z, row in zones.items()}
+    price = {(z, w): Decimal(zones[z][w]) for z in ZONES for w in WAREHOUSES}
+    if min(*capacity.values(), *demand.values()) < 0:
+        raise ValueError("容量和需求必须为非负箱数")
+    if not all(v.is_finite() for v in (*fixed.values(), *price.values())):
+        raise ValueError("配送费和启用费必须为有限数")
+    return capacity, fixed, demand, price
+
+
+def feasible_plans(data, outage):
+    """逐一列出符合线路、停仓及容量限制的 (总费用, 分配串)。"""
+    capacity, fixed, demand, price = data
+    available = [w for w in WAREHOUSES if not (outage and w == "B")]
+    choices = [[w for w in available if price[z, w] <= 15] for z in ZONES]
+    for assignment in product(*choices):
+        load = {}
+        shipping = Decimal(0)
+        for z, w in zip(ZONES, assignment):
+            load[w] = load.get(w, 0) + demand[z]
+            if load[w] > capacity[w]:
+                break  # 后续片区不会减少已分配的箱数
+            shipping += demand[z] * price[z, w]
+        else:
+            yield shipping + sum(fixed[w] for w in load), "".join(assignment)
+
+
+def solve(data, outage):
+    # 元组先比较精确费用，再按 Z1…Z7 的仓库串比较字典序。
+    best = min(feasible_plans(data, outage), default=None)
+    if best is None:
+        scenario = "B 仓停用" if outage else "正常"
+        raise ValueError(f"{scenario}情景没有可行的整批分配")
+    cost, plan = best
+    number = int(cost) if cost == cost.to_integral_value() else float(cost)
+    return {"cost": number, "plan": plan}
+
+
+def main():
+    data = load_data()
+    result = {"normal": solve(data, False), "outage": solve(data, True)}
+    text = json.dumps(result, indent=2, allow_nan=False) + "\n"
+    (OUTPUT / "answer.json").write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

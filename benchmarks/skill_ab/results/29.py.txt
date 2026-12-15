@@ -1,0 +1,83 @@
+"""按每周日收盘可见的客流版本回测。仅使用 Python 标准库，不涉及随机抽样。"""
+import csv
+import json
+from datetime import date, timedelta
+from fractions import Fraction
+from pathlib import Path
+from statistics import mean, median
+
+ROOT = Path(__file__).resolve().parents[2]
+CUTOFFS = (date(2025, 2, 16), date(2025, 3, 9))
+DAY = timedelta(days=1)
+WEEK = 7 * DAY
+
+
+def load_versions(path):
+    """先按业务日与发布日期索引。源文件可以乱序，允许相同记录重复。"""
+    versions = {}
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        for row in csv.DictReader(source):
+            day = date.fromisoformat(row["业务日"].strip())
+            release = date.fromisoformat(row["发布日期"].strip())
+            raw = row["人次"].strip()
+            count = None if raw.lower() in {"", "na", "nan", "null"} else Fraction(raw)
+            reports = versions.setdefault(day, {})
+            if release in reports and reports[release] != count:
+                raise ValueError(f"{day} 在 {release} 有冲突发布，无法确定先后")
+            reports[release] = count
+    return versions
+
+
+def snapshot(versions, cutoff):
+    """先筛选可见的发布，再在每个业务日选最新版本。空值不视作零客流。"""
+    values = {}
+    for day, reports in versions.items():
+        latest = max((r for r in reports if r <= cutoff), default=None)
+        if latest is not None and reports[latest] is not None:
+            values[day] = reports[latest]
+    return values
+
+
+def forecast_week(versions, cutoff):
+    visible = snapshot(versions, cutoff)
+    recent = [visible[d] for d in (cutoff - i * DAY for i in range(7)) if d in visible]
+    if not recent:
+        raise ValueError(f"{cutoff} 及此前六天没有可得客流，无法按题意回退")
+    fallback = mean(recent)
+    for step in range(1, 8):
+        target = cutoff + step * DAY
+        past = [target - i * WEEK for i in range(1, 5)]
+        available = [visible[d] for d in past if d in visible]
+        a = visible.get(past[0], fallback)
+        b = median(available) if available else fallback
+        yield target, a, b
+
+
+def evaluate(versions):
+    predictions = [row for cutoff in CUTOFFS for row in forecast_week(versions, cutoff)]
+    # 完成预测后才读取各业务日最终值，仅用于评分。
+    truth = snapshot(versions, date.max)
+    missing = [str(d) for d, _, _ in predictions if d not in truth]
+    if missing:
+        raise ValueError(f"待评估业务日缺少最终值，无法计算完整 MAE：{missing}")
+
+    # 全程用有理数，尤其避免循环小数在两方案并列时影响选择。
+    scores = {}
+    answer = {}
+    for index, name in enumerate(("A", "B"), start=1):
+        scores[name] = mean(abs(row[index] - truth[row[0]]) for row in predictions)
+        answer[name] = [float(row[index]) for row in predictions]
+    answer["mae"] = {key: float(value) for key, value in scores.items()}
+    answer["pick"] = "A" if scores["A"] <= scores["B"] else "B"
+    return answer
+
+
+def main():
+    data = load_versions(ROOT / "problem_files" / "客流版本.csv")
+    answer = evaluate(data)
+    target = ROOT / "paper_output" / "answer.json"
+    target.write_text(json.dumps(answer, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

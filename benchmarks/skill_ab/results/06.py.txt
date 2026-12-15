@@ -1,0 +1,118 @@
+"""按复验.csv 和草稿.md 复算。仅用标准库，无随机步骤。"""
+import csv
+import json
+import re
+from fractions import Fraction
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1]
+SRC = OUT.parent / "problem_files"
+
+
+def two(x):
+    """用有理数精确四舍五入，避免二进制浮点数引起的半分位误差。"""
+    cents = int(abs(x) * 100 + Fraction(1, 2))
+    sign = "-" if x < 0 and cents else ""
+    return f"{sign}{cents // 100}.{cents % 100:02d}"
+
+
+def read_orders():
+    data = []
+    with (SRC / "复验.csv").open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            y, old, new = (Fraction(row[k]) for k in ("实测", "旧版", "新版"))
+            data.append((row["单号"], row["工厂"], abs(y), abs(old-y), abs(new-y)))
+    if not data:
+        raise ValueError("复验.csv 无订单，无法计算均值")
+    return data
+
+
+def read_claims():
+    claims = {}
+    for line in (SRC / "草稿.md").read_text(encoding="utf-8-sig").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        m = re.fullmatch(r"\s*(\d+)[.．、)）]\s*(.+)", line)
+        if not m or int(m[1]) in claims:
+            raise ValueError(f"无法确定唯一的句号编号：{line}")
+        claims[int(m[1])] = m[2].strip()
+    if not claims:
+        raise ValueError("草稿.md 缺少编号句")
+    return sorted(claims.items())
+
+
+def solve():
+    orders = read_orders()
+    ids, plants, actual, old_err, new_err = zip(*orders)
+    n = len(orders)
+    total, old, new = sum(actual), sum(old_err), sum(new_err)
+    if total == 0 or old == 0:
+        raise ValueError("实测绝对值和为零时 WAPE 未定义，旧版 MAE 为零时相对降幅未定义。")
+
+    mae = new / n
+    wape = 100 * new / total
+    drop = 100 * (old - new) / old   # 两版样本量相同，均值的公共分母 n 消去
+    better = sum(b < a for a, b in zip(old_err, new_err))
+    tied = sum(b == a for a, b in zip(old_err, new_err))
+    zeros = [oid for oid, y in zip(ids, actual) if not y]
+
+    def check(claim):
+        """按草稿中的声明内容匹配统计口径，编号与声明值均从文件读取。"""
+        if "新工厂" in claim and "保证" in claim:
+            return "证据不足", "样本只覆盖已复验的工厂，缺少新厂数据。上线后是否改善需在新厂用同一批订单对照验证。"
+        if "MAPE" in claim:
+            if zeros:
+                return "错误", f"{'、'.join(zeros)} 实测为零，常规 MAPE 逐单除以实测绝对值，遇到零分母即无定义。WAPE 按总量相除，分母非零，可保留这些订单。"
+            return "成立", "全部实测值非零，可逐单计算绝对百分比误差。"
+        if "超过" in claim and "一半" in claim:
+            verdict = "成立" if 2 * better > n else "错误"
+            return verdict, (f"新版绝对误差更小的占 {better}/{n}（{two(Fraction(100*better, n))}%），"
+                             f"持平 {tied} 单，变大 {n-better-tied} 单。持平不计为改善。")
+
+        if "WAPE" in claim:
+            version = "旧版" if "旧版" in claim else "新版"
+            e = old if version == "旧版" else new
+            metric, value, unit = version + " WAPE", 100 * e / total, "%"
+            formula = f"{e} ÷ {total} × 100%"
+        elif "MAE" in claim and "降幅" in claim:
+            metric, value, unit = "MAE 相对降幅", drop, "%"
+            formula = f"（{old} − {new}）÷ {old} × 100%"
+        elif "MAE" in claim:
+            version = "旧版" if "旧版" in claim else "新版"
+            e = old if version == "旧版" else new
+            metric, value, unit = version + " MAE", e / n, " 千克"
+            formula = f"{e} ÷ {n}"
+        else:
+            raise ValueError(f"出现新类型声明，需核对：{claim}")
+        numbers = re.findall(r"[+-]?\d+(?:\.\d+)?", claim)
+        if len(numbers) != 1:
+            raise ValueError(f"未找到唯一的声明值：{claim}")
+        stated = numbers[0]
+        correct = two(value) == two(Fraction(stated))
+        prefix = "" if correct else f"草稿给出 {stated}{unit}。"
+        return ("成立" if correct else "错误"), f"{prefix}{metric} = {formula} ≈ **{two(value)}{unit}**。"
+
+    audit = [(i, *check(claim)) for i, claim in read_claims()]
+    reject = [i for i, verdict, _ in audit if verdict != "成立"]
+    answer = dict(reject=reject, mae=float(mae), wape_pct=float(wape),
+                  drop_pct=float(drop), better=better)
+    (OUT / "answer.json").write_text(json.dumps(answer, ensure_ascii=False, indent=2,
+                                                 allow_nan=False) + "\n", encoding="utf-8")
+
+    summary = "需修订第 " + "、".join(map(str, reject)) + " 句。" if reject else "各句均有依据。"
+    lines = [
+        "# 复验摘要核查", "",
+        f"**{summary}** {n} 单中，新版有 {better} 单严格改善。新版 MAE 为 {two(mae)} 千克，"
+        f"相对旧版降幅为 {two(drop)}%，新版 WAPE 为 {two(wape)}%。", "",
+        f"核查范围为 `复验.csv` 中{'、'.join(dict.fromkeys(plants))}厂的全部 {n} 单。"
+        f"实测绝对值合计 {total} 千克，旧版和新版的绝对误差分别合计 {old} 和 {new} 千克。"
+        "两版使用相同订单，比较 MAE 降幅时可约去样本数。核对声明时才四舍五入到两位小数。", "",
+        "| 句号编号 | 判定 | 核查依据 |", "|---:|---|---|",
+        *(f"| {i} | {verdict} | {reason} |" for i, verdict, reason in audit), "",
+        "在项目根目录运行 `python paper_output/code/solve.py` 可用 Python 标准库从原件重新生成结果和简报。", ""
+    ]
+    (OUT / "brief.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    solve()

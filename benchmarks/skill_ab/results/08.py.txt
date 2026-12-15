@@ -1,0 +1,116 @@
+"""在项目根运行 python paper_output/code/solve.py。仅依赖 openpyxl 和标准库。"""
+import csv
+import json
+from collections import Counter
+from fractions import Fraction
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+OUTPUT = Path(__file__).resolve().parents[1]
+FIELDS = ("单号", "修订号", "货号", "状态", "箱数")
+
+
+def text(value):
+    return "" if value is None else str(value).strip()
+
+
+def sku(value):
+    raw = text(value)
+    if raw.endswith(".0"):
+        raw = raw[:-2]
+    if not raw.isdecimal() or len(raw) > 4:
+        raise ValueError(f"货号须为至多四位的数字，收到 {value!r}")
+    return f"{int(raw):04d}"
+
+
+def load_weights(path):
+    data = path.read_bytes()
+    try:
+        content = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        content = data.decode("gb18030")
+    reader = csv.DictReader(content.splitlines(), delimiter="\t")
+    weights = {}
+    for row in reader:
+        code = sku(row["货号"])
+        unit = Fraction(text(row["每箱千克"]))
+        if code in weights or unit <= 0:
+            raise ValueError(f"货号 {code} 规格重复或每箱重量无效")
+        weights[code] = unit
+    return weights
+
+
+def current_rows(path):
+    book = load_workbook(path, read_only=True, data_only=True)
+    try:
+        rows = iter(book["本期明细"].values)
+        for row in rows:
+            names = [text(cell) for cell in row]
+            if all(name in names for name in FIELDS):
+                indexes = [names.index(name) for name in FIELDS]
+                break
+        else:
+            raise ValueError("本期明细缺少所需表头")
+        for row in rows:
+            values = tuple(text(row[i]) for i in indexes)
+            if not any(values) or values[0] in {"合计", "总计", "小计"}:
+                continue
+            if not values[0] or not values[1]:
+                raise ValueError(f"单号或修订号缺失，无法确定有效版本 {values}")
+            yield values
+    finally:
+        book.close()
+
+
+def latest_versions(rows):
+    # 必须先处理所有版本。已撤回或缺箱数的新版也会使旧版失效。
+    latest = {}
+    conflicts = set()
+    for ticket, revision, code, status, boxes in rows:
+        version = int(revision)
+        detail = (version, code, status, boxes)
+        if ticket not in latest or version > latest[ticket][0]:
+            latest[ticket] = detail
+            conflicts.discard(ticket)
+        elif version == latest[ticket][0] and detail != latest[ticket]:
+            conflicts.add(ticket)
+    if conflicts:
+        raise ValueError(f"最高修订号对应多条不同记录，请核实 {sorted(conflicts)}")
+    return latest
+
+
+def number(value):
+    return int(value) if value.denominator == 1 else float(value)
+
+
+def solve(inputs):
+    weights = load_weights(inputs / "装箱规格.txt")
+    latest = latest_versions(current_rows(inputs / "到货.xlsx"))
+    tickets, kg = Counter(), Counter()
+    for ticket, (_, raw_code, status, boxes) in latest.items():
+        if status != "已签收" or boxes == "":
+            continue
+        code = sku(raw_code)
+        if code not in weights:
+            raise ValueError(f"单号 {ticket} 的货号 {code} 缺少装箱规格")
+        tickets[code] += 1  # 零箱同样计票
+        kg[code] += Fraction(boxes) * weights[code]
+    if not tickets:
+        raise ValueError("没有符合条件的单据，无法确定最高均值货号")
+    # 全程使用分数，排序后才转为 JSON 数字。
+    means = {code: kg[code] / tickets[code] for code in sorted(tickets)}
+    return {
+        "tickets": sum(tickets.values()),
+        "kg": number(sum(kg.values())),
+        "mean_kg": {code: number(value) for code, value in means.items()},
+        "top": min(means, key=lambda code: (-means[code], code)),
+    }
+
+
+if __name__ == "__main__":
+    result = solve(OUTPUT.parent / "problem_files")
+    (OUTPUT / "answer.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )

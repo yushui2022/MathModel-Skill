@@ -1,0 +1,4 @@
+# Offline re-scoring and grader tests. Solver environments need additional packages.
+openpyxl==3.1.5
+lxml>=5,<7
+pypdf>=5,<7

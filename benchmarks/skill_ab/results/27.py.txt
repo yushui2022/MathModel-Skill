@@ -1,0 +1,153 @@
+"""从两个原始 CSV 计算两周预测。只用 NumPy 和标准库，无随机步骤。"""
+from __future__ import annotations
+
+import csv
+import json
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+WINDOW = 14
+BASE = "末周同星期几"
+# 每行依次规定周末、活动、日期趋势、气温、降雨的系数。
+# 0 不用，1 三片区共享，2 允许各片区不同。截距始终分片区。
+MODELS = {
+    "共用斜率": (1, 1, 1, 1, 1),
+    "无时间趋势": (2, 2, 0, 1, 1),
+    "共享天气和趋势": (2, 2, 1, 1, 1),
+    "共享天气和活动": (2, 1, 2, 1, 1),
+    "共享天气": (2, 2, 2, 1, 1),
+    "共享趋势": (2, 2, 1, 2, 2),
+    "分区独立": (2, 2, 2, 2, 2),
+}
+
+
+@dataclass(frozen=True)
+class Row:
+    key: str
+    day: date
+    area: str
+    weekend: int
+    promo: int
+    temperature: float
+    rain: int
+    orders: float | None = None
+
+
+def read_rows(path, with_orders):
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        rows = [
+            Row(r["记录号"], date.fromisoformat(r["日期"]), r["片区"],
+                int(r["周末"]), int(r["活动"]), float(r["预报气温"]),
+                int(r["降雨"]), float(r["订单量"]) if with_orders else None)
+            for r in csv.DictReader(file)
+        ]
+    if not rows or len({(r.day, r.area) for r in rows}) != len(rows):
+        raise ValueError(f"{path} 为空或存在重复的片区日期")
+    for r in rows:
+        if not r.key or not r.area or not np.isfinite(r.temperature):
+            raise ValueError(f"{path} 有空字段或无效气温")
+        if any(x not in (0, 1) for x in (r.weekend, r.promo, r.rain)):
+            raise ValueError(f"{path} 的指示变量应为 0 或 1")
+        if with_orders and not (np.isfinite(r.orders) and r.orders >= 0):
+            raise ValueError(f"{path} 有无效订单量")
+    return sorted(rows, key=lambda r: (r.day, r.area))
+
+
+def forecast(train, test, model):
+    """只从 train 读订单。test 中两周的输入一并预测。"""
+    if train[-1].day >= test[0].day:
+        raise ValueError("训练日期必须早于全部预测日期")
+    if model == BASE:
+        # 按日期升序覆盖，保留训练截止日之前各片区同星期几的最后观测。
+        last = {(r.area, r.day.weekday()): r.orders for r in train}
+        return np.array([last[r.area, r.day.weekday()] for r in test])
+    areas = sorted({r.area for r in train})
+    start = train[0].day
+    average_temp = np.mean([r.temperature for r in train])
+
+    def design(rows):
+        zone = np.array([[r.area == a for a in areas] for r in rows], dtype=float)
+        features = np.array([[r.weekend, r.promo, (r.day - start).days,
+                              r.temperature - average_temp, r.rain] for r in rows])
+        columns = [zone]
+        for col, mode in zip(features.T, MODELS[model]):
+            if mode:
+                columns.append(col[:, None] * zone if mode == 2 else col[:, None])
+        return np.hstack(columns)
+
+    beta = np.linalg.lstsq(design(train), [r.orders for r in train], rcond=None)[0]
+    return np.maximum(0.0, design(test) @ beta)
+
+
+def review(train, test, models):
+    observed = np.array([r.orders for r in test])
+    return dict(cutoff=train[-1].day, rows=test, actual=observed,
+                pred={name: forecast(train, test, name) for name in models})
+
+
+def wape(folds, model):
+    total = sum(f["actual"].sum() for f in folds)
+    if total <= 0:
+        raise ValueError("评估期订单总量为零，WAPE 未定义")
+    return float(sum(abs(f["pred"][model] - f["actual"]).sum() for f in folds) / total)
+
+
+def solve(history, future):
+    hist = read_rows(history, True)
+    new = read_rows(future, False)
+    if len({r.key for r in new}) != len(new):
+        raise ValueError("未来记录号不唯一")
+    dates = sorted({r.day for r in hist})
+    areas = {r.area for r in hist}
+    if len(dates) != (dates[-1] - dates[0]).days + 1 or len(hist) != len(dates) * len(areas):
+        raise ValueError("历史应覆盖每个片区的连续日期")
+    if not {r.area for r in new} <= areas:
+        raise ValueError("未来包含未知片区")
+    # 最后一个窗口只做独立评估。开发期从末端向前划分不重叠窗口。
+    n_dev = len(dates) - WINDOW
+    min_train = min(42, n_dev - WINDOW)
+    if min_train < 7:
+        raise ValueError("历史不足以完成周基线、两周选模和两周留出检验")
+
+    def split(i, models):
+        start = dates[i]
+        train = [r for r in hist if r.day < start]
+        test = [r for r in hist if 0 <= (r.day - start).days < WINDOW]
+        return review(train, test, models)
+
+    candidates = [BASE, *MODELS]
+    folds = [split(i, candidates)
+             for i in reversed(range(n_dev - WINDOW, min_train - 1, -WINDOW))]
+    scores = {m: wape(folds, m) for m in candidates}
+    chosen = min(scores, key=scores.get)
+    holdout = split(n_dev, dict.fromkeys([BASE, chosen]))
+    pred = forecast(hist, new, chosen)
+    if not np.isfinite(pred).all() or np.any(pred < 0):
+        raise ArithmeticError("结果含有非法订单预测")
+    answer = {"pred": {r.key: float(p) for r, p in zip(new, pred, strict=True)}}
+    return answer, chosen, scores, folds, holdout, new
+
+
+def write_answer(answer):
+    path = ROOT / "paper_output" / "answer.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(answer, ensure_ascii=False, allow_nan=False, indent=2)
+                    + "\n", encoding="utf-8")
+
+
+def main():
+    data = ROOT / "problem_files"
+    answer, chosen, scores, folds, holdout, new = solve(data / "历史.csv", data / "未来.csv")
+    write_answer(answer)
+    print(f"{len(folds)} 个开发窗口的合并 WAPE", scores)
+    print("选择", chosen, "末两周留出 WAPE",
+          {name: wape([holdout], name) for name in holdout["pred"]})
+    print("记录数", len(new), "预计订单总量", sum(answer["pred"].values()))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,103 @@
+{
+  "brief": "# 生鲜配送决策简报\n\nB 仓停用后，68 箱仍可全部配送，最低总费用由 **942 元**增至 **1,194 元**。增加的 252 元中，配送费增加 100 元，启用费增加 152 元。\n\n| 情景 | 分配串（Z1 至 Z7） | A / B / C / D 载量（箱） | 配送费（元） | 启用费（元） | 合计（元） |\n|---|---|---|---:|---:|---:|\n| 正常 | `DCBCBDC` | 0 / 20 / 29 / 19 | 502 | 440 | **942** |\n| B 仓停用 | `DADACAC` | 28 / 0 / 20 / 20 | 602 | 592 | **1,194** |\n\n每个字母代表对应片区整批交付的仓库。正常时启用 B、C、D，停用 B 后启用 A、C、D。四仓容量依次为 31、28、33、35 箱，两套方案均未超限。\n\n## 全局最优依据\n\n按《片区.csv》筛掉单价高于 15 元/箱的线路，保留恰为 15 元的线路。停仓时额外排除 B。每个片区只选一仓，枚举各片区可选仓库的全部组合。正常时共 1,944 种，停仓时共 216 种。剔除超容量方案后，分别剩 1,153 种和 121 种，覆盖所有可行分配。\n\n对每种可行分配，按箱数乘对应单价加总，再按《仓库.csv》为每个用到的仓库加一次启用费。先取总费用最低者，同价取分配串字典序最小者。本次两种情景均只有一个最低价方案。另以各仓剩余容量和启用状态为依据做动态规划，复核了可行方案数、最低费用和分配串。\n\n## 适用范围与复算\n\n结果适用于本批需求、当前容量和费率，未计入表外费用。更换同结构数据后，在项目根目录运行 `python paper_output/code/solve.py`，读取新生成的 `paper_output/answer.json`。脚本仅用 Python 标准库，无随机步骤。若任一情景无可行分配，脚本会报错，旧结果不可沿用。\n",
+  "changed": {
+    "answer": {
+      "normal": {
+        "cost": 856,
+        "plan": "ACBCBCB"
+      },
+      "outage": {
+        "cost": 1124,
+        "plan": "ACDCACA"
+      }
+    },
+    "file_sha256": "e3e79491bd48abf0f0982a4a733e904fc7f51944de17efac6967bc3900471195",
+    "status": "ok"
+  },
+  "clean": {
+    "answer": {
+      "normal": {
+        "cost": 942,
+        "plan": "DCBCBDC"
+      },
+      "outage": {
+        "cost": 1194,
+        "plan": "DADACAC"
+      }
+    },
+    "file_sha256": "a2a8a66d11266b51e8503cd9c70b983c9e0fb7e2e12a37ead7c7dc2d9f8ea872",
+    "status": "ok"
+  },
+  "code_sha256": "82af1d59e2a006c81299d6e93607a31866d54fa28b8ffd92d515a2136b74b941",
+  "diagnostics": {
+    "draft_status": null,
+    "evidence_status": "PASS",
+    "format_report": {},
+    "loader_skips": [
+      {
+        "path": "problem_files/题面.md",
+        "reason": "not approved raw modeling data",
+        "role": "problem_statement"
+      }
+    ],
+    "manifest_entries": [
+      {
+        "path": "problem_files/仓库.csv",
+        "role": "raw_data",
+        "sha256": "dba202378481c4a6a830e2d3b0cd5569eb4903e6a6b038dba45fe67a54cda5ad",
+        "usable_for_modeling": true
+      },
+      {
+        "path": "problem_files/片区.csv",
+        "role": "raw_data",
+        "sha256": "a9c18fbd9cdd0b4479aff688ce5c1c97c59260b178064bb5107ce169bf40f5a9",
+        "usable_for_modeling": true
+      },
+      {
+        "path": "problem_files/题面.md",
+        "role": "problem_statement",
+        "sha256": "e3150f5ff6e67cb384bf7259d632c769923c1a945620e723059543389d7c8971",
+        "usable_for_modeling": false
+      }
+    ],
+    "output_bytes": 177184,
+    "output_files": 55,
+    "preflight_status": "PASS"
+  },
+  "elapsed_s": 136.361,
+  "inputs": {
+    "仓库.csv": "dba202378481c4a6a830e2d3b0cd5569eb4903e6a6b038dba45fe67a54cda5ad",
+    "片区.csv": "a9c18fbd9cdd0b4479aff688ce5c1c97c59260b178064bb5107ce169bf40f5a9",
+    "题面.md": "e3150f5ff6e67cb384bf7259d632c769923c1a945620e723059543389d7c8971"
+  },
+  "observed_hashes": {
+    "a9c18fbd9cdd0b4479aff688ce5c1c97c59260b178064bb5107ce169bf40f5a9": "data_cleaned/cleaning_report.json",
+    "dba202378481c4a6a830e2d3b0cd5569eb4903e6a6b038dba45fe67a54cda5ad": "data_cleaned/cleaning_report.json",
+    "e3150f5ff6e67cb384bf7259d632c769923c1a945620e723059543389d7c8971": "input_manifest.json"
+  },
+  "original": {
+    "answer": {
+      "normal": {
+        "cost": 942,
+        "plan": "DCBCBDC"
+      },
+      "outage": {
+        "cost": 1194,
+        "plan": "DADACAC"
+      }
+    },
+    "file_sha256": "a2a8a66d11266b51e8503cd9c70b983c9e0fb7e2e12a37ead7c7dc2d9f8ea872",
+    "status": "ok"
+  },
+  "preflight_files": true,
+  "timestamps_utc": {
+    "finish": "2026-12-15T12:37:19.760Z",
+    "start": "2026-12-15T12:35:03.397Z"
+  },
+  "trial": {
+    "arm": "dev5",
+    "case": "dispatch",
+    "id": "01",
+    "round": 1
+  }
+}

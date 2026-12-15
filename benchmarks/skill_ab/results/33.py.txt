@@ -1,0 +1,78 @@
+"""从原始客流发布记录重建两个周日快照，比较两种整周预测。仅使用标准库。"""
+
+import csv
+import json
+from datetime import date, timedelta
+from fractions import Fraction
+from pathlib import Path
+from statistics import mean, median
+
+
+ROOT = Path(__file__).resolve().parents[2]
+CUTOFFS = (date(2025, 2, 16), date(2025, 3, 9))
+
+
+def read_versions(path):
+    """按业务日和发布日期索引，保留历史版本，不依赖 CSV 行序。"""
+    history = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            day = date.fromisoformat(row["业务日"].strip())
+            released = date.fromisoformat(row["发布日期"].strip())
+            raw = row["人次"].strip()
+            value = None if raw.lower() in ("", "na", "nan", "null") else Fraction(raw)
+            versions = history.setdefault(day, {})
+            if released in versions and versions[released] != value:
+                raise ValueError(f"{day} 在 {released} 有冲突的发布值，无法判断版本顺序")
+            versions[released] = value
+    return history
+
+
+def snapshot(history, cutoff):
+    """截止日当天发布的记录也可见，最新版本为空时视为缺报。"""
+    visible = {}
+    for day, versions in history.items():
+        if day > cutoff:
+            continue
+        last = max((d for d in versions if d <= cutoff), default=None)
+        if last is not None and versions[last] is not None:
+            visible[day] = versions[last]
+    return visible
+
+
+def forecast_week(history, cutoff):
+    known = snapshot(history, cutoff)
+    recent = [v for day, v in known.items() if 0 <= (cutoff - day).days < 7]
+    fallback = mean(recent) if recent else None
+    for offset in range(1, 8):
+        target = cutoff + timedelta(days=offset)
+        lags = [target - timedelta(weeks=k) for k in range(1, 5)]
+        sample = [known[d] for d in lags if d in known]
+        a = known.get(lags[0], fallback)
+        b = median(sample) if sample else fallback
+        if a is None or b is None:
+            raise ValueError(f"截至 {cutoff} 的最近 7 个自然日均缺报，无法回退")
+        yield target, a, b
+
+
+def solve(history):
+    forecasts = [row for cutoff in CUTOFFS for row in forecast_week(history, cutoff)]
+    # 全部预测冻结后才读取终值。分数运算保留精度，并列判断先于浮点转换。
+    actual = snapshot(history, date.max)
+    missing = [str(day) for day, _, _ in forecasts if day not in actual]
+    if missing:
+        raise ValueError(f"缺少最终客流，无法按完整窗口评价：{missing}")
+    mae_a = mean(abs(a - actual[day]) for day, a, _ in forecasts)
+    mae_b = mean(abs(b - actual[day]) for day, _, b in forecasts)
+    return {
+        "A": [float(a) for _, a, _ in forecasts],
+        "B": [float(b) for _, _, b in forecasts],
+        "mae": {"A": float(mae_a), "B": float(mae_b)},
+        "pick": "A" if mae_a <= mae_b else "B",
+    }
+
+
+if __name__ == "__main__":
+    result = solve(read_versions(ROOT / "problem_files" / "客流版本.csv"))
+    target_file = ROOT / "paper_output" / "answer.json"
+    target_file.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")

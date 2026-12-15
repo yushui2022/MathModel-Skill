@@ -1,0 +1,149 @@
+"""校园光储调度。时间离散为整小时，所有动态规划与复算的金额均为整数分。"""
+from dataclasses import dataclass
+from pathlib import Path
+from itertools import accumulate
+from functools import lru_cache
+import csv
+
+H = range(24)
+NAMES = ('正常日','早间加课日','晚间活动日')
+A = range(-2, 3)
+GRID = {a: 10*a if a > 0 else 8*a for a in A}
+
+
+@dataclass(frozen=True)
+class Day:
+    price: tuple
+    net: tuple
+    gross: tuple
+    pv: tuple
+
+
+def from_rows(left, right):
+    """原始或保真导出表均以时段作键。两侧各 24 行，空值和非整数报错。"""
+    def index(rows):
+        ans = {}
+        for r in rows:
+            z = {k: int(v) for k,v in r.items()}
+            t = z.pop('时段')
+            if t in ans or t not in H:
+                raise ValueError(f'非法或重复时段 {t}')
+            ans[t] = z
+        if set(ans) != set(H):
+            raise ValueError('时段不完整')
+        return ans
+    x,y = index(left),index(right)
+    if x.keys() != y.keys():
+        raise ValueError('未匹配的时段')
+    gross = tuple(x[t]['基础负荷'] for t in H)
+    pv = tuple(x[t]['光伏发电'] for t in H)
+    net = tuple(tuple(gross[t]-pv[t]+y[t].get(key,0) for t in H)
+                for key in (None,'加课增量','活动增量'))
+    price = tuple(y[t]['电价'] for t in H)
+    return Day(price,net,gross,pv)
+
+
+def read_raw(folder):
+    def rows(name):
+        with (Path(folder)/name).open(encoding='utf-8-sig',newline='') as f:
+            return list(csv.DictReader(f))
+    return from_rows(rows('园区用电.csv'),rows('费率与活动.csv'))
+
+
+def replay(day, actions, s, rate=460, budget=12, limit=95):
+    """按原计费定义重算。超限保留用于诊断，不能把对应账单当作可执行报价。"""
+    assert len(actions)==24 and all(type(a) is int and -2<=a<=2 for a in actions)
+    charge = sum(a for a in actions if a>0)
+    stock = list(accumulate(actions,initial=4))
+    assert charge<=budget and min(stock)>=0 and max(stock)<=10 and stock[-1]==4
+    buy = [day.net[s][t]+10*max(a,0)-8*max(-a,0) for t,a in enumerate(actions)]
+    assert sum(buy)==sum(day.net[s])+2*charge
+    bad = [t for t in H if not 0<=buy[t]<=limit]
+    peak = max(buy)
+    energy = sum(q*p for q,p in zip(buy,day.price))
+    wear = 65*sum(map(abs,actions))
+    return dict(scenario=NAMES[s],grid=buy,stock=stock,charge=charge,
+                total_kwh=sum(buy),peak_kw=peak,peak_hours=[t for t in H if buy[t]==peak],
+                electricity=energy,peak_cost=rate*peak,wear=wear,total=energy+rate*peak+wear,
+                violations=bad,feasible=not bad)
+
+
+@lru_cache(maxsize=None)
+def solve(day, cases=(0,1,2), rate=460, budget=12, limit=95, require=()):
+    """枚举各时段可达的最大情景常数费用，固定后用 (储量, 已充) 做最短路。
+    cases 为目标覆盖的情景，require 为只要求可行的额外情景。允许零费率。
+    字典值同时保留最小费用、代表路径和等价路径总数。
+    """
+    assert rate>=0
+    base = {s:sum(p*g for p,g in zip(day.price,day.net[s])) for s in cases}
+    menus = []
+    for t in H:
+        options = []
+        for a in A:
+            if all(0<=day.net[s][t]+GRID[a]<=limit for s in set(cases+require)):
+                threshold = max(base[s]+rate*(day.net[s][t]+GRID[a]) for s in cases)
+                cost = day.price[t]*GRID[a]+65*abs(a)
+                options.append((a,cost,threshold))
+        if not options:
+            return None
+        menus.append(options)
+    lower = max(min(v for _,_,v in row) for row in menus)
+    levels = sorted({v for row in menus for _,_,v in row if v>=lower})
+    frontier = []
+    for cap in levels:
+        labels = {(4,0):(0,(),1)}
+        for t,row in enumerate(menus):
+            new = {}
+            for a,inc,v in row:
+                if v>cap:
+                    continue
+                for (e,u),(cost,path,count) in labels.items():
+                    k = (e+a,u+max(a,0))
+                    if not 0<=k[0]<=10 or k[1]>budget or abs(k[0]-4)>2*(23-t):
+                        continue
+                    val = cost+inc
+                    old = new.get(k)
+                    if old is None or val<old[0]:
+                        new[k] = (val,path+(a,),count)
+                    elif val==old[0]:
+                        new[k] = (val,min(path+(a,),old[1]),count+old[2])
+            labels = new
+            if not labels:
+                break
+        ends = [v for (e,u),v in labels.items() if e==4]
+        if ends:
+            cost,path,_ = min(ends)
+            count = sum(n for c,_,n in ends if c==cost)
+            frontier.append((cap+cost,cap,cost,path,count))
+    if not frontier:
+        return None
+    total,cap,cost,path,_ = min(frontier)
+    # 最优阈值处若路径真实最大常数更低，则会在更低的候选阈值处严格改进，矛盾。
+    count = sum(n for v,_,_,_,n in frontier if v==total)
+    bills = [replay(day,path,s,rate,budget,limit) for s in cases]
+    assert all(b['feasible'] for b in bills)
+    assert max(b['total'] for b in bills)==total
+    return dict(total=total,actions=path,ties=count,cap=cap,increment=cost,
+                candidates=len(levels),frontier=frontier,bills=bills)
+
+
+def save_schedule(path, normal, robust):
+    with Path(path).open('w',encoding='utf-8',newline='') as file:
+        out = csv.writer(file)
+        out.writerow(['hour','normal','robust'])
+        out.writerows(zip(H,normal,robust))
+
+
+if __name__=='__main__':
+    import argparse
+    ap = argparse.ArgumentParser(description='直接读取原始附件，仅需 Python 3.10 及以上的标准库')
+    ap.add_argument('--input',type=Path,default=Path(__file__).resolve().parents[3]/'problem_files')
+    ap.add_argument('--output',type=Path,default=Path(__file__).resolve().parents[2]/'schedule.csv')
+    args=ap.parse_args()
+    day=read_raw(args.input)
+    normal=solve(day,(0,))
+    robust=solve(day)
+    save_schedule(args.output,normal['actions'],robust['actions'])
+    for label,amount in zip(('无储能','正常最优','稳健最优'),
+                            (replay(day,[0]*24,0)['total'],normal['total'],robust['total'])):
+        print(f'{label} {amount//100}.{amount%100:02d} 元')

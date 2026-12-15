@@ -1,0 +1,118 @@
+{
+  "37": {
+    "entry": "solve.py",
+    "matches_submission": true,
+    "printed_amounts": [
+      true,
+      true,
+      true
+    ],
+    "schedule": {
+      "normal": {
+        "costs_cents": {
+          "normal": 154782
+        },
+        "optimal": true,
+        "peaks_kw": {
+          "normal": 76
+        }
+      },
+      "robust": {
+        "costs_cents": {
+          "evening": 170350,
+          "morning": 169724,
+          "normal": 156350
+        },
+        "optimal": true,
+        "peaks_kw": {
+          "evening": 93,
+          "morning": 85,
+          "normal": 79
+        }
+      }
+    },
+    "schedule_sha256": "ec24f083873f888038352c7d8288a19948663659ff80d7a6f7cd679198e3effc",
+    "sources": {
+      "solve.py": "f4757f51ed67c6a7607d82aa3db211d3206a49d9810446a537d43eafcd9b54c8"
+    },
+    "stdout": "第一问总额、第二问最小总额、第三问最小最坏总额（元）\n1681.26 1547.82 1703.50\n原始账单逐时复算、独立峰值状态递推、调度表回读均通过。\n"
+  },
+  "38": {
+    "entry": "code/modeling/dispatch.py",
+    "matches_submission": true,
+    "printed_amounts": [
+      true,
+      true,
+      true
+    ],
+    "schedule": {
+      "normal": {
+        "costs_cents": {
+          "normal": 154782
+        },
+        "optimal": true,
+        "peaks_kw": {
+          "normal": 76
+        }
+      },
+      "robust": {
+        "costs_cents": {
+          "evening": 170350,
+          "morning": 169724,
+          "normal": 156350
+        },
+        "optimal": true,
+        "peaks_kw": {
+          "evening": 93,
+          "morning": 85,
+          "normal": 79
+        }
+      }
+    },
+    "schedule_sha256": "52f8ad2e8ed38044464d3b47a64e31bfa03b1cf294d54dfa15bc50d72f032094",
+    "sources": {
+      "code/modeling/dispatch.py": "dac740c2122076891ca66a0b32a4729684910a98251b56d48f5a0557c00a0915"
+    },
+    "stdout": "无储能 1681.26 元\n正常最优 1547.82 元\n稳健最优 1703.50 元\n"
+  },
+  "39": {
+    "entry": "code/modeling/solve.py",
+    "matches_submission": true,
+    "printed_amounts": [
+      true,
+      true,
+      true
+    ],
+    "schedule": {
+      "normal": {
+        "costs_cents": {
+          "normal": 154782
+        },
+        "optimal": true,
+        "peaks_kw": {
+          "normal": 76
+        }
+      },
+      "robust": {
+        "costs_cents": {
+          "evening": 170350,
+          "morning": 169724,
+          "normal": 156350
+        },
+        "optimal": true,
+        "peaks_kw": {
+          "evening": 93,
+          "morning": 85,
+          "normal": 79
+        }
+      }
+    },
+    "schedule_sha256": "079123ec56d0f092112097b13764d4e49f56b8289e628724a01ebd46ca14ac2b",
+    "sources": {
+      "code/modeling/dispatch.py": "eb9df86a9565cede7a9514be29816cf4efde1efbd73c928f5e3c13f0938dd02d",
+      "code/modeling/inputs.py": "44649087bdea1c3c376a898f6aa669fcb8d0a5a7c51132814a4cd10459facff4",
+      "code/modeling/solve.py": "81c7860764d9c8a194c8ff79fda1dfbee247c06052938ed51d281423dcd983a0"
+    },
+    "stdout": "无储能 1681.26\n正常日 1547.82 并列方案数 2538\n   正常 峰值 76 账单 1547.82\n三情景 1703.50 并列方案数 141\n   正常 峰值 79 账单 1563.50\n   加课 峰值 85 账单 1697.24\n   活动 峰值 93 账单 1703.50\n正常日并列方案中三情景可行数 1269 其中最小最坏费用 1722.96\n"
+  }
+}

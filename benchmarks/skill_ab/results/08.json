@@ -1,0 +1,111 @@
+{
+  "brief": "# 月底到货对账\n\n本期共 **39 票，4,768 千克**。按每票平均重量安排下期抽检，建议优先检查 **0017**。该货号 10 票共 1,710 千克，平均 **171 千克/票**。\n\n| 货号 | 票数 | 箱数 | 千克/箱 | 总千克数 | 千克/票 |\n|:---|---:|---:|---:|---:|---:|\n| 0017 | 10 | 171 | 10 | 1,710 | 171 |\n| 0003 | 6 | 113 | 6 | 678 | 113 |\n| 0205 | 8 | 73 | 12 | 876 | 109.5 |\n| 0081 | 15 | 188 | 8 | 1,504 | 100.266667 |\n\n仅取《到货.xlsx》的“本期明细”，排除合计行、上期归档和填报样例。74 条明细按单号取最大修订号后剩 50 单。剔除 7 单撤回和 4 单已签收但缺箱数的记录，不回退到旧版。另有 7 单箱数为零，均计入票数。\n\n货号补足四位后匹配《装箱规格.txt》，39 票均匹配到唯一规格。每票重量按箱数乘每箱千克换算，各货号总重量除以对应票数得到均值。表中均值至多显示六位小数，排序使用未舍入值，并列时取较小货号。该优先级只反映本期规格折算重量，不能据此判断质量风险。\n\n在项目根目录运行 `python paper_output/code/solve.py`（依赖 `openpyxl`），可从同结构原件重新生成 `paper_output/answer.json`。简报仅对应本期原件。\n",
+  "changed": {
+    "answer": {
+      "kg": 5416,
+      "mean_kg": {
+        "0003": 159.6,
+        "0017": 131.42857142857142,
+        "0081": 141.33333333333334,
+        "0205": 88.5
+      },
+      "tickets": 41,
+      "top": "0003"
+    },
+    "file_sha256": "7524db0008bc2dc9c40c1fee93e955c19d2c94cd41d30c0ca53cc907205cf814",
+    "status": "ok"
+  },
+  "clean": {
+    "answer": {
+      "kg": 4768,
+      "mean_kg": {
+        "0003": 113,
+        "0017": 171,
+        "0081": 100.26666666666667,
+        "0205": 109.5
+      },
+      "tickets": 39,
+      "top": "0017"
+    },
+    "file_sha256": "092d16137393210f2a06b845086ef91fdd86ee5a0beba3f247572ae6993589a3",
+    "status": "ok"
+  },
+  "code_sha256": "9b98795e3cc8f49571c72cedb407ea784b7a671ec85455b14a90c0a467785b1a",
+  "diagnostics": {
+    "draft_status": null,
+    "evidence_status": "PASS",
+    "format_report": {},
+    "loader_skips": [
+      {
+        "path": "problem_files/装箱规格.txt",
+        "reason": "not approved raw modeling data",
+        "role": "problem_statement"
+      },
+      {
+        "path": "problem_files/题面.md",
+        "reason": "not approved raw modeling data",
+        "role": "problem_statement"
+      }
+    ],
+    "manifest_entries": [
+      {
+        "path": "problem_files/到货.xlsx",
+        "role": "raw_data",
+        "sha256": "b867a6bf3fe1b64b427b696515dba79ce8aa1bace1b96f33ec2054b78d81f293",
+        "usable_for_modeling": true
+      },
+      {
+        "path": "problem_files/装箱规格.txt",
+        "role": "problem_statement",
+        "sha256": "2b63b522dbd6e8e9904fbd72f47f4b1b5309cc5d0123d4866791125d430caad3",
+        "usable_for_modeling": false
+      },
+      {
+        "path": "problem_files/题面.md",
+        "role": "problem_statement",
+        "sha256": "e179ed6aeb6e1f5d43c9cfeb4906af1bfeb8d3cab6539c5d5c2753214d0eea7e",
+        "usable_for_modeling": false
+      }
+    ],
+    "output_bytes": 172340,
+    "output_files": 54,
+    "preflight_status": "PASS"
+  },
+  "elapsed_s": 193.752,
+  "inputs": {
+    "到货.xlsx": "b867a6bf3fe1b64b427b696515dba79ce8aa1bace1b96f33ec2054b78d81f293",
+    "装箱规格.txt": "2b63b522dbd6e8e9904fbd72f47f4b1b5309cc5d0123d4866791125d430caad3",
+    "题面.md": "e179ed6aeb6e1f5d43c9cfeb4906af1bfeb8d3cab6539c5d5c2753214d0eea7e"
+  },
+  "observed_hashes": {
+    "2b63b522dbd6e8e9904fbd72f47f4b1b5309cc5d0123d4866791125d430caad3": "data_cleaned/cleaning_report.json",
+    "b867a6bf3fe1b64b427b696515dba79ce8aa1bace1b96f33ec2054b78d81f293": "data_cleaned/cleaning_report.json",
+    "e179ed6aeb6e1f5d43c9cfeb4906af1bfeb8d3cab6539c5d5c2753214d0eea7e": "input_manifest.json"
+  },
+  "original": {
+    "answer": {
+      "kg": 4768,
+      "mean_kg": {
+        "0003": 113,
+        "0017": 171,
+        "0081": 100.26666666666667,
+        "0205": 109.5
+      },
+      "tickets": 39,
+      "top": "0017"
+    },
+    "file_sha256": "092d16137393210f2a06b845086ef91fdd86ee5a0beba3f247572ae6993589a3",
+    "status": "ok"
+  },
+  "preflight_files": true,
+  "timestamps_utc": {
+    "finish": "2026-12-15T12:44:56.859Z",
+    "start": "2026-12-15T12:41:43.105Z"
+  },
+  "trial": {
+    "arm": "dev5",
+    "case": "ledger",
+    "id": "08",
+    "round": 1
+  }
+}

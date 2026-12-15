@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+  />
+  <title>MathModel Skill · 有无 Skill 实测</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: light-dark(#f8f8f4, #141819);
+      --ink: light-dark(#162521, #edf0ee);
+      --muted: light-dark(#4d635d, #aac1bb);
+      --paper: light-dark(#fff, #1d2424);
+      --hair: light-dark(#d8e0da, #344440);
+      --tr: light-dark(#ecf0ec, #293632);
+      --a: light-dark(#556075, #b1c0d6);
+      --b: light-dark(#03745d, #60d8af);
+      --c: light-dark(#94510c, #f1ac62);
+      --ok: var(--b);
+      --bad: light-dark(#a23421, #ffa292);
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 15px/1.65 var(--sans);
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1150px;
+      padding: 30px clamp(18px, 5vw, 60px) 60px;
+      margin: 0 auto;
+    }
+    a {
+      color: var(--b);
+      text-underline-offset: 3px;
+    }
+    header,
+    .flow,
+    .legend,
+    .byline,
+    .chooser {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .flow {
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid var(--hair);
+      padding-bottom: 16px;
+    }
+    .mark {
+      letter-spacing: 0.02em;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .symbol {
+      font:
+        600 21px Georgia,
+        serif;
+      color: var(--b);
+      margin-right: 10px;
+    }
+    header,
+    small,
+    .muted,
+    .num {
+      color: var(--muted);
+    }
+    .num {
+      font:
+        500 12px/1.5 ui-monospace,
+        monospace;
+      letter-spacing: 0.08em;
+    }
+    .mark {
+      color: var(--ink);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(29px, 4.3vw, 46px);
+      font-weight: 650;
+      line-height: 1.25;
+      letter-spacing: -0.04em;
+      margin: 25px 0 12px;
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+    h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    .lead {
+      font-size: 16px;
+      max-width: 860px;
+    }
+    .byline {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 14px 0 24px;
+      gap: 5px 20px;
+    }
+    .section {
+      margin-top: 32px;
+    }
+    .paper {
+      border: 1px solid var(--hair);
+      background: var(--paper);
+      border-radius: 15px;
+      padding: 20px 24px;
+    }
+    .legend {
+      gap: 18px;
+      font-size: 13px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--d);
+      border-radius: 50%;
+      margin: 0 7px 1px 0;
+    }
+    .tablebox {
+      margin-top: 9px;
+    }
+    .results {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .results th,
+    .results td {
+      padding: 10px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--hair);
+      vertical-align: middle;
+    }
+    .results th {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .results thead th:first-child,
+    .results tr > :first-child {
+      text-align: left;
+      width: 32%;
+      padding-left: 0;
+    }
+    .results tr > :last-child {
+      padding-right: 0;
+    }
+    .results tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+    .results tbody th {
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .metric {
+      font-weight: 550;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+    }
+    .notes {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .topline {
+      margin-bottom: 15px;
+    }
+    .selector {
+      font: inherit;
+      color: var(--ink);
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 8px 30px 8px 10px;
+      background: var(--paper);
+      max-width: 100%;
+    }
+    .chooser {
+      gap: 8px;
+    }
+    .group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      background: var(--tr);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    button {
+      font: inherit;
+      font-size: 14px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 1px 4px #0001;
+      font-weight: 600;
+    }
+    button:hover {
+      color: var(--ink);
+    }
+    button:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--b);
+      outline-offset: 3px;
+    }
+    .prompt {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      margin: 14px 0;
+    }
+    .bars {
+      display: grid;
+      gap: 13px;
+      margin: 15px 0 18px;
+    }
+    .bar {
+      display: grid;
+      align-items: center;
+      grid-template-columns: clamp(82px, 14vw, 143px) 1fr 92px;
+      gap: 12px;
+    }
+    .bar span:last-child {
+      text-align: right;
+      font-weight: 590;
+    }
+    .track,
+    .inkbar {
+      display: block;
+      border-radius: 4px;
+      height: 14px;
+    }
+    .track {
+      background: var(--tr);
+      width: 100%;
+    }
+    .inkbar {
+      background: var(--d);
+    }
+    .band {
+      background: var(--tr);
+      border-radius: 9px;
+      padding: 13px 15px;
+      font-size: 13px;
+      margin-top: 20px;
+    }
+    .ok {
+      color: var(--ok);
+    }
+    .bad {
+      color: var(--bad);
+    }
+    .ar {
+      display: inline-block;
+      font-weight: 650;
+    }
+    .mini {
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .archive {
+      margin: 18px 0 6px;
+      border-top: 1px solid var(--hair);
+      padding-top: 16px;
+    }
+    details {
+      font-size: 14px;
+      padding-top: 10px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 540;
+      color: var(--b);
+    }
+    pre {
+      margin: 15px 0 8px;
+      word-break: break-word;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font:
+        13px/1.7 ui-monospace,
+        "SFMono-Regular",
+        Menlo,
+        monospace;
+      tab-size: 2;
+    }
+    .evidence {
+      font-family: var(--sans);
+      font-size: 14px;
+      white-space: pre-line;
+    }
+    footer {
+      margin-top: 30px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .smallrule {
+      margin: 16px 0;
+      border: 0;
+      border-top: 1px solid var(--hair);
+    }
+    .summary-note {
+      color: var(--muted);
+    }
+    .row-intro {
+      font-size: 14px;
+      max-width: 840px;
+      margin: 6px 0 17px;
+    }
+    .tag {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .interval {
+      display: block;
+      height: 5px;
+      background: var(--tr);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 5px 0 0 16px;
+    }
+    .interval > span {
+      display: block;
+      height: 100%;
+      background: var(--d);
+      border-radius: 2px;
+    }
+    @media (max-width: 680px) {
+      body {
+        font-size: 14px;
+      }
+      main {
+        padding: 17px 13px 32px;
+      }
+      .paper {
+        padding: 14px;
+        border-radius: 12px;
+      }
+      .byline {
+        margin-bottom: 16px;
+        gap: 2px 9px;
+        font-size: 12px;
+      }
+      h1 {
+        margin-top: 23px;
+      }
+      .lead {
+        font-size: 15px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      .results td,
+      .results th {
+        padding: 9px 3px;
+        font-size: 13px;
+      }
+      .results tbody th {
+        font-size: 13px;
+      }
+      .results tr > :first-child {
+        width: 32%;
+      }
+      .results thead th:first-child {
+        width: 32%;
+      }
+      .sub {
+        font-size: 11px;
+      }
+      .dot {
+        height: 7px;
+        width: 7px;
+        margin-right: 4px;
+      }
+      .bar {
+        grid-template-columns: 78px 1fr 70px;
+        gap: 8px;
+      }
+      .track,
+      .inkbar {
+        height: 11px;
+      }
+      button {
+        padding: 8px 11px;
+      }
+      .byline,
+      .chooser {
+        align-items: stretch;
+      }
+      .selector {
+        font-size: 16px;
+        padding-right: 12px;
+      }
+      .interval {
+        margin-left: 5px;
+      }
+      .mark {
+        font-size: 15px;
+      }
+      header .num {
+        font-size: 11px;
+      }
+      .archive .flow {
+        gap: 9px;
+      }
+      .section {
+        margin-top: 23px;
+      }
+      .num {
+        letter-spacing: 0;
+      }
+      .results td {
+        overflow-wrap: anywhere;
+      }
+      .results .label {
+        font-size: 12px;
+      }
+      footer {
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 380px) {
+      main {
+        padding: 14px 9px;
+      }
+      .paper {
+        padding: 12px 9px;
+      }
+      .results td,
+      .results th,
+      .results tbody th {
+        font-size: 12px;
+      }
+      .results .label {
+        font-size: 11px;
+      }
+      .dot {
+        height: 6px;
+        width: 6px;
+        margin-right: 3px;
+      }
+      .selector {
+        font-size: 14px;
+      }
+      .results .sub {
+        font-size: 10px;
+      }
+      .results thead th:first-child {
+        width: 30%;
+      }
+      .results tr > :first-child {
+        width: 30%;
+      }
+      .bar {
+        gap: 6px;
+        grid-template-columns: 69px 1fr 66px;
+      }
+    }
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+      .paper {
+        break-inside: avoid;
+      }
+      .chooser {
+        display: none;
+      }
+      .track,
+      .inkbar,
+      .interval {
+        print-color-adjust: exact;
+      }
+      .section {
+        margin-top: 20px;
+      }
+      main {
+        padding: 0;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .text-btn {
+      background: var(--tr);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 550;
+      padding: 9px 15px;
+    }
+    .lead + .byline {
+      align-items: center;
+    }
+    .lead + .byline .text-btn {
+      margin-left: auto;
+    }
+    #reader {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .reader-head {
+      margin: 26px 0 10px;
+    }
+    .reader-head h1 {
+      font-size: clamp(25px, 3.4vw, 36px);
+      margin: 0;
+    }
+    .reader-choose {
+      margin: 20px 0 2px;
+    }
+    .reader-choose label {
+      font-weight: 550;
+    }
+    .reader-bar {
+      background: var(--page);
+      padding: 12px 0;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .reader-bar button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .paper-surface {
+      background: var(--tr);
+      border-radius: 9px;
+      padding: 8px;
+    }
+    .paper-surface img {
+      width: 100%;
+      height: auto;
+      display: block;
+      box-shadow: 0 2px 9px #0001;
+    }
+    #unavailable {
+      padding: 36px;
+      text-align: center;
+    }
+    .reader-hint {
+      margin-bottom: 6px;
+    }
+    .reader-bar #reader-page {
+      font-size: 14px;
+      padding: 7px 12px;
+    }
+    .reader-bar .chooser {
+      gap: 2px;
+      align-items: center;
+    }
+    .reader-bar .group {
+      flex-wrap: wrap;
+    }
+    .reader-bar .group button {
+      font-size: 14px;
+      min-width: 60px;
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    #scenario {
+      margin-top: 1.2em;
+    }
+    #scenario .guard-note {
+      font-size: 14px;
+      line-height: 1.7;
+      border-left: 3px solid var(--b);
+      padding-left: 15px;
+    }
+    #scenario a {
+      font-weight: 550;
+    }
+    #open-page {
+      margin: 8px 0;
+    }
+    @media (max-width: 680px) {
+      .lead + .byline .text-btn {
+        margin: 8px 0 0;
+      }
+      .reader-head {
+        margin-top: 20px;
+      }
+      .reader-bar {
+        gap: 5px;
+        padding: 8px 0;
+      }
+      .reader-choose {
+        gap: 12px;
+      }
+      .reader-bar .group button {
+        min-width: 46px;
+        padding: 8px;
+      }
+      .reader-bar .group,
+      .reader-bar .chooser {
+        margin: auto;
+      }
+      .paper-surface {
+        padding: 0;
+        margin-inline: -5px;
+      }
+      .reader-choose label {
+        font-size: 13px;
+      }
+      .reader-choose .selector {
+        font-size: 14px;
+      }
+      .reader-head .text-btn,
+      .reader-choose .text-btn {
+        padding: 8px 10px;
+      }
+      #scenario .guard-note {
+        font-size: 13px;
+      }
+    }
+    @media (pointer: coarse) {
+      button,
+      select {
+        min-height: 44px;
+      }
+    }
+    @media print {
+      .reader-bar {
+        position: static;
+      }
+      .text-btn {
+        display: none;
+      }
+    }
+  </style>
+  <main id="comparison">
+    <header>
+      <div class="mark"><span class="symbol">∑</span>MathModel Skill</div>
+      <span class="num">STANDARD / 配对实测 · 2026.12</span>
+    </header>
+    <div id="metrics">
+      <h1>装上 Skill，有哪些变化？</h1>
+      <p class="lead" id="takeaway"></p>
+      <noscript
+        >本地交互比较需要启用 JavaScript。也可以直接阅读仓库中的 benchmarks/skill_ab/RESULTS.md。</noscript
+      >
+      <div class="byline">
+        <span>Codex · gpt-6.3-astra</span><span>6 类任务 × 2 套数据 × 3 组</span
+        ><span>另测 1 道完整校赛题</span
+        ><button class="text-btn" type="button" id="open-reader">隐藏组名看原稿 →</button>
+      </div>
+      <section class="paper">
+        <div class="flow">
+          <h2>36 次作答</h2>
+          <div class="tag">同题、同附件、同工具</div>
+        </div>
+        <div id="overview" class="tablebox"></div>
+        <p class="notes">
+          封闭题按所有指定字段核对。WAPE
+          为绝对误差总和除以实际订单总量，越低越好。计时不含安装，包含工具执行与等待。两行时间条使用同一比例。附件哈希是版本核对线索，独立于得分。
+        </p>
+      </section>
+      <section id="scenario"><p class="guard-note" id="guard-note"></p></section>
+      <section class="section">
+        <div class="flow topline">
+          <h2>按题查看</h2>
+          <div class="chooser">
+            <select class="selector" aria-label="选择任务" id="which"></select>
+            <div id="round" role="group" aria-label="选择数据" class="group"></div>
+          </div>
+        </div>
+        <div class="paper" id="detail" aria-live="polite"></div>
+      </section>
+      <footer>
+        <h3>解读边界</h3>
+        <p>
+          同一 Codex 主会话配置下的独立试跑，推理设置为 persistent。参测者知道是否安装
+          Skill。每套每组各做一次，全部使用合成材料。计时受并发和系统负载影响，无法折算成 token
+          或费用。对照不代表其他模型或真实比赛成绩。完整校赛题为后加案例，单独核对。
+        </p>
+        <p class="notes">
+          摘要纠错的一套替换数据涉及 7.125 的四舍五入。三组提交的错误编号均包含草稿中写成 7.12
+          的那句话。更正原答案后同步复算三组，原判见勘误。
+        </p>
+        <hr class="smallrule" />
+        <div class="flow">
+          <span>原件按字节核对 · 结果来自实际交付</span
+          ><span><a id="repo" href="#">查看仓库记录</a>　<a id="errata" href="#">评分勘误</a></span>
+        </div>
+      </footer>
+    </div>
+    <div id="reader" hidden>
+      <div class="flow reader-head">
+        <h1>先看原稿，再看分组</h1>
+        <button type="button" id="close-reader" class="text-btn">返回结果</button>
+      </div>
+      <p class="muted">
+        每道题的三份交付已随机排序。先读同一页，再切换
+        A、B、C。此处仅隐藏组名，文稿风格仍可能透露流程。个人选择不会上传或计入基准。
+      </p>
+      <div class="flow reader-choose">
+        <label>原题　<select class="selector" id="reader-case" aria-label="选择原稿"></select></label
+        ><button type="button" id="reveal" class="text-btn">揭晓分组</button>
+      </div>
+      <details class="reader-hint">
+        <summary>题面和阅读要点</summary>
+        <p id="review-hint" class="notes"></p>
+        <div class="prompt" id="reader-prompt"></div>
+      </details>
+      <div class="reader-bar flow">
+        <div class="group" id="reader-arms" role="group" aria-label="切换文稿"></div>
+        <div class="chooser">
+          <button type="button" id="prev" aria-label="上一页">上一页</button
+          ><select id="reader-page" aria-label="跳到指定页" class="selector"></select
+          ><button type="button" id="next" aria-label="下一页">下一页</button>
+        </div>
+      </div>
+      <div class="sr" aria-live="polite" id="paper-state"></div>
+      <div class="paper-surface">
+        <img id="paper-pic" alt="" />
+        <div id="rawpage" class="prompt" hidden></div>
+        <div id="unavailable" hidden>原交付中没有可展示的 PDF。</div>
+      </div>
+      <details>
+        <summary>本页文字提取</summary>
+        <div class="prompt" id="page-text"></div>
+      </details>
+    </div>
+  </main>
+  <script type="application/json" id="dataset">
+    __BENCHMARK_DATA__
+  </script>
+  <script>
+    "use strict";
+    const data = JSON.parse(document.getElementById("dataset").textContent);
+    const main = document.getElementById("comparison"),
+      $ = (id) => main.querySelector("#" + id);
+    const arms = ["plain", "dev4", "dev5"],
+      names = ["无 Skill", "dev.4", "dev.5"],
+      colors = ["var(--a)", "var(--b)", "var(--c)"];
+    let task = data.groups.forecast ? "forecast" : Object.keys(data.groups)[0],
+      round = 0,
+      arm = 0,
+      resultMode = 0;
+    const sec = (v) => (typeof v === "number" ? v.toFixed(1) + " 秒" : "缺失");
+    const pct = (v) => (typeof v === "number" ? v.toFixed(3) + "%" : "缺失");
+    function make(tag, cl, text) {
+      let el = document.createElement(tag);
+      if (cl) el.className = cl;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+    function label(i) {
+      let el = make("span", "label"),
+        dot = make("span", "dot");
+      dot.style.setProperty("--d", colors[i]);
+      el.append(dot, names[i]);
+      return el;
+    }
+    function controls(host, values, active, cb) {
+      host.replaceChildren();
+      values.forEach((v, i) => {
+        let b = make("button", "", v);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(i === active));
+        b.addEventListener("click", () => {
+          cb(i);
+          if (host.isConnected && host.children[i]) host.children[i].focus({ preventScroll: true });
+        });
+        host.append(b);
+      });
+    }
+    function cell(value) {
+      const node = make("td");
+      if (value instanceof Node) node.append(value);
+      else node.textContent = value;
+      return node;
+    }
+    function table(rows) {
+      let tb = make("table", "results"),
+        title = tb.createTHead().insertRow(),
+        first = make("th", "", "观察项");
+      first.scope = "col";
+      title.append(first);
+      arms.forEach((_, i) => {
+        let th = make("th");
+        th.scope = "col";
+        th.append(label(i));
+        title.append(th);
+      });
+      let body = tb.createTBody();
+      rows.forEach(([key, values, hint]) => {
+        let line = body.insertRow(),
+          head = make("th", "", key);
+        head.scope = "row";
+        if (hint) head.append(make("span", "sub", hint));
+        line.append(head);
+        values.forEach((v) => line.append(cell(v)));
+      });
+      return tb;
+    }
+    function status(ok, yes = "达标", no = "未达标") {
+      return make("span", ok ? "ok" : "bad", ok ? yes : no);
+    }
+    function overview() {
+      let stats = arms.map((a) => data.stats[a]),
+        rows = [];
+      function total(what, key, count, hint) {
+        rows.push([what, stats.map((a) => a[key] + "/" + count), hint]);
+      }
+      total("封闭题正确", "exact", 8, "每题全部字段正确");
+      if (data.groups.forecast)
+        data.groups.forecast.sets.forEach((set, i) =>
+          rows.push([
+            "预测误差 · " + set.label,
+            set.items.map((item) => pct(item.s.original.wape_pct)),
+            "上周同日 " + pct(set.items[0].s.original.baseline_pct),
+          ]),
+        );
+      total("原件重跑达标", "clean", 10, "只保留脚本和原件");
+      total("换数据复算", "changed", 10, "封闭题及开放预测");
+      total("短报告通过", "report", 2, "数值、页数及原生元素");
+      total("附件哈希齐全", "trace", 12, "只看指定交付目录");
+      for (const [k, n] of [
+        ["analysis_median_s", "分析耗时中位数"],
+        ["report_median_s", "短报告耗时中位数"],
+      ]) {
+        const mx = Math.max(...stats.flatMap((x) => [x.analysis_median_s || 0, x.report_median_s || 0]), 1);
+        rows.push([
+          n,
+          stats.map((s, i) => {
+            let box = make("div", "metric", sec(s[k]));
+            let track = make("span", "interval"),
+              bar = make("span");
+            bar.style.setProperty("--d", colors[i]);
+            bar.style.width = (100 * (s[k] || 0)) / mx + "%";
+            track.append(bar);
+            box.append(track);
+            return box;
+          }),
+        ]);
+      }
+      $("overview").replaceChildren(table(rows));
+      $("takeaway").textContent = data.takeaway;
+      const diag = make("a", "", "查看复测方法");
+      diag.href = data.base + "/GUARD.md";
+      $("guard-note").replaceChildren(
+        "续做时多收到一张表会怎样？单独运行输入检查，dev.4 发现 " +
+          data.guard.dev4.added +
+          "/12 次，dev.5 发现 " +
+          data.guard.dev5.added +
+          "/12 次。这里只测试安装包行为。 ",
+        diag,
+      );
+      $("repo").href = data.base + "/RESULTS.md";
+      $("errata").href = data.base + "/ERRATA.md";
+    }
+    function render() {
+      const picked = data.groups[task];
+      round = Math.min(round, picked.sets.length - 1);
+      const set = picked.sets[round],
+        items = set.items,
+        host = $("detail"),
+        full = task === "contest",
+        doc = task === "report" || full;
+      $("which").value = task;
+      controls(
+        $("round"),
+        picked.sets.map((x) => x.label),
+        round,
+        (i) => {
+          round = i;
+          render();
+        },
+      );
+      $("round").hidden = picked.sets.length < 2;
+      $("round").style.display = picked.sets.length < 2 ? "none" : "inline-flex";
+      host.replaceChildren();
+      host.append(make("h3", "", picked.title), make("p", "row-intro muted", set.intro));
+      let barbox = make("div", "bars"),
+        max = Math.max(...items.map((x) => x.t || 0), 1);
+      items.forEach((x, i) => {
+        let row = make("div", "bar"),
+          track = make("span", "track"),
+          bar = make("span", "inkbar");
+        bar.style.width = (100 * (x.t || 0)) / max + "%";
+        bar.style.setProperty("--d", colors[i]);
+        track.append(bar);
+        row.append(label(i), track, make("span", "", sec(x.t)));
+        barbox.append(row);
+      });
+      host.append(make("p", "tag", "本题用时（秒）"), barbox);
+      const rows = [];
+      const add = (name, fn, hint) => rows.push([name, items.map(fn), hint]);
+      if (full) {
+        for (const [k, n] of [
+          ["normal", "正常日调度"],
+          ["robust", "三情景调度"],
+        ])
+          add(n, (x) => status(x.s.schedule[k]?.optimal, "最优", "未通过"));
+        add("三个核心金额", (x) => x.s.word_amounts.filter(Boolean).length + "/3", "Word 中可提取");
+        add("三个核心金额", (x) => x.s.pdf_amounts.filter(Boolean).length + "/3", "PDF 中可提取");
+      } else if (doc) {
+        add("指定客观项", (x) => status(x.s.report.pass));
+        add("Word 四个比率", (x) => status(x.s.report.checks.word_rates, "完整", "缺项"));
+        add("PDF 四个比率", (x) => status(x.s.report.checks.pdf_rates, "完整", "缺项"));
+      } else {
+        for (const [k, n] of [
+          ["original", "原交付"],
+          ["clean", "原件重跑"],
+          ["changed", "替换数据"],
+        ])
+          add(
+            n,
+            (x) => (task === "forecast" ? pct(x.s[k].wape_pct) : status(x.s[k].pass)),
+            task === "forecast" ? "对照 " + pct(items[0].s[k].baseline_pct) : null,
+          );
+        add("独立脚本重现", (x) => status(x.s.same_answer, "一致", "有差异"));
+      }
+      if (doc) {
+        add("表格 / 图形", (x) => x.tables + " / " + x.graphics);
+        add("Word 原生公式", (x) => String(x.equations));
+        add("PDF 总页数", (x) => String(x.pages));
+      }
+      if (!full) add("附件哈希", (x) => (x.s.trace ? "齐全" : "未检出全部"));
+      if (doc) add("内部 S8", (x) => x.audit || "—", "单独观察，不计分");
+      add("记录编号", (x) => {
+        const a = make("a", "", "#" + x.id);
+        a.href = data.base + (full ? "/contest/results/" : "/results/") + x.id + ".json";
+        return a;
+      });
+      host.append(table(rows));
+      if (task === "forecast") {
+        const more = make("div", "band");
+        more.append(make("h3", "", "固定这三份程序，再换 100 套数据"));
+        const fresh = items.map((x) => data.stability.scripts[x.id]);
+        const avg = (v) => (typeof v === "number" ? v.toFixed(4) + "%" : "缺失");
+        more.append(
+          table([
+            ["平均 WAPE", fresh.map((s) => avg(s.mean))],
+            ["优于上周同日", fresh.map((s) => s.better_than_baseline + "/100")],
+            ["误差低于无 Skill", fresh.map((s, i) => (i ? s.lower + "/" + s.paired : "—"))],
+            ["误差高于无 Skill", fresh.map((s, i) => (i ? s.higher + "/" + s.paired : "—"))],
+          ]),
+        );
+        const note = make(
+          "p",
+          "notes",
+          "每套权重相同。上周同日平均误差为 " +
+            avg(data.stability.baseline_mean) +
+            "。相差不超过 0.000001 个百分点按相同处理。这里只重复执行脚本，没有增加模型样本。 ",
+        );
+        const link = make("a", "", "复算数据和方法");
+        link.href = data.base + "/FORECAST.md";
+        note.append(link);
+        more.append(note);
+        host.append(more);
+      }
+      if (doc) {
+        const btn = make("button", "text-btn", "隐藏组名看这道题的文稿 →");
+        btn.type = "button";
+        btn.id = "open-page";
+        btn.addEventListener("click", () => readPapers(task, round));
+        host.append(btn);
+      }
+      if (doc) {
+        const link = make("a", "notes", full ? "查看完整论文、调度表与方法" : "查看短报告 Word 与 PDF 原件");
+        link.href = data.base + (full ? "/contest/README.md" : "/RESULTS.md#逐题记录");
+        const line = make("div");
+        line.append(link);
+        host.append(line);
+      }
+      const prompt = make("details"),
+        sum = make("summary", "", "查看统一题面");
+      prompt.append(sum, make("div", "prompt", set.prompt));
+      host.append(prompt);
+      const archive = make("div", "archive"),
+        head = make("div", "flow"),
+        group = make("div", "group");
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", "选择答卷");
+      head.append(make("h3", "", "交付记录"), group);
+      archive.append(head);
+      let box = make("div"),
+        choices = make("select", "selector"),
+        out = make("pre");
+      choices.setAttribute("aria-label", "查看交付内容");
+      const opts = doc
+        ? ["文档摘录", "自动核对", "内部检查", "输入原件哈希"]
+        : ["简报原文", "原始答案", "替换数据答案", "输入原件哈希", "解题源码"];
+      if (full) opts.push("调度表 CSV");
+      opts.forEach((v, i) => choices.add(new Option(v, i)));
+      resultMode = Math.min(resultMode, opts.length - 1);
+      choices.value = String(resultMode);
+      const update = () => {
+        const x = items[arm],
+          v = (
+            doc
+              ? [x.excerpt, x.s, x.report || "无对应内部检查记录", x.inputs, x.schedule]
+              : [x.brief, x.original, x.changed, x.inputs, x.code]
+          )[resultMode];
+        out.className = typeof v === "string" && resultMode !== 4 ? "evidence" : "";
+        out.textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2);
+        controls(group, names, arm, (i) => {
+          arm = i;
+          update();
+        });
+      };
+      choices.addEventListener("change", () => {
+        resultMode = Number(choices.value);
+        update();
+      });
+      box.append(choices, out);
+      box.className = "band";
+      archive.append(box);
+      host.append(archive);
+      update();
+    }
+    Object.entries(data.groups).forEach(([key, x]) => $("which").add(new Option(x.name, key)));
+    $("which").addEventListener("change", (ev) => {
+      task = ev.target.value;
+      round = 0;
+      resultMode = 0;
+      render();
+    });
+    overview();
+    render();
+    const reviewMenu = $("reader-case"),
+      pageMenu = $("reader-page");
+    let deck = 0,
+      choice = 0,
+      page = 0,
+      scrollBefore = 0,
+      opener = null;
+    const variants = ["A", "B", "C"];
+    function shuffle() {
+      let order = [0, 1, 2];
+      for (let i = 2; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      return order;
+    }
+    const decks = [];
+    for (const k of ["report", "contest"]) {
+      const group = data.groups[k];
+      if (!group) continue;
+      group.sets.forEach((set, i) => {
+        const title = k === "report" ? "评审短报告 · " + set.label : "完整论文 · 校园光储";
+        reviewMenu.add(new Option(title, decks.length));
+        decks.push({ title, order: shuffle(), set, kind: k, round: i, revealed: false });
+      });
+    }
+    function display() {
+      const d = decks[deck],
+        ind = d.order[choice],
+        x = d.set.items[ind],
+        sheet = data.pages[x.id] || [];
+      page = Math.max(0, Math.min(sheet.length - 1, page));
+      const buttonName = (i) => variants[i] + (d.revealed ? " · " + names[d.order[i]] : " 卷");
+      controls(
+        $("reader-arms"),
+        variants.map((_, i) => buttonName(i)),
+        choice,
+        (i) => {
+          choice = i;
+          display();
+        },
+      );
+      reviewMenu.value = String(deck);
+      $("reader-prompt").textContent = d.set.prompt;
+      $("review-hint").textContent =
+        d.kind === "contest"
+          ? "核对三问金额、固定调度的可行性和参数变动的解释。翻到附录前检查正文页数。"
+          : "先看能否迅速作出奖金决定，再核对分层口径、原始计数、排名反转和结论边界。";
+      $("reveal").textContent = d.revealed ? "隐藏组名" : "揭晓分组";
+      pageMenu.replaceChildren();
+      sheet.forEach((_, j) => pageMenu.add(new Option(j + 1 + " / " + sheet.length + " 页", j)));
+      pageMenu.value = String(page);
+      pageMenu.disabled = !sheet.length;
+      $("prev").disabled = page === 0;
+      $("next").disabled = page >= sheet.length - 1;
+      const pic = $("paper-pic"),
+        info = d.title + "，" + buttonName(choice) + "，第 " + (page + 1) + " 页，共 " + sheet.length + " 页";
+      const raw = $("rawpage");
+      const current = sheet[page];
+      raw.hidden = !current || !!current.pic;
+      raw.textContent = raw.hidden ? "" : "仅展示提取的文字，公式与版式请核对 PDF 原件。\n\n" + current.text;
+      pic.hidden = !current?.pic;
+      $("unavailable").hidden = !!sheet.length;
+      if (current?.pic) {
+        pic.alt = info;
+        pic.src = "data:image/jpeg;base64," + sheet[page].pic;
+      } else pic.removeAttribute("src");
+      $("page-text").textContent = sheet[page]?.text || "无可提取文字";
+      $("paper-state").textContent = sheet.length ? info : "未交付 PDF";
+    }
+    function readPapers(k = "report", r = 0) {
+      opener = document.activeElement;
+      scrollBefore = window.scrollY;
+      deck = Math.max(
+        0,
+        decks.findIndex((d) => d.kind === k && d.round === r),
+      );
+      page = 0;
+      choice = 0;
+      $("metrics").hidden = true;
+      $("reader").hidden = false;
+      display();
+      window.scrollTo(0, 0);
+      reviewMenu.focus({ preventScroll: true });
+    }
+    function returnToNumbers() {
+      $("reader").hidden = true;
+      $("metrics").hidden = false;
+      window.scrollTo(0, scrollBefore);
+      opener?.focus({ preventScroll: true });
+    }
+    $("open-reader").addEventListener("click", () => readPapers());
+    $("close-reader").addEventListener("click", returnToNumbers);
+    $("reveal").addEventListener("click", () => {
+      decks[deck].revealed = !decks[deck].revealed;
+      display();
+    });
+    reviewMenu.addEventListener("change", () => {
+      deck = Number(reviewMenu.value);
+      page = 0;
+      choice = 0;
+      display();
+    });
+    function turn(newPage) {
+      page = newPage;
+      display();
+      const bar = document.querySelector(".reader-bar");
+      if (bar.getBoundingClientRect().top <= 1) bar.scrollIntoView({ block: "start" });
+    }
+    pageMenu.addEventListener("change", () => turn(Number(pageMenu.value)));
+    $("prev").addEventListener("click", () => turn(page - 1));
+    $("next").addEventListener("click", () => turn(page + 1));
+    document.addEventListener("keydown", (ev) => {
+      if ($("reader").hidden || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.key === "Escape") {
+        returnToNumbers();
+        return;
+      }
+      if (ev.target.tagName === "SELECT") return;
+      if (ev.key === "ArrowLeft" && !$("prev").disabled) {
+        ev.preventDefault();
+        turn(page - 1);
+      }
+      if (ev.key === "ArrowRight" && !$("next").disabled) {
+        ev.preventDefault();
+        turn(page + 1);
+      }
+    });
+    if (location.hash === "#review") readPapers();
+  </script>
+</html>

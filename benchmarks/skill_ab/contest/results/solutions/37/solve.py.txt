@@ -1,0 +1,278 @@
+"""校园光储日前调度。所有金额按整数分计，核心求解及复核只用 Python 标准库。"""
+import argparse
+import csv
+import json
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+HOURS = tuple(range(24))
+ACTIONS = (-2, -1, 0, 1, 2)
+SCENES = ("正常", "加课", "活动")
+
+
+def load_csv(path, columns):
+    rows = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            t = int(row["时段"])
+            if t in rows:
+                raise ValueError(f"{path}: 重复时段 {t}")
+            rows[t] = tuple(int(row[c]) for c in columns)
+    if set(rows) != set(HOURS):
+        raise ValueError(f"{path}: 时段须为 0—23 各一次")
+    return list(zip(*(rows[t] for t in HOURS)))
+
+
+@dataclass(frozen=True)
+class Data:
+    load: tuple
+    solar: tuple
+    price: tuple
+    morning: tuple
+    evening: tuple
+
+    @property
+    def net(self):
+        return tuple(l - p for l, p in zip(self.load, self.solar))
+
+    @property
+    def extra(self):
+        return ((0,) * 24, self.morning, self.evening)
+
+
+@dataclass(frozen=True)
+class Params:
+    rate: int = 460          # 峰值费，分/千瓦
+    loss: int = 65           # 每充入或放出一份的损耗费，分
+    budget: int = 12         # 全日最多充入份数
+    cap: int = 95            # 逐时购电上限
+
+
+def read_data(folder):
+    load, solar = load_csv(folder / "园区用电.csv", ["基础负荷", "光伏发电"])
+    price, morning, evening = load_csv(folder / "费率与活动.csv", ["电价", "加课增量", "活动增量"])
+    return Data(load, solar, price, morning, evening)
+
+
+def money(cents):
+    sign = "-" if cents < 0 else ""
+    return f"{sign}{abs(cents)//100}.{abs(cents)%100:02d}"
+
+
+def shift(a):
+    return 10 * max(a, 0) - 8 * max(-a, 0)
+
+
+def account(data, actions, p=Params()):
+    """按原始计费定义逐时复算。超限情景仅记录超限，不把其金额当作可行成本。"""
+    assert len(actions) == 24
+    stock, used = [4], 0
+    for a in actions:
+        assert type(a) is int and a in ACTIONS
+        used += max(a, 0)
+        stock.append(stock[-1] + a)
+    assert min(stock) >= 0 and max(stock) <= 10 and stock[-1] == 4 and used <= p.budget
+    rows = []
+    for name, delta in zip(SCENES, data.extra):
+        grid = [data.load[t] + delta[t] - data.solar[t]
+                + (10 if actions[t] > 0 else 8) * actions[t] for t in HOURS]
+        bad = [t for t in HOURS if not 0 <= grid[t] <= p.cap]
+        bill = sum(q * price for q, price in zip(grid, data.price))
+        fee = p.rate * max(grid)
+        loss = sum(abs(a) for a in actions) * p.loss
+        rows.append(dict(scene=name, grid=grid, kwh=sum(grid), peak=max(grid),
+                         peak_hours=[t for t in HOURS if grid[t] == max(grid)], bad=bad,
+                         bill=bill, fee=fee, loss=loss, total=bill + fee + loss))
+    return dict(actions=actions, stock=stock, charge=used, cases=rows)
+
+
+def solve(data, scenarios=(0, 1, 2), p=Params()):
+    """枚举情景附加费用上界，再做分层最短路。无可行计划时返回 None。"""
+    assert p.rate >= 0 and 0 in scenarios
+    net, extra, price = data.net, data.extra, data.price
+    k = [sum(a * b for a, b in zip(v, price)) for v in extra]
+    # 每项为（情景附加费用最大值，动作，正常日购电费加损耗，正常日购电量）。
+    edges = []
+    for t in HOURS:
+        layer = []
+        for a in ACTIONS:
+            g = net[t] + shift(a)
+            if all(0 <= g + extra[s][t] <= p.cap for s in scenarios):
+                w = max(k[s] + p.rate * (g + extra[s][t]) for s in scenarios)
+                layer.append((w, a, price[t] * g + p.loss * abs(a), g))
+        if not layer:
+            return None
+        edges.append(layer)
+    lower = max(min(e[0] for e in layer) for layer in edges)
+    bounds = sorted({e[0] for layer in edges for e in layer if e[0] >= lower})
+    best, frontier = None, []
+    for limit in bounds:
+        # 状态为（小时初储量，已累计充入），标签为（费用，正常峰值，动作串）。
+        states = {(4, 0): (0, 0, ())}
+        for t, layer in enumerate(edges):
+            nxt = {}
+            for w, a, cost, g in layer:
+                if w > limit:
+                    continue
+                for (x, u), (val, peak, path) in states.items():
+                    y, v = x + a, u + max(a, 0)
+                    if not (0 <= y <= 10 and v <= p.budget):
+                        continue
+                    if abs(y - 4) > 2 * (23 - t) or v + max(4 - y, 0) > p.budget:
+                        continue
+                    key = (y, v)
+                    label = (val + cost, max(peak, g), path + (a,))
+                    if key not in nxt or label < nxt[key]:
+                        nxt[key] = label
+            states = nxt
+            if not states:
+                break
+        finals = [val for (x, _), val in states.items() if x == 4]
+        if not finals:
+            frontier.append(dict(limit=limit, base=None, upper=None))
+            continue
+        base, peak, path = min(finals)
+        frontier.append(dict(limit=limit, base=base, upper=base + limit))
+        candidate = (base + limit, base + p.rate * peak, path)
+        if best is None or candidate < best:
+            best = candidate
+    if best is None:
+        return None
+    result = account(data, best[2], p)
+    assert all(not result["cases"][s]["bad"] for s in scenarios)
+    actual = max(result["cases"][s]["total"] for s in scenarios)
+    assert actual == best[0] and result["cases"][0]["total"] == best[1]
+    result.update(optimum=actual, frontier=frontier, offsets=k)
+    return result
+
+
+def certify(data, scenarios, p=Params()):
+    """另一种精确递推。直接保存各情景的历史物理峰值，终端再按原定义取最大费用。"""
+    loads = [[data.load[t] - data.solar[t] + data.extra[s][t] for s in scenarios]
+             for t in HOURS]
+    # 同一动作表使各情景的累计电费差仅由负荷增量决定。这里显式保留各项电费。
+    states = {(4, 0, (0,) * len(scenarios)): (0,) * len(scenarios)}
+    counts = []
+    for t in HOURS:
+        nxt = {}
+        for a in range(-2, 3):
+            g = tuple(x + a * (8 if a < 0 else 10) for x in loads[t])
+            if min(g) < 0 or max(g) > p.cap:
+                continue
+            charge = max(a, 0)
+            cost = tuple(x * data.price[t] + p.loss * abs(a) for x in g)
+            for (x, u, peak), bills in states.items():
+                y, v = x + a, u + charge
+                if y < 0 or y > 10 or v > p.budget:
+                    continue
+                new_peak = tuple(max(z, h) for z, h in zip(peak, g))
+                out = (y, v, new_peak)
+                new_bills = tuple(z + h for z, h in zip(bills, cost))
+                if out not in nxt or new_bills[0] < nxt[out][0]:
+                    nxt[out] = new_bills
+        states = nxt
+        counts.append(len(states))
+    value = min(max(b + p.rate * m for b, m in zip(bills, peak))
+                for (x, _, peak), bills in states.items() if x == 4)
+    return dict(optimum=value, max_states=max(counts), total_states=sum(counts))
+
+
+def export_table(path, normal, robust):
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(("hour", "normal", "robust"))
+        writer.writerows(zip(HOURS, normal["actions"], robust["actions"]))
+    with path.open("r", encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    assert rows[0] == ["hour", "normal", "robust"] and len(rows) == 25
+    assert [tuple(map(int, row)) for row in rows[1:]] == list(zip(HOURS, normal["actions"], robust["actions"]))
+
+
+
+def witnesses(data):
+    """用三张能同时达到费用与峰值下界的固定动作表检验论文中的分组证明。"""
+    rows = []
+    for d, am, noon, pm in (
+            (6, (-2, -2, -2), (2, 2, 2), (-1, -2, -2, -1)),
+            (7, (-2, -2, -1), (2, 2, 1), (-1, -2, -2, -2)),
+            (8, (-2, -1, -1), (1, 2, 1), (-2, -2, -2, -2))):
+        actions = (1,) * 6 + (0, 0) + am + (0,) + noon + (0, 0) + pm + (0, 0, d - 6)
+        plan = account(data, actions)
+        assert not any(s["bad"] for s in plan["cases"])
+        base = plan["cases"][0]["bill"] + plan["cases"][0]["loss"]
+        original = sum(x * y for x, y in zip(data.net, data.price))
+        assert base == original - (336 * 12 + 190 * 6 + 104 * d - 10 * (d - 6))
+        assert [s["peak"] for s in plan["cases"][1:]] == [85 + 3 * (d - 6), 93 if d == 6 else 90]
+        plan.update(d=d, base=base, worst=max(s["total"] for s in plan["cases"]))
+        rows.append(plan)
+    return rows
+
+def sensitivity(data):
+    rows = []
+    settings = [("rate", x) for x in (0, 31, 32, 100, 200, 381, 382, 400, 460, 500, 592, 593, 600, 800, 1000, 1527, 1528, 2000)]
+    settings += [("budget", x) for x in (6, 7, 8, 9, 10, 11, 12, 13, 14, 16)]
+    settings += [("cap", x) for x in (89, 90, 91, 92, 93, 94, 95, 100)]
+    settings += [("loss", x) for x in (0, 65, 130, 200, 250, 300, 400)]
+    for key, num in settings:
+        par = replace(Params(), **{key: num})
+        row = dict(parameter=key, value=num)
+        for name, sc in (("normal", (0,)), ("robust", (0, 1, 2))):
+            sol = solve(data, sc, par)
+            if sol is None:
+                row[name] = None
+            else:
+                row[name] = dict(cost=sol["optimum"], charge=sol["charge"],
+                                 peaks=[c["peak"] for c in sol["cases"]],
+                                 actions=sol["actions"])
+        rows.append(row)
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, default=HERE.parent / "problem_files")
+    parser.add_argument("--output", type=Path, default=HERE)
+    args = parser.parse_args()
+    data = read_data(args.input)
+    out = args.output
+    out.mkdir(exist_ok=True, parents=True)
+    baseline = account(data, (0,) * 24)
+    normal = solve(data, (0,))
+    robust = solve(data)
+    checks = {}
+    for name, sol, scenarios in (("normal", normal, (0,)), ("robust", robust, (0, 1, 2))):
+        chk = certify(data, scenarios)
+        assert chk["optimum"] == sol["optimum"]
+        checks[name] = chk
+    export_table(out / "schedule.csv", normal, robust)
+    # 正常日净负荷最小为 36，即使满额放电也不会反送。
+    # 事件增量非负，指定事件日能运行时正常日也可行且账单不高于该日。
+    known = {}
+    for idx in (1, 2):
+        subset = (0, idx)
+        sol = solve(data, subset)
+        verification = certify(data, subset)
+        assert sol["optimum"] == verification["optimum"]
+        known[SCENES[idx]] = sol
+    plans = witnesses(data)
+    assert min(plan["worst"] for plan in plans) == robust["optimum"]
+    tests = sensitivity(data)
+    for test in tests:
+        if test["parameter"] == "rate":
+            r = test["value"]
+            envelope = min(max(s["bill"] + s["loss"] + r * s["peak"] for s in plan["cases"])
+                           for plan in plans)
+            assert envelope == test["robust"]["cost"]
+    report = dict(baseline=baseline, normal=normal, robust=robust, checks=checks,
+                  witnesses=plans, known=known, sensitivity=tests)
+    with (out / "results.json").open("w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print("第一问总额、第二问最小总额、第三问最小最坏总额（元）")
+    print(*(money(x) for x in (baseline["cases"][0]["total"], normal["optimum"], robust["optimum"])))
+    print("原始账单逐时复算、独立峰值状态递推、调度表回读均通过。")
+
+
+if __name__ == "__main__":
+    main()
