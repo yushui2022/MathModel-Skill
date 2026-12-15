@@ -1,0 +1,756 @@
+{
+  "schema": 1,
+  "python": "3.12.16",
+  "os": "Darwin",
+  "dependencies": {
+    "openpyxl": "3.1.5",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "scripts": {
+    "cases.py": "1989e0dab7b7d268d769f19cb3170544c203494c3a9d36bd7e858ba822674e3e",
+    "run.py": "336a69187ea48a1a9f7ff317a2480646f8488564b6ad93eae70dd108a7060a54"
+  },
+  "baseline_commit": "458eb99e293b1c4437ed5e894c691e251151fb3c",
+  "baseline": {
+    "version": "2.4.0-dev.4",
+    "zip_sha256": "826815948f6a927a284966acb80333a7d6797d3ea7d95f630214ab8970438e34",
+    "passed": 7,
+    "total": 24,
+    "cases": [
+      {
+        "id": "csv-ordinary",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 5,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "xlsx-ordinary",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 2,
+          "rows": 10,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "csv-quoted",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 4,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "csv-one-column",
+        "group": "import",
+        "pass": false,
+        "observed": {
+          "tables": 1,
+          "rows": 2,
+          "mismatches": {
+            "preflight": [
+              {
+                "file": "flow.csv",
+                "sheet": null,
+                "columns": [
+                  "Unnamed: 0",
+                  "alue"
+                ]
+              }
+            ],
+            "loader": [
+              {
+                "file": "flow.csv",
+                "sheet": null,
+                "columns": [
+                  "Unnamed: 0",
+                  "alue"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "csv-quoted-header",
+        "group": "import",
+        "pass": false,
+        "observed": {
+          "tables": 1,
+          "rows": 1,
+          "mismatches": {
+            "analysis": [
+              {
+                "file": "flow.csv",
+                "sheet": null,
+                "columns": [
+                  "x,y;z"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "csv-gb18030",
+        "group": "import",
+        "pass": false,
+        "observed": {
+          "tables": 1,
+          "rows": 2,
+          "mismatches": {
+            "analysis": [
+              {
+                "file": "flow.csv",
+                "sheet": null,
+                "columns": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "tsv-utf8",
+        "group": "import",
+        "pass": false,
+        "observed": {
+          "tables": 1,
+          "rows": 2,
+          "mismatches": {
+            "analysis": []
+          }
+        }
+      },
+      {
+        "id": "csv-utf16-bom",
+        "group": "import",
+        "pass": false,
+        "observed": {
+          "rejected_at": "preflight"
+        }
+      },
+      {
+        "id": "xlsx-six-sheets",
+        "group": "import",
+        "pass": false,
+        "observed": {
+          "tables": 6,
+          "rows": 6,
+          "mismatches": {
+            "analysis": [
+              {
+                "file": "flow.xlsx",
+                "sheet": "站点1",
+                "columns": [
+                  "code",
+                  "volume"
+                ]
+              },
+              {
+                "file": "flow.xlsx",
+                "sheet": "站点2",
+                "columns": [
+                  "code",
+                  "volume"
+                ]
+              },
+              {
+                "file": "flow.xlsx",
+                "sheet": "站点3",
+                "columns": [
+                  "code",
+                  "volume"
+                ]
+              },
+              {
+                "file": "flow.xlsx",
+                "sheet": "站点4",
+                "columns": [
+                  "code",
+                  "volume"
+                ]
+              },
+              {
+                "file": "flow.xlsx",
+                "sheet": "站点5",
+                "columns": [
+                  "code",
+                  "volume"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "templates",
+        "group": "import",
+        "pass": false,
+        "observed": {
+          "tables": 2,
+          "rows": 6,
+          "mismatches": {
+            "preflight": [
+              {
+                "file": "flow.csv",
+                "sheet": null,
+                "columns": [
+                  "id",
+                  "x",
+                  "y"
+                ]
+              },
+              {
+                "file": "submit.tsv",
+                "sheet": null,
+                "columns": [
+                  "id",
+                  "x",
+                  "y"
+                ]
+              }
+            ],
+            "analysis": [
+              {
+                "file": "flow.csv",
+                "sheet": null,
+                "columns": [
+                  "id",
+                  "x",
+                  "y"
+                ]
+              },
+              {
+                "file": "result.csv",
+                "sheet": null,
+                "columns": [
+                  "id",
+                  "x",
+                  "y"
+                ]
+              }
+            ],
+            "loader": [
+              {
+                "file": "flow.csv",
+                "sheet": null,
+                "columns": [
+                  "id",
+                  "x",
+                  "y"
+                ]
+              },
+              {
+                "file": "submit.tsv",
+                "sheet": null,
+                "columns": [
+                  "id",
+                  "x",
+                  "y"
+                ]
+              }
+            ],
+            "exports": {
+              "flow.csv": {
+                "null": [
+                  [
+                    "id",
+                    "x",
+                    "y"
+                  ],
+                  [
+                    "001",
+                    "1",
+                    "5"
+                  ],
+                  [
+                    "002",
+                    "2",
+                    "7"
+                  ],
+                  [
+                    "003",
+                    "3",
+                    "9"
+                  ],
+                  [
+                    "004",
+                    "4",
+                    "11"
+                  ],
+                  [
+                    "005",
+                    "5",
+                    "13"
+                  ]
+                ]
+              },
+              "submit.tsv": {
+                "null": [
+                  [
+                    "id",
+                    "x",
+                    "y"
+                  ],
+                  [
+                    "999",
+                    "1",
+                    "2"
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "ragged",
+        "group": "reject",
+        "pass": true,
+        "observed": {
+          "rejected_at": "clean",
+          "error": "ValueError: flow.csv: record 3 has 3 fields, expected 2; no rows skipped"
+        }
+      },
+      {
+        "id": "duplicate-header",
+        "group": "reject",
+        "pass": true,
+        "observed": {
+          "rejected_at": "clean",
+          "error": "ValueError: flow.csv: empty/duplicate header; explicitly resolve the header layout"
+        }
+      },
+      {
+        "id": "nul-byte",
+        "group": "reject",
+        "pass": false,
+        "observed": {
+          "accepted": true
+        }
+      },
+      {
+        "id": "formula",
+        "group": "reject",
+        "pass": true,
+        "observed": {
+          "rejected_at": "clean",
+          "error": "ValueError: flow.xlsx/计量: formulas require verified evaluated values"
+        }
+      },
+      {
+        "id": "excel-error",
+        "group": "reject",
+        "pass": false,
+        "observed": {
+          "accepted": true
+        }
+      },
+      {
+        "id": "explicit",
+        "group": "route",
+        "pass": false,
+        "observed": {
+          "plot_sources": {
+            "Q1": [
+              "zones.xlsx#北区"
+            ],
+            "Q2": [
+              "zones.xlsx#北区"
+            ]
+          },
+          "predictions": {
+            "Q1": [
+              11.0,
+              13.0
+            ],
+            "Q2": [
+              6.0,
+              5.0
+            ]
+          }
+        }
+      },
+      {
+        "id": "two-books",
+        "group": "route",
+        "pass": false,
+        "observed": {
+          "plot_sources": {
+            "Q1": [
+              "北区.xlsx#读数"
+            ],
+            "Q2": [
+              "北区.xlsx#读数"
+            ]
+          },
+          "predictions": {
+            "Q1": [
+              11.0,
+              13.0
+            ],
+            "Q2": [
+              6.0,
+              5.0
+            ]
+          }
+        }
+      },
+      {
+        "id": "ambiguous",
+        "group": "route",
+        "pass": false,
+        "observed": {
+          "plot_sources": {
+            "Q1": [
+              "zones.xlsx#北区"
+            ],
+            "Q2": [
+              "zones.xlsx#北区"
+            ]
+          }
+        }
+      },
+      {
+        "id": "no-manifest",
+        "group": "recovery",
+        "pass": false,
+        "observed": {
+          "accepted": true,
+          "files_scanned": 2
+        }
+      },
+      {
+        "id": "resume",
+        "group": "recovery",
+        "pass": false,
+        "observed": {
+          "expected_next": "S4",
+          "next": "S3"
+        }
+      },
+      {
+        "id": "input-edited",
+        "group": "recovery",
+        "pass": true,
+        "observed": {
+          "expected_next": "S0",
+          "next": "S0"
+        }
+      },
+      {
+        "id": "missing-cleaning",
+        "group": "recovery",
+        "pass": false,
+        "observed": {
+          "expected_next": "S3",
+          "next": "S4"
+        }
+      },
+      {
+        "id": "unknown-load",
+        "group": "recovery",
+        "pass": false,
+        "observed": {
+          "expected_next": "S3",
+          "next": "S4"
+        }
+      },
+      {
+        "id": "reimport",
+        "group": "recovery",
+        "pass": false,
+        "observed": {
+          "expected_next": "S3",
+          "next": "S4"
+        }
+      }
+    ]
+  },
+  "current": {
+    "version": "2.4.0-dev.5",
+    "zip_sha256": "dfa795c2081bed452f9da24046ecb49ec7a76c0e2d6d488ded10483f249d1cf2",
+    "passed": 24,
+    "total": 24,
+    "cases": [
+      {
+        "id": "csv-ordinary",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 5,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "xlsx-ordinary",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 2,
+          "rows": 10,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "csv-quoted",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 4,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "csv-one-column",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 2,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "csv-quoted-header",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 1,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "csv-gb18030",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 2,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "tsv-utf8",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 2,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "csv-utf16-bom",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 2,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "xlsx-six-sheets",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 6,
+          "rows": 6,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "templates",
+        "group": "import",
+        "pass": true,
+        "observed": {
+          "tables": 1,
+          "rows": 5,
+          "mismatches": {}
+        }
+      },
+      {
+        "id": "ragged",
+        "group": "reject",
+        "pass": true,
+        "observed": {
+          "rejected_at": "clean",
+          "error": "ValueError: flow.csv: record 3 has 3 fields, expected 2; no rows skipped"
+        }
+      },
+      {
+        "id": "duplicate-header",
+        "group": "reject",
+        "pass": true,
+        "observed": {
+          "rejected_at": "clean",
+          "error": "ValueError: flow.csv: empty/duplicate header; explicitly resolve the header layout"
+        }
+      },
+      {
+        "id": "nul-byte",
+        "group": "reject",
+        "pass": true,
+        "observed": {
+          "rejected_at": "preflight",
+          "error": "/problem_files/flow.csv: ValueError: flow.csv: NUL in record 2; verify the text encoding"
+        }
+      },
+      {
+        "id": "formula",
+        "group": "reject",
+        "pass": true,
+        "observed": {
+          "rejected_at": "clean",
+          "error": "ValueError: flow.xlsx/计量!B2: formulas require verified evaluated values"
+        }
+      },
+      {
+        "id": "excel-error",
+        "group": "reject",
+        "pass": true,
+        "observed": {
+          "rejected_at": "clean",
+          "error": "ValueError: flow.xlsx/计量!B2: Excel error #DIV/0!; verify the original"
+        }
+      },
+      {
+        "id": "explicit",
+        "group": "route",
+        "pass": true,
+        "observed": {
+          "plot_sources": {
+            "Q1": [
+              "zones.xlsx#北区"
+            ],
+            "Q2": [
+              "zones.xlsx#南区"
+            ]
+          },
+          "predictions": {
+            "Q1": [
+              11.0,
+              13.0
+            ],
+            "Q2": [
+              6.0,
+              5.0
+            ]
+          }
+        }
+      },
+      {
+        "id": "two-books",
+        "group": "route",
+        "pass": true,
+        "observed": {
+          "plot_sources": {
+            "Q1": [
+              "北区.xlsx#读数"
+            ],
+            "Q2": [
+              "南区.xlsx#读数"
+            ]
+          },
+          "predictions": {
+            "Q1": [
+              11.0,
+              13.0
+            ],
+            "Q2": [
+              6.0,
+              5.0
+            ]
+          }
+        }
+      },
+      {
+        "id": "ambiguous",
+        "group": "route",
+        "pass": true,
+        "observed": {
+          "plot_sources": {
+            "Q1": [
+              "unbound"
+            ],
+            "Q2": [
+              "unbound"
+            ]
+          }
+        }
+      },
+      {
+        "id": "no-manifest",
+        "group": "recovery",
+        "pass": true,
+        "observed": {
+          "accepted": false,
+          "files_scanned": 0
+        }
+      },
+      {
+        "id": "resume",
+        "group": "recovery",
+        "pass": true,
+        "observed": {
+          "expected_next": "S4",
+          "next": "S4"
+        }
+      },
+      {
+        "id": "input-edited",
+        "group": "recovery",
+        "pass": true,
+        "observed": {
+          "expected_next": "S0",
+          "next": "S0"
+        }
+      },
+      {
+        "id": "missing-cleaning",
+        "group": "recovery",
+        "pass": true,
+        "observed": {
+          "expected_next": "S3",
+          "next": "S3"
+        }
+      },
+      {
+        "id": "unknown-load",
+        "group": "recovery",
+        "pass": true,
+        "observed": {
+          "expected_next": "S3",
+          "next": "S3"
+        }
+      },
+      {
+        "id": "reimport",
+        "group": "recovery",
+        "pass": true,
+        "observed": {
+          "expected_next": "S3",
+          "next": "S3"
+        }
+      }
+    ]
+  },
+  "pairs": {
+    "fixed": 17,
+    "regressed": 0,
+    "both_pass": 7,
+    "both_miss": 0
+  }
+}
