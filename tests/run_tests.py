@@ -311,6 +311,8 @@ def stage_workflow(output: Path, through_step: str) -> None:
             output / "format_check_report.json",
             {
                 "status": "PASS",
+                "delivery_mode": "smoke-test",
+                "acceptance_scope": "SMOKE_TEST_ONLY",
                 "failures": [],
                 "input_hashes": {
                     path.resolve().relative_to(cwd.resolve()).as_posix(): sha256_file(path)

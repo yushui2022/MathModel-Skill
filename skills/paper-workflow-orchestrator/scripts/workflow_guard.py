@@ -493,14 +493,21 @@ def s7_recovery() -> dict[str, str]:
 
 def check_s8() -> dict[str, Any]:
     failures: list[str] = []
+    scope = "NOT_ACCEPTED"
     report = check_json_file(OUTPUT_DIR / "format_check_report.json", failures)
     if isinstance(report, dict) and str(report.get("status") or "").upper() != "PASS":
         failures.append("format_check_report.json status 不是 PASS。")
     if isinstance(report, dict):
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "paper-formal-writer" / "scripts"))
-        from paper_scope import render_delivery_errors
+        from paper_scope import acceptance_label, checked_scope, render_delivery_errors
         plan = check_json_file(OUTPUT_DIR / "plan" / "writing_plan.json", failures)
         try:
+            mode = checked_scope(plan)["mode"]
+            scope = acceptance_label(mode)
+            if str(report.get("status") or "").upper() == "PASS" and (
+                report.get("delivery_mode") != mode or report.get("acceptance_scope") != scope
+            ):
+                failures.append("格式检查范围与当前写作计划不一致，请重新检查。")
             render = report.get("render_qa") or {}
             failures.extend(render_delivery_errors(plan or {}, render))
             if render.get("status") == "PASS":
@@ -513,13 +520,16 @@ def check_s8() -> dict[str, Any]:
         if not isinstance(input_hashes, dict) or not input_hashes:
             failures.append("format_check_report.json 缺少 input_hashes，无法判断格式门禁报告是否过期。")
         else:
+            if "paper_output/plan/writing_plan.json" not in input_hashes:
+                failures.append("缺少写作计划哈希，无法确认格式检查范围。")
             for path_text, expected_hash in input_hashes.items():
                 path = resolve_artifact(path_text)
                 if not path.exists():
                     failures.append(f"格式门禁输入已缺失：{normalize_artifact(path_text)}")
                 elif sha256_file(path) != str(expected_hash or "").lower():
                     failures.append(f"格式门禁报告已过期，输入发生变化：{normalize_artifact(path_text)}")
-    return {"step": "S8", "name": "格式门禁", "status": "PASS" if not failures else "FAIL", "failures": failures}
+    return {"step": "S8", "name": "格式门禁", "status": "PASS" if not failures else "FAIL",
+            "acceptance_scope": "NOT_ACCEPTED" if failures else scope, "failures": failures}
 
 
 CHECKERS = {
@@ -614,7 +624,8 @@ def evaluate_status() -> dict[str, Any]:
             "current_step": "S8",
             "next_step": "",
             "recommended_skill": "",
-            "next_action": "S0-S8 全部通过；可以进行最终一致性复核或交付。",
+            "next_action": f"S0-S8 检查完成，适用范围 {steps[-1].get('acceptance_scope', 'UNKNOWN')}。请按此范围复核。",
+            "acceptance_scope": steps[-1].get("acceptance_scope", "UNKNOWN"),
             "steps": steps,
             "failures": [],
         }
@@ -667,6 +678,8 @@ def write_reports(report: dict[str, Any]) -> None:
     lines.extend(["", "## Steps"])
     for item in report["steps"]:
         lines.append(f"- {item['step']} {item['name']}: `{item['status']}`")
+        if item.get("acceptance_scope"):
+            lines.append(f"  - Acceptance scope: `{item['acceptance_scope']}`")
         for failure in item["failures"]:
             lines.append(f"  - {failure}")
     REPORT_MD.write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
@@ -695,6 +708,8 @@ def main() -> int:
         return 0
     if report["status"] == "PASS":
         print(f"[WORKFLOW PASS] {label}")
+        if args.step == "S8":
+            print(f" - {report['steps'][-1]['acceptance_scope']}")
         return 0
     print(f"[WORKFLOW FAIL] {label}")
     if report.get("next_action"):

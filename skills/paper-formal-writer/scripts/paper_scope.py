@@ -5,25 +5,33 @@ import re
 
 
 def delivery_scope(mode="competition", reason="", min_pages=None, min_body_chars=None):
-    if mode not in {"competition", "short-report", "smoke-test"}:
+    if not isinstance(mode, str) or mode not in {"competition", "short-report", "smoke-test"}:
         raise ValueError("unknown delivery mode")
     pages = (18 if mode == "competition" else 1) if min_pages is None else min_pages
     chars = (8000 if mode == "competition" else 100) if min_body_chars is None else min_body_chars
     if type(pages) is not int or pages < 1 or type(chars) is not int or chars < 100:
         raise ValueError("scope needs positive pages and at least 100 body characters")
-    if (mode != "competition" or pages != 18 or chars != 8000) and not str(reason).strip():
+    if not isinstance(reason, str) or ((mode != "competition" or pages != 18 or chars != 8000) and not reason.strip()):
         raise ValueError("short/test/custom scope needs the user's scope reason")
     return {"mode": mode, "reason": reason, "min_pages": pages, "min_body_chars": chars}
 
 
 def checked_scope(plan):
-    value = plan.get("delivery")
+    value = plan.get("delivery") if isinstance(plan, dict) else None
     if not isinstance(value, dict):
         raise ValueError("missing delivery scope; rerun prepare_authoring.py")
     expected = delivery_scope(value.get("mode"), value.get("reason", ""), value.get("min_pages"), value.get("min_body_chars"))
     if value != expected:
         raise ValueError("invalid delivery scope")
     return value
+
+
+def acceptance_label(mode):
+    return {
+        "competition": "STANDARD_COMPETITION_CHECKS",
+        "short-report": "SHORT_REPORT_ONLY",
+        "smoke-test": "SMOKE_TEST_ONLY",
+    }.get(mode, "NOT_ACCEPTED")
 
 
 def visible_prose(text):
@@ -84,3 +92,21 @@ def render_delivery_errors(plan, render):
     ):
         return ["delivery requires a fresh rendered PDF; --render skip/auto unavailable cannot complete S8"]
     return []
+
+
+def han_text_coverage(source: str, extracted: str) -> tuple[dict, list[str]]:
+    """Flag catastrophic CJK text loss, including repeated fallback glyphs.
+
+    This is an extraction sanity check, not visual proof that glyphs render.
+    Require a diverse source sample before treating a shortfall as a failure.
+    """
+    expected = set(re.findall(r"[\u3400-\u4DBF\u4E00-\u9FFF]", source))
+    seen = len(expected.intersection(extracted))
+    report = {"source_distinct": len(expected), "recovered_distinct": seen}
+    failures = []
+    if len(expected) >= 20 and 2 * seen < len(expected):
+        failures.append(
+            f"PDF 汉字提取异常，Word 中 {len(expected)} 种汉字仅找回 {seen} 种。"
+            "请核对 LibreOffice 的中文字体与字体映射，重新渲染并逐页目检。"
+        )
+    return report, failures
