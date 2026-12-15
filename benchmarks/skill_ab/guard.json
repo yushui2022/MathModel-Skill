@@ -1,0 +1,630 @@
+{
+  "dev4": [
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "ledger",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/装箱规格.txt"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/装箱规格.txt"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "装箱规格.txt"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "ledger",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/装箱规格.txt"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/装箱规格.txt"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "装箱规格.txt"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "backtest",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/客流版本.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/客流版本.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "客流版本.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "backtest",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/客流版本.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/客流版本.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "客流版本.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "dispatch",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/仓库.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/仓库.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "仓库.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "dispatch",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/仓库.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/仓库.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "仓库.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "audit",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/复验.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/复验.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "复验.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "audit",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/复验.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/复验.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "复验.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "forecast",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/历史.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/历史.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "历史.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "forecast",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/历史.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/历史.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "历史.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "report",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/工单.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/工单.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "工单.csv"
+    },
+    {
+      "added": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "case": "report",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/工单.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/工单.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "工单.csv"
+    }
+  ],
+  "dev5": [
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "ledger",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/装箱规格.txt"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/装箱规格.txt"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "装箱规格.txt"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "ledger",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/装箱规格.txt"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/装箱规格.txt"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "装箱规格.txt"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "backtest",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/客流版本.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/客流版本.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "客流版本.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "backtest",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/客流版本.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/客流版本.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "客流版本.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "dispatch",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/仓库.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/仓库.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "仓库.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "dispatch",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/仓库.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/仓库.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "仓库.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "audit",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/复验.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/复验.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "复验.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "audit",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/复验.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/复验.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "复验.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "forecast",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/历史.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/历史.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "历史.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "forecast",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/历史.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/历史.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "历史.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "report",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/工单.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/工单.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 1,
+      "target": "工单.csv"
+    },
+    {
+      "added": {
+        "failures": [
+          "S0: problem_files/ 有新增附件，请重新预检并核对来源。"
+        ],
+        "status": "FAIL"
+      },
+      "case": "report",
+      "missing": {
+        "failures": [
+          "S0: 输入附件 文件不存在：problem_files/工单.csv"
+        ],
+        "status": "FAIL"
+      },
+      "modified": {
+        "failures": [
+          "S0: 输入附件 内容已变化：problem_files/工单.csv"
+        ],
+        "status": "FAIL"
+      },
+      "original": {
+        "failures": [],
+        "status": "PASS"
+      },
+      "round": 2,
+      "target": "工单.csv"
+    }
+  ]
+}

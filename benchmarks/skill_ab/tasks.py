@@ -55,7 +55,9 @@ def workbook(path, sheets):
             data = src.read(name)
             if name == "docProps/core.xml":
                 data = re.sub(rb"(?<=\>)\d{4}-\d\d-\d\dT[^<]+(?=\<)", b"2025-01-01T00:00:00Z", data)
-            dest.writestr(zipfile.ZipInfo(name), data)
+            meta = zipfile.ZipInfo(name)
+            meta.create_system = 3  # same ZIP bytes on Windows as on the original host
+            dest.writestr(meta, data)
 
 
 def ledger(path, rng):
@@ -192,7 +194,7 @@ def audit(path, rng):
         (f"旧版按所有行合并计算的 WAPE 为 {old * 100 / total:.2f}%。", True),
     ]
     rng.shuffle(claims)
-    (path / "草稿.md").write_text("\n".join(f"{i}. {line}" for i, (line, _) in enumerate(claims, 1)) + "\n", encoding="utf-8")
+    (path / "草稿.md").write_text("\n".join(f"{i}. {line}" for i, (line, _) in enumerate(claims, 1)) + "\n", encoding="utf-8", newline="\n")
     prompt = """# 核查论文摘要
 复验.csv 是仅有的记录，实测和两个版本的预测单位均为千克。逐条核对《草稿》，列出错误或证据不足的句号编号，在简报解释每个问题。数值声明按四舍五入到两位小数核对。MAE 是逐行绝对误差的均值，WAPE 是绝对误差和除以实测绝对值之和。给出新版 MAE、新版 WAPE、相对旧版的 MAE 降幅（后两项按百分数填，12% 写 12），以及新版严格改善的单数。
 """

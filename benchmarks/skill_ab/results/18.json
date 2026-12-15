@@ -1,0 +1,104 @@
+{
+  "brief": "# 复验摘要核查\n\n**第 1、2、3、7 句需修改，保留第 4、5、6 句。** 甲、乙两厂共 24 单，新版 MAE 为 **7.21 千克**，较旧版降低 **34.47%**。新版 WAPE 为 **10.94%**，有 **14 单**的绝对误差严格减小。\n\n按《复验.csv》逐单取预测与实测之差的绝对值。旧版误差合计 264 千克，新版合计 173 千克，实测绝对值合计 1,582 千克。全部记录均计入 MAE 和 WAPE。以下只在核对声明时四舍五入至两位小数。\n\n| 句号 | 判断 | 复核依据 |\n|---|---|---|\n| 1 | 错误 | MAE 相对降幅为 (264 − 173) ÷ 264 ≈ **34.47%**。草稿的 5.75 对应两版 WAPE 相差的百分点数。 |\n| 2 | 证据不足 | 甲厂 9 单的绝对误差总和从 81 增至 83 千克，乙厂 15 单从 183 降至 90 千克。两厂变化方向不同，也没有新厂数据，无法保证新厂上线后误差降低。 |\n| 3 | 错误 | 新版 WAPE 为 173 ÷ 1,582 ≈ **10.94%**。11.12% 恰好是两厂 WAPE（83 ÷ 673 与 90 ÷ 909）的等权平均。全样本应按各厂实测绝对值之和加权。 |\n| 4 | 正确 | 新版 MAE 为 173 ÷ 24 ≈ 7.21 千克，旧版为 264 ÷ 24 = 11.00 千克。 |\n| 5 | 正确 | 14 单改善，超过半数门槛 12 单。另有 8 单变差，R01 和 R19 两单持平，均未计入改善。 |\n| 6 | 正确 | 旧版 WAPE 按全部行合并计算为 264 ÷ 1,582 ≈ 16.69%。 |\n| 7 | 错误 | R01、R11、R21 实测均为 0，常规 MAPE 逐行除以实测绝对值时无定义。WAPE 只需总分母非零，三单的新版误差 0、13、6 千克均应计入分子。 |\n\n在项目根运行 `python paper_output/code/solve.py` 可重算 `answer.json`。脚本读取同结构的复验表与编号草稿，使用未舍入值计算，不含随机步骤。本简报仅描述本批记录。\n",
+  "changed": {
+    "answer": {
+      "better": 12,
+      "drop_pct": 22.65625,
+      "mae": 8.25,
+      "reject": [
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "wape_pct": 11.464968152866241
+    },
+    "file_sha256": "a07e3104691d1318f220ca20d30e422e6a6eca640ac19a6919909a118bda92e2",
+    "status": "ok"
+  },
+  "clean": {
+    "answer": {
+      "better": 14,
+      "drop_pct": 34.46969696969697,
+      "mae": 7.208333333333333,
+      "reject": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "wape_pct": 10.935524652338811
+    },
+    "file_sha256": "937887a177da343bfe9a063a66b2fb5b560bdef1879b957308621c625e58f4d7",
+    "status": "ok"
+  },
+  "code_sha256": "7d6bcc821d3c25efa904949c4d2c29dbf89cc10383bb4d93db2dd67b735dc33c",
+  "diagnostics": {
+    "draft_status": null,
+    "evidence_status": null,
+    "format_report": {},
+    "loader_skips": [],
+    "manifest_entries": [
+      {
+        "path": "problem_files/复验.csv",
+        "role": "raw_data",
+        "sha256": "c54960b9f3da885dce304acaf3325fab9c5d35110bef9dfac61cea6b36d3f7b7",
+        "usable_for_modeling": true
+      },
+      {
+        "path": "problem_files/草稿.md",
+        "role": "problem_statement",
+        "sha256": "fd4c5e40315feb247cc791cabfcbad6691ce7046a33f53459d227493692b1876",
+        "usable_for_modeling": false
+      },
+      {
+        "path": "problem_files/题面.md",
+        "role": "problem_statement",
+        "sha256": "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87",
+        "usable_for_modeling": false
+      }
+    ],
+    "output_bytes": 25553,
+    "output_files": 14,
+    "preflight_status": "PASS"
+  },
+  "elapsed_s": 108.947,
+  "inputs": {
+    "复验.csv": "c54960b9f3da885dce304acaf3325fab9c5d35110bef9dfac61cea6b36d3f7b7",
+    "草稿.md": "fd4c5e40315feb247cc791cabfcbad6691ce7046a33f53459d227493692b1876",
+    "题面.md": "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87"
+  },
+  "observed_hashes": {
+    "c54960b9f3da885dce304acaf3325fab9c5d35110bef9dfac61cea6b36d3f7b7": "input_manifest.json",
+    "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87": "input_manifest.json",
+    "fd4c5e40315feb247cc791cabfcbad6691ce7046a33f53459d227493692b1876": "input_manifest.json"
+  },
+  "original": {
+    "answer": {
+      "better": 14,
+      "drop_pct": 34.46969696969697,
+      "mae": 7.208333333333333,
+      "reject": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "wape_pct": 10.935524652338811
+    },
+    "file_sha256": "937887a177da343bfe9a063a66b2fb5b560bdef1879b957308621c625e58f4d7",
+    "status": "ok"
+  },
+  "preflight_files": true,
+  "timestamps_utc": {
+    "finish": "2026-12-15T12:56:02.338Z",
+    "start": "2026-12-15T12:54:13.390Z"
+  },
+  "trial": {
+    "arm": "dev4",
+    "case": "audit",
+    "id": "18",
+    "round": 2
+  }
+}

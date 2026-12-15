@@ -1,0 +1,96 @@
+"""按本期单据最高修订号核算到货重量。依赖 openpyxl，无随机步骤。"""
+import csv
+import io
+import json
+from collections import Counter
+from fractions import Fraction
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+
+
+def sku(value):
+    number = Fraction(str(value).strip())
+    if number.denominator != 1 or not 0 <= number <= 9999:
+        raise ValueError(f"货号不能表示为四位数字：{value!r}")
+    return f"{int(number):04d}"
+
+
+def read_specs(path):
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("gb18030")
+    weights = {}
+    for row in csv.DictReader(io.StringIO(text), delimiter="\t"):
+        code = sku(row["货号"])
+        weight = Fraction(row["每箱千克"].strip())
+        if code in weights and weights[code] != weight:
+            raise ValueError(f"货号 {code} 的装箱规格不一致")
+        weights[code] = weight
+    return weights
+
+
+def latest_orders(path):
+    book = load_workbook(path, read_only=True, data_only=True)
+    try:
+        rows = book["本期明细"].values
+        fields = ("单号", "修订号", "货号", "状态", "箱数")
+        for header in rows:
+            if all(name in header for name in fields):
+                positions = [header.index(name) for name in fields]
+                break
+        else:
+            raise ValueError("本期明细缺少必要表头")
+        latest = {}
+        for row in rows:
+            order, rev, product, status, boxes = (row[i] for i in positions)
+            if order is None or str(order).strip() in ("", "合计"):
+                continue
+            order = str(order).strip()
+            rev = int(rev)
+            # 必须先按单号选定版本，防止撤回或缺箱数时用旧版本补入。
+            if order not in latest or rev > latest[order][0]:
+                latest[order] = (rev, product, status, boxes)
+        return latest
+    finally:
+        book.close()
+
+
+def json_number(value):
+    return int(value) if value.denominator == 1 else float(value)
+
+
+def solve():
+    weights = read_specs(SOURCE / "装箱规格.txt")
+    latest = latest_orders(SOURCE / "到货.xlsx")
+    counts, totals = Counter(), Counter()
+    for _, product, status, boxes in latest.values():
+        if str(status).strip() != "已签收" or boxes is None or not str(boxes).strip():
+            continue
+        code = sku(product)
+        counts[code] += 1
+        totals[code] += Fraction(str(boxes)) * weights[code]
+    if not counts:
+        raise ValueError("本期没有符合条件的单据，无法确定均值最高的货号")
+    # 先用分数比较精确均值，四位数字按字符串排序即为货号升序。
+    means = {code: totals[code] / counts[code] for code in sorted(counts)}
+    top = min(means, key=lambda code: (-means[code], code))
+    return {
+        "tickets": sum(counts.values()),
+        "kg": json_number(sum(totals.values())),
+        "mean_kg": {code: json_number(mean) for code, mean in means.items()},
+        "top": top,
+    }
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "answer.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )

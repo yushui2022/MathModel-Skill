@@ -1,0 +1,124 @@
+"""本期到货对账。依赖 openpyxl，除 problem_files 原件外不读取中间结果。"""
+import csv
+import io
+import json
+from collections import Counter, defaultdict
+from fractions import Fraction
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+FIELDS = ("单号", "修订号", "货号", "状态", "箱数")
+
+
+def text(value):
+    return "" if value is None else str(value).strip()
+
+
+def integer(value, field):
+    number = Fraction(text(value))
+    if number.denominator != 1:
+        raise ValueError(f"{field}应为整数，实际为 {value!r}")
+    return number.numerator
+
+
+def sku(value):
+    number = integer(value, "货号")
+    if not 0 <= number <= 9999:
+        raise ValueError(f"货号超出四位范围 {value!r}")
+    return f"{number:04d}"
+
+
+def read_weights(path):
+    raw = path.read_bytes()
+    try:
+        content = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        content = raw.decode("gb18030")  # 兼容原表的 GBK 编码
+    rows = csv.DictReader(io.StringIO(content), delimiter="\t")
+    weights = {}
+    for row in rows:
+        code = sku(row["货号"])
+        kg = Fraction(text(row["每箱千克"]))
+        if code in weights and weights[code] != kg:
+            raise ValueError(f"货号 {code} 有多种装箱规格")
+        weights[code] = kg
+    return weights
+
+
+def latest_versions(path):
+    book = load_workbook(path, read_only=True, data_only=True)
+    latest = {}
+    conflicts = set()
+    try:
+        rows = book["本期明细"].values
+        # 忽略标题及表头前的空行，按列名定位，不依赖固定行列号。
+        for raw in rows:
+            header = [text(cell) for cell in raw]
+            if set(FIELDS).issubset(header):
+                indices = [header.index(field) for field in FIELDS]
+                break
+        else:
+            raise ValueError("本期明细缺少必要表头")
+        for row in rows:
+            ticket, rev, item, status, boxes = (text(row[i]) for i in indices)
+            if not ticket or ticket in {"合计", "总计", "小计", "单号"}:
+                continue
+            revision = integer(rev, "修订号")
+            record = (revision, item, status, boxes)
+            old = latest.get(ticket)
+            if old is None or revision > old[0]:
+                latest[ticket] = record
+                conflicts.discard(ticket)
+            elif revision == old[0] and record != old:
+                conflicts.add(ticket)
+    finally:
+        book.close()
+    if conflicts:
+        raise ValueError(f"同一单号的最大修订版本有冲突，请复核 {sorted(conflicts)}")
+    return latest
+
+
+def json_number(value):
+    return value.numerator if value.denominator == 1 else float(value)
+
+
+def solve(source):
+    weights = read_weights(source / "装箱规格.txt")
+    records = latest_versions(source / "到货.xlsx")
+    counts = Counter()
+    totals = defaultdict(Fraction)
+    # 只筛已确定的最新版。空字符串表示缺失，字符串 "0" 仍计一票。
+    for _, item, status, boxes in records.values():
+        if status != "已签收" or boxes == "":
+            continue
+        code = sku(item)
+        if code not in weights:
+            raise ValueError(f"货号 {code} 缺装箱规格")
+        counts[code] += 1
+        totals[code] += Fraction(boxes) * weights[code]
+    if not counts:
+        raise ValueError("没有符合条件的票据，无法选出最高均值货号")
+    means = {code: totals[code] / counts[code] for code in sorted(counts)}
+    # 排名使用精确分数，完全同值时按四位货号升序。
+    top = min(means, key=lambda code: (-means[code], code))
+    return {
+        "tickets": sum(counts.values()),
+        "kg": json_number(sum(totals.values())),
+        "mean_kg": {code: json_number(value) for code, value in means.items()},
+        "top": top,
+    }
+
+
+def main():
+    result = solve(SOURCE)
+    (OUTPUT / "answer.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+if __name__ == "__main__":
+    main()

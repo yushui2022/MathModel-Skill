@@ -1,0 +1,4 @@
+{
+  "normal": {"cost": 642, "plan": "BDBDDDB"},
+  "outage": {"cost": 794, "plan": "ACCCAAC"}
+}

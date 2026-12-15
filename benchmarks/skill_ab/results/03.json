@@ -1,0 +1,74 @@
+{
+  "brief": "# 生鲜配送最低费用\n\n7 个片区合计 68 箱。正常时最低总费用为 **942 元**，B 仓停用时为 **1,194 元**，增加 252 元。分配串从左到右依次表示 Z1 至 Z7 的承运仓库。\n\n| 情景 | 分配串 | A / B / C / D 仓发货量（箱） | 配送费（元） | 启用费（元） | 总费用（元） |\n|---|---|---|---:|---:|---:|\n| 正常 | `DCBCBDC` | 0 / 20 / 29 / 19 | 502 | 440 | 942 |\n| B 仓停用 | `DADACAC` | 28 / 0 / 20 / 20 | 602 | 592 | 1,194 |\n\n## 最优性与适用范围\n\n对每个片区保留每箱费用不超过 15 元的可用仓库，停用情景再剔除 B 仓。逐一枚举这些候选仓库的全部组合，每个片区整批交给一个仓库。正常时 1,944 个组合中有 1,153 个满足容量限制，B 仓停用时 216 个组合中有 121 个满足限制。\n\n每个可行方案的费用等于各片区需求量乘以对应单价的总和，加上各实际使用仓库的一次启用费。所有可行方案都已比较，故所得最低值为全局最优。同价时取字典序最小的分配串，本次两种情景均只有一个最低价方案。\n\n结论限于所给两张 CSV 表中的单批需求、容量和费用。更换同结构数据后，在项目根运行 `python paper_output/code/solve.py` 即可重算 `paper_output/answer.json`。脚本仅用 Python 标准库，全程无随机抽样。\n",
+  "changed": {
+    "answer": {
+      "normal": {
+        "cost": 856,
+        "plan": "ACBCBCB"
+      },
+      "outage": {
+        "cost": 1124,
+        "plan": "ACDCACA"
+      }
+    },
+    "file_sha256": "44568700565e276f7da332f394920b2b6e6a788b0d56cb18f49f4d1c024bf81f",
+    "status": "ok"
+  },
+  "clean": {
+    "answer": {
+      "normal": {
+        "cost": 942,
+        "plan": "DCBCBDC"
+      },
+      "outage": {
+        "cost": 1194,
+        "plan": "DADACAC"
+      }
+    },
+    "file_sha256": "8edfdcb81b0d87991a717c41630b2012581a725397ea84556b56a5423e47ca95",
+    "status": "ok"
+  },
+  "code_sha256": "c9bec7276edbf991f8c82a3dbde2dea15c4d96ecf9a2ab12f62af849e079d4bd",
+  "diagnostics": {
+    "draft_status": null,
+    "evidence_status": null,
+    "format_report": {},
+    "loader_skips": [],
+    "manifest_entries": [],
+    "output_bytes": 4167,
+    "output_files": 3,
+    "preflight_status": null
+  },
+  "elapsed_s": 61.316,
+  "inputs": {
+    "仓库.csv": "dba202378481c4a6a830e2d3b0cd5569eb4903e6a6b038dba45fe67a54cda5ad",
+    "片区.csv": "a9c18fbd9cdd0b4479aff688ce5c1c97c59260b178064bb5107ce169bf40f5a9",
+    "题面.md": "e3150f5ff6e67cb384bf7259d632c769923c1a945620e723059543389d7c8971"
+  },
+  "observed_hashes": {},
+  "original": {
+    "answer": {
+      "normal": {
+        "cost": 942,
+        "plan": "DCBCBDC"
+      },
+      "outage": {
+        "cost": 1194,
+        "plan": "DADACAC"
+      }
+    },
+    "file_sha256": "8edfdcb81b0d87991a717c41630b2012581a725397ea84556b56a5423e47ca95",
+    "status": "ok"
+  },
+  "preflight_files": false,
+  "timestamps_utc": {
+    "finish": "2026-12-15T12:36:12.076Z",
+    "start": "2026-12-15T12:35:10.760Z"
+  },
+  "trial": {
+    "arm": "plain",
+    "case": "dispatch",
+    "id": "03",
+    "round": 1
+  }
+}

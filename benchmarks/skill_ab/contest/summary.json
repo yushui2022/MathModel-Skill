@@ -1,0 +1,135 @@
+{
+  "by_arm": {
+    "dev4": {
+      "elapsed_s": 895.714,
+      "equations": 94,
+      "graphics": 4,
+      "id": "39",
+      "pdf_amounts": [
+        true,
+        true,
+        true
+      ],
+      "pdf_pages": 24,
+      "schedule": {
+        "normal": {
+          "costs_cents": {
+            "normal": 154782
+          },
+          "optimal": true,
+          "peaks_kw": {
+            "normal": 76
+          }
+        },
+        "robust": {
+          "costs_cents": {
+            "evening": 170350,
+            "morning": 169724,
+            "normal": 156350
+          },
+          "optimal": true,
+          "peaks_kw": {
+            "evening": 93,
+            "morning": 85,
+            "normal": 79
+          }
+        }
+      },
+      "tables": 7,
+      "word_amounts": [
+        true,
+        true,
+        true
+      ]
+    },
+    "dev5": {
+      "elapsed_s": 859.206,
+      "equations": 86,
+      "graphics": 5,
+      "id": "38",
+      "pdf_amounts": [
+        true,
+        true,
+        true
+      ],
+      "pdf_pages": 18,
+      "schedule": {
+        "normal": {
+          "costs_cents": {
+            "normal": 154782
+          },
+          "optimal": true,
+          "peaks_kw": {
+            "normal": 76
+          }
+        },
+        "robust": {
+          "costs_cents": {
+            "evening": 170350,
+            "morning": 169724,
+            "normal": 156350
+          },
+          "optimal": true,
+          "peaks_kw": {
+            "evening": 93,
+            "morning": 85,
+            "normal": 79
+          }
+        }
+      },
+      "tables": 9,
+      "word_amounts": [
+        true,
+        true,
+        true
+      ]
+    },
+    "plain": {
+      "elapsed_s": 523.194,
+      "equations": 17,
+      "graphics": 3,
+      "id": "37",
+      "pdf_amounts": [
+        true,
+        true,
+        true
+      ],
+      "pdf_pages": 9,
+      "schedule": {
+        "normal": {
+          "costs_cents": {
+            "normal": 154782
+          },
+          "optimal": true,
+          "peaks_kw": {
+            "normal": 76
+          }
+        },
+        "robust": {
+          "costs_cents": {
+            "evening": 170350,
+            "morning": 169724,
+            "normal": 156350
+          },
+          "optimal": true,
+          "peaks_kw": {
+            "evening": 93,
+            "morning": 85,
+            "normal": 79
+          }
+        }
+      },
+      "tables": 9,
+      "word_amounts": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "reference_cents": [
+    168126,
+    154782,
+    170350
+  ]
+}

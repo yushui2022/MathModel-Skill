@@ -1,0 +1,93 @@
+"""从复验原件重算指标，按草稿中每句话的实际编号核对。仅用标准库。"""
+import csv
+import json
+import re
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "problem_files"
+
+
+def calculate():
+    count = better = 0
+    old_sum = new_sum = actual_sum = Fraction(0)
+    has_zero = False
+    with (SOURCE / "复验.csv").open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            actual, old, new = (Fraction(row[k].strip()) for k in ("实测", "旧版", "新版"))
+            old_error, new_error = abs(old - actual), abs(new - actual)
+            old_sum += old_error
+            new_sum += new_error
+            actual_sum += abs(actual)
+            count += 1
+            better += new_error < old_error
+            has_zero |= actual == 0
+    if not count or not actual_sum or not old_sum:
+        raise ValueError("需有复验记录，且实测绝对值之和、旧版绝对误差之和均须非零。")
+    # 两版使用完全相同的行，求相对降幅时 MAE 中的样本数可约去。
+    metrics = {
+        "mae": new_sum / count,
+        "wape_pct": 100 * new_sum / actual_sum,
+        "old_wape_pct": 100 * old_sum / actual_sum,
+        "drop_pct": 100 * (old_sum - new_sum) / old_sum,
+    }
+    return metrics, count, better, has_zero
+
+
+def hundredths(x):
+    """精确四舍五入到百分位，以整数返回，避免二进制浮点和银行家舍入。"""
+    rounded = int(abs(x) * 100 + Fraction(1, 2))
+    return -rounded if x < 0 else rounded
+
+
+def audit(metrics, count, better, has_zero):
+    rejected = []
+    lines = (SOURCE / "草稿.md").read_text(encoding="utf-8-sig").splitlines()
+    for line in lines:
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"\s*(\d+)[.、．]\s*(.+)", line)
+        if not match:
+            raise ValueError(f"草稿缺少句号编号 {line!r}")
+        number, claim = match.groups()
+        if "新工厂" in claim and "保证" in claim:
+            # 对既有订单的有限观测不能无条件保证外部工厂将来的表现。
+            supported = False
+        elif "严格更小" in claim and "超过" in claim and "一半" in claim:
+            supported = 2 * better > count
+        elif "MAPE" in claim and "所有行" in claim:
+            supported = not has_zero
+        else:
+            if "WAPE" in claim:
+                key = "old_wape_pct" if "旧版" in claim else "wape_pct"
+            elif "MAE" in claim:
+                key = "drop_pct" if "降幅" in claim else "mae"
+            else:
+                raise ValueError(f"未识别的陈述 {claim!r}")
+            value = re.search(r"为\s*([+-]?\d+(?:\.\d+)?)\s*([%％]|千克)", claim)
+            if not value:
+                raise ValueError(f"缺少数值或单位 {claim!r}")
+            unit_ok = (value[2] == "千克") == (key == "mae")
+            supported = unit_ok and hundredths(metrics[key]) == hundredths(Fraction(value[1]))
+        if not supported:
+            rejected.append(int(number))
+    return sorted(rejected)
+
+
+def main():
+    metrics, count, better, has_zero = calculate()
+    result = {
+        "reject": audit(metrics, count, better, has_zero),
+        "mae": float(metrics["mae"]),
+        "wape_pct": float(metrics["wape_pct"]),
+        "drop_pct": float(metrics["drop_pct"]),
+        "better": better,
+    }
+    output = ROOT / "paper_output" / "answer.json"
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                      encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

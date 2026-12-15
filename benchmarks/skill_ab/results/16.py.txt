@@ -1,0 +1,91 @@
+"""从复验记录和同句式的编号草稿核查摘要。只用标准库，无随机过程。"""
+
+import csv
+import json
+import re
+from decimal import Decimal, ROUND_HALF_UP, getcontext
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "problem_files"
+getcontext().prec = 50
+
+
+def measure(path):
+    n = better = zeros = 0
+    actual_sum = old_sum = new_sum = Decimal(0)
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            actual, old, new = (Decimal(row[k]) for k in ("实测", "旧版", "新版"))
+            old_err, new_err = abs(old - actual), abs(new - actual)
+            actual_sum += abs(actual)
+            old_sum += old_err
+            new_sum += new_err
+            n += 1
+            better += new_err < old_err
+            zeros += actual == 0
+
+    if not n or not actual_sum or not old_sum:
+        raise ValueError("样本为空、实测绝对值和为零或旧版总误差为零，无法定义全部指标。")
+    return {
+        "n": n,
+        "zeros": zeros,
+        "better": better,
+        "mae": new_sum / n,
+        "old_mae": old_sum / n,
+        "wape_pct": 100 * new_sum / actual_sum,
+        "old_wape_pct": 100 * old_sum / actual_sum,
+        # 两个版本的单数相同，降幅可直接用未舍入的误差和计算。
+        "drop_pct": 100 * (old_sum - new_sum) / old_sum,
+    }
+
+
+def two_places(value):
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def supported(sentence, metrics):
+    text = re.sub(r"\s+", "", sentence).rstrip("。").replace("％", "%")
+    if "新工厂" in text and "保证" in text:
+        # 仅凭本批样本无法保证未观测工厂的结果。
+        return False
+    if "严格更小" in text and "超过总单数一半" in text:
+        return 2 * metrics["better"] > metrics["n"]
+    if "常规MAPE" in text and "所有行均可直接用于" in text:
+        return metrics["zeros"] == 0
+
+    claim = re.fullmatch(r"(.+)为([+-]?\d+(?:\.\d+)?)(%|千克)", text)
+    if not claim:
+        raise ValueError(f"无法识别的草稿句式：{sentence}")
+    subject, figure, unit = claim.groups()
+    if "MAE降幅" in subject:
+        key, expected_unit = "drop_pct", "%"
+    elif subject.startswith(("新版", "旧版")) and subject.endswith(("MAE", "WAPE")):
+        key, expected_unit = ("wape_pct", "%") if subject.endswith("WAPE") else ("mae", "千克")
+        if subject.startswith("旧版"):
+            key = "old_" + key
+    else:
+        raise ValueError(f"无法识别的指标：{subject}")
+    return unit == expected_unit and two_places(metrics[key]) == two_places(Decimal(figure))
+
+
+def main():
+    metrics = measure(SOURCE / "复验.csv")
+    reject = []
+    for line in (SOURCE / "草稿.md").read_text(encoding="utf-8-sig").splitlines():
+        if not line.strip():
+            continue
+        number, sentence = re.split(r"[.、．]", line.strip(), maxsplit=1)
+        if not supported(sentence, metrics):
+            reject.append(int(number))
+
+    answer = {"reject": sorted(reject)}
+    for key in ("mae", "wape_pct", "drop_pct"):
+        answer[key] = float(metrics[key])
+    answer["better"] = metrics["better"]
+    target = ROOT / "paper_output" / "answer.json"
+    target.write_text(json.dumps(answer, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

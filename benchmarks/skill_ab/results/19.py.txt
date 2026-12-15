@@ -1,0 +1,73 @@
+"""从原始 CSV 精确枚举生鲜配送方案。只需 Python 标准库，无随机步骤。"""
+import csv
+import json
+from decimal import Decimal
+from itertools import product
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+ZONES = tuple(f"Z{i}" for i in range(1, 8))
+DEPOTS = "ABCD"
+PRICE_LIMIT = 15
+
+
+def read_table(name, ids, fields):
+    """按编号关联，行序、列序均不影响结果。"""
+    with (INPUT / f"{name}.csv").open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        headers = reader.fieldnames or []
+        if sorted(headers) != sorted([name, *fields]):
+            raise ValueError(f"{name}.csv 表头与题面不符")
+        rows = {}
+        for row in reader:
+            key = row[name].strip()
+            if key not in ids or key in rows or None in row:
+                raise ValueError(f"{name}.csv 第 {reader.line_num} 行编号或字段异常")
+            values = {field: Decimal(row[field]) for field in fields}
+            if any(not n.is_finite() or n < 0 for n in values.values()):
+                raise ValueError(f"{key} 的数据须为非负有限数")
+            rows[key] = values
+        if set(rows) != set(ids):
+            raise ValueError(f"{name}.csv 编号不全")
+        return rows
+
+
+def solve(zones, depots, available):
+    # 每个元组恰好为各片区指定一个可用仓，15 元的线路保留。
+    choices = [[w for w in available if zones[z][w] <= PRICE_LIMIT] for z in ZONES]
+    best = None
+    for allocation in product(*choices):
+        loads = {}
+        delivery = 0
+        for z, w in zip(ZONES, allocation):
+            boxes = zones[z]["需求"]
+            loads[w] = loads.get(w, 0) + boxes
+            if loads[w] > depots[w]["容量"]:
+                break  # 后续需求非负，超容后不可能恢复可行
+            delivery += boxes * zones[z][w]
+        else:
+            fixed = sum(depots[w]["启用费"] for w in loads)
+            candidate = (delivery + fixed, "".join(allocation))
+            if best is None or candidate < best:  # 先比较费用，再比较分配串
+                best = candidate
+    if best is None:
+        raise ValueError(f"可用仓库为 {available} 时无可行分配")
+    cost, plan = best
+    return {"cost": int(cost) if cost == int(cost) else float(cost), "plan": plan}
+
+
+def main():
+    depots = read_table("仓库", DEPOTS, ("容量", "启用费"))
+    zones = read_table("片区", ZONES, ("需求", *DEPOTS))
+    answer = {
+        "normal": solve(zones, depots, DEPOTS),
+        "outage": solve(zones, depots, DEPOTS.replace("B", "")),
+    }
+    (OUTPUT / "answer.json").write_text(
+        json.dumps(answer, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    main()

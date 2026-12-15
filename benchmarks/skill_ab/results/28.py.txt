@@ -1,0 +1,78 @@
+"""在项目根运行 python paper_output/code/solve.py。只需标准库，计算无随机步骤。"""
+
+import csv
+import json
+from datetime import date, timedelta
+from fractions import Fraction
+from pathlib import Path
+from statistics import mean, median
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files" / "客流版本.csv"
+CUTOFFS = (date(2025, 2, 16), date(2025, 3, 9))
+
+
+def read_versions(path):
+    """同一业务日可有多次发布。按日期索引，避免依赖文件行序。"""
+    versions = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            day = date.fromisoformat(row["业务日"].strip())
+            published = date.fromisoformat(row["发布日期"].strip())
+            text = row["人次"].strip()
+            value = Fraction(text) if text else None
+            daily = versions.setdefault(day, {})
+            if published in daily and daily[published] != value:
+                raise ValueError(f"{day} 在 {published} 有多个相互冲突的发布值")
+            daily[published] = value
+    return versions
+
+
+def snapshot(versions, cutoff):
+    """先按发布时间截断，随后按业务日取最新版本，保留零客流。"""
+    values = {}
+    for day, releases in versions.items():
+        if day > cutoff:
+            continue
+        last = max((p for p in releases if p <= cutoff), default=None)
+        if last is not None and releases[last] is not None:
+            values[day] = releases[last]
+    return values
+
+
+def forecast_week(versions, cutoff):
+    known = snapshot(versions, cutoff)
+    recent = [v for d, v in known.items() if cutoff - timedelta(days=6) <= d <= cutoff]
+    if not recent:
+        raise ValueError(f"截至 {cutoff} 的 7 个自然日均缺报，题设无法定义回退均值")
+    fallback = mean(recent)
+    for step in range(1, 8):
+        target = cutoff + timedelta(days=step)
+        lags = [target - timedelta(weeks=w) for w in range(1, 5)]
+        samples = [known[d] for d in lags if d in known]
+        a = known.get(lags[0], fallback)
+        b = median(samples) if samples else fallback
+        yield target, a, b
+
+
+def solve(path=SOURCE):
+    versions = read_versions(path)
+    predictions = [row for cutoff in CUTOFFS for row in forecast_week(versions, cutoff)]
+    # 两轮预测完成后才读取最终值，用分数精确计算误差并判断并列。
+    final = snapshot(versions, date.max)
+    missing = [str(d) for d, _, _ in predictions if d not in final]
+    if missing:
+        raise ValueError("评估缺少最终客流值 " + ", ".join(missing))
+    mae = {}
+    answer = {}
+    for col, name in enumerate(("A", "B"), start=1):
+        answer[name] = [float(row[col]) for row in predictions]
+        mae[name] = mean(abs(row[col] - final[row[0]]) for row in predictions)
+    answer["mae"] = {name: float(error) for name, error in mae.items()}
+    answer["pick"] = "A" if mae["A"] <= mae["B"] else "B"
+    return answer
+
+
+if __name__ == "__main__":
+    result = json.dumps(solve(), ensure_ascii=False, allow_nan=False, indent=2)
+    (OUTPUT / "answer.json").write_text(result + "\n", encoding="utf-8")

@@ -1,0 +1,104 @@
+"""在项目根目录运行 python paper_output/code/solve.py，仅依赖 openpyxl 和标准库。"""
+
+import csv
+import io
+import json
+from collections import Counter
+from fractions import Fraction
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+FIELDS = ("单号", "修订号", "货号", "状态", "箱数")
+
+
+def clean(value):
+    return "" if value is None else str(value).strip()
+
+
+def sku(value):
+    code = clean(value)
+    if not code.isdecimal() or len(code) > 4:
+        raise ValueError(f"无法规范为四位货号：{value!r}")
+    return code.zfill(4)
+
+
+def load_specs(path):
+    data = path.read_bytes()
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("gb18030")
+    specs = {}
+    for row in csv.DictReader(io.StringIO(text), delimiter="\t"):
+        code = sku(row["货号"])
+        weight = Fraction(clean(row["每箱千克"]))
+        if code in specs and specs[code] != weight:
+            raise ValueError(f"货号 {code} 对应多个装箱规格")
+        specs[code] = weight
+    return specs
+
+
+def latest_tickets(path):
+    book = load_workbook(path, read_only=True, data_only=True)
+    try:
+        rows = book["本期明细"].iter_rows(values_only=True)
+        for row in rows:
+            header = [clean(cell) for cell in row]
+            if all(field in header for field in FIELDS):
+                columns = [header.index(field) for field in FIELDS]
+                break
+        else:
+            raise ValueError("本期明细缺少必要表头")
+
+        # 先按单号取最大修订号，防止误用撤回或箱数缺失前的旧版本。
+        latest = {}
+        for row in rows:
+            ticket, revision, code, status, boxes = (clean(row[i]) for i in columns)
+            if ticket in ("", "合计", "总计"):
+                continue
+            revision = int(revision)
+            if ticket not in latest or revision > latest[ticket][0]:
+                latest[ticket] = (revision, code, status, boxes)
+        return latest
+    finally:
+        book.close()
+
+
+def as_number(value):
+    return value.numerator if value.denominator == 1 else float(value)
+
+
+def solve():
+    specs = load_specs(SOURCE / "装箱规格.txt")
+    latest = latest_tickets(SOURCE / "到货.xlsx")
+    tickets = Counter()
+    kilos = Counter()
+    for _, code, status, boxes in latest.values():
+        if status != "已签收" or boxes == "":
+            continue
+        code = sku(code)
+        tickets[code] += 1  # 箱数为零仍计一票。
+        kilos[code] += Fraction(boxes) * specs[code]
+
+    if not tickets:
+        raise ValueError("本期没有符合条件的单据，无法确定最高均值货号")
+    # 用分数比较原始均值，仅在写出 JSON 时转为整数或浮点数。
+    means = {code: kilos[code] / tickets[code] for code in sorted(tickets)}
+    top = min(means, key=lambda code: (-means[code], code))
+    return {
+        "tickets": sum(tickets.values()),
+        "kg": as_number(sum(kilos.values())),
+        "mean_kg": {code: as_number(mean) for code, mean in means.items()},
+        "top": top,
+    }
+
+
+if __name__ == "__main__":
+    answer = solve()
+    (OUTPUT / "answer.json").write_text(
+        json.dumps(answer, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )

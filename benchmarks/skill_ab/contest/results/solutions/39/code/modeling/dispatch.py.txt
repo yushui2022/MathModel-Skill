@@ -1,0 +1,171 @@
+"""峰值阈值枚举。所有计费运算使用整数分，从不在优化过程中舍入。"""
+from dataclasses import dataclass
+from itertools import accumulate
+from inputs import HOURS
+
+ACTIONS = range(-2, 3)
+NAMES = ("正常", "加课", "活动")
+ALL = (0, 1, 2)
+NORMAL = (0,)
+ZERO = (0,) * 24
+
+
+def money(cents):
+    return ("-" if cents < 0 else "") + f"{abs(cents)//100}.{abs(cents)%100:02d}"
+
+
+def delta(a):
+    return 10 * a if a >= 0 else 8 * a
+
+
+@dataclass(frozen=True)
+class Terms:
+    rate: int = 460    # 分/千瓦
+    fee: int = 65      # 分/份，充、放都计
+    cap: int = 95      # 逐时最大购电量
+    budget: int = 12   # 累计充入份数
+
+
+class Day:
+    def __init__(self, data):
+        self.p = [r["电价"] for r in data]
+        self.net = []
+        for field in (None, "加课增量", "活动增量"):
+            self.net.append([r["基础负荷"] - r["光伏发电"] + r.get(field, 0) for r in data])
+        # 三条情景路径的购电费之差与动作无关。
+        self.offset = [sum(self.p[t] * (row[t] - self.net[0][t]) for t in HOURS)
+                       for row in self.net]
+
+    def bill(self, a, s=0, terms=Terms()):
+        """串行回放，另列出越限发生的时段。不可行方案的金额只用于诊断。"""
+        if len(a) != 24 or any(type(x) is not int or x not in ACTIONS for x in a):
+            raise ValueError("必须为24个合规的整数动作")
+        stock = list(accumulate(a, initial=4))
+        charge = sum(max(0, x) for x in a)
+        if stock[-1] != 4 or min(stock) < 0 or max(stock) > 10 or charge > terms.budget:
+            raise ValueError("储量约束不满足")
+        grid = [self.net[s][t] + delta(a[t]) for t in HOURS]
+        if sum(grid) != sum(self.net[s]) + 2*charge:
+            raise ArithmeticError("全天电量不守恒")
+        bad = [t for t in HOURS if not 0 <= grid[t] <= terms.cap]
+        energy = sum(x*y for x,y in zip(grid, self.p))
+        peak = max(grid)
+        demand = terms.rate * peak
+        wear = terms.fee * sum(abs(x) for x in a)
+        return dict(scenario=NAMES[s], action=list(a), charge=charge, stock=stock, grid=grid,
+                    kwh=sum(grid), peak=peak, hours=[t for t in HOURS if grid[t] == peak],
+                    violations=bad, energy=energy, demand=demand, wear=wear,
+                    cost=energy+demand+wear)
+
+    def choices(self, scenarios, terms):
+        """每个动作预先得到增广峰费（分）、正常购电费与损耗费之和（分）。"""
+        result = []
+        for t in HOURS:
+            row = []
+            for a in ACTIONS:
+                g = {s: self.net[s][t] + delta(a) for s in scenarios}
+                if all(0 <= x <= terms.cap for x in g.values()):
+                    z = max(self.offset[s] + terms.rate * x for s, x in g.items())
+                    inc = self.p[t]*(self.net[0][t] + delta(a)) + terms.fee*abs(a)
+                    row.append((a, z, inc))
+            result.append(row)
+        return result
+
+    def solve(self, scenarios=ALL, terms=Terms()):
+        """逐个阈值求最便宜的可行轨道。相同成本保留字典序最早者并合计路径数。"""
+        choices = self.choices(scenarios, terms)
+        if not all(choices):
+            return None
+        lower = max(min(z for _, z, _ in row) for row in choices)
+        bounds = sorted({z for row in choices for _, z, _ in row if z >= lower})
+        feasible = []
+        for bound in bounds:
+            # 键为当前储量、累计充入；值为前缀运行费、代表动作、并列路径数。
+            prev = {(4, 0): (0, (), 1)}
+            for t, row in enumerate(choices):
+                nxt = {}
+                for a, z, inc in row:
+                    if z > bound:
+                        continue
+                    for (stock, used), (cost, path, n) in prev.items():
+                        st, u = stock+a, used+max(a, 0)
+                        if 0 <= st <= 10 and u <= terms.budget and abs(st-4) <= 2*(23-t):
+                            key, v = (st, u), cost+inc
+                            if key not in nxt or v < nxt[key][0]:
+                                nxt[key] = (v, path+(a,), n)
+                            elif v == nxt[key][0]:
+                                _, old, count = nxt[key]
+                                nxt[key] = (v, min(old, path+(a,)), n+count)
+                prev = nxt
+                if not prev:
+                    break
+            ends = [record for (stock, _), record in prev.items() if stock == 4]
+            if ends:
+                best, path, _ = min(ends)
+                count = sum(n for cost, _, n in ends if cost == best)
+                feasible.append((best+bound, path, bound, best, count))
+        if not feasible:
+            return None
+        value, path, bound, common, _ = min(feasible)
+        bills = [self.bill(path, s, terms) for s in scenarios]
+        if any(row["violations"] for row in bills) or max(b["cost"] for b in bills) != value:
+            raise ArithmeticError("回放与阈值优化结果不一致")
+        # 全局最优时上界必紧，因此每条最优路径只在一个最优阈值上计数。
+        return dict(value=value, path=path, bills=bills, lower=lower, bound=bound, common=common,
+                    ties=sum(n for v, _, _, _, n in feasible if v == value),
+                    candidates=len(bounds), frontier=[(z, c, v, n) for v, _, z, c, n in feasible])
+
+    def direct_check(self, scenarios, terms=Terms()):
+        """独立复算，把费用偏移与峰费的历史最大值也存为一个状态分量。"""
+        states = {(4, 0, 0): 0}
+        for row in self.choices(scenarios, terms):
+            after = {}
+            for (x, y, peak), cost in states.items():
+                for a, z, inc in row:
+                    k = (x+a, y+max(0, a), max(z, peak))
+                    if 0 <= k[0] <= 10 and k[1] <= terms.budget:
+                        after[k] = min(after.get(k, cost+inc), cost+inc)
+            states = after
+        return min(cost+z for (x, _, z), cost in states.items() if x == 4)
+
+
+def tied_normal(day, solution):
+    """在正常日最优阈值下，用反向最短路筛出所有等价路径，再逐条核对情景。"""
+    from functools import lru_cache
+    choices = day.choices(NORMAL, Terms())
+    bound = solution["bound"]
+    inf = 10**12
+
+    def moves(t, stock, used):
+        for a,z,c in choices[t]:
+            next_stock, next_used = stock+a, used+max(0, a)
+            if z <= bound and 0 <= next_stock <= 10 and next_used <= 12:
+                yield a, c, (t+1, next_stock, next_used)
+
+    @lru_cache(None)
+    def remaining(t, stock, used):
+        if t == 24:
+            return 0 if stock == 4 else inf
+        return min((cost+remaining(*ns) for _, cost, ns in moves(t, stock, used)), default=inf)
+
+    def walk(state, prefix):
+        if state[0] == 24:
+            yield prefix
+        else:
+            for a, cost, ns in moves(*state):
+                if cost+remaining(*ns) == remaining(*state):
+                    yield from walk(ns, prefix+(a,))
+    total, feasible, best, path = 0, 0, inf, None
+    for candidate in walk((0,4,0), ()):
+        total += 1
+        bills = [day.bill(candidate, s) for s in ALL]
+        if bills[0]["cost"] != solution["value"]:
+            raise ArithmeticError("并列方案回放未通过")
+        if not any(b["violations"] for b in bills):
+            feasible += 1
+            worst = max(b["cost"] for b in bills)
+            if worst < best:
+                best, path = worst, candidate
+    if total != solution["ties"]:
+        raise ArithmeticError("并列方案数不一致")
+    return dict(total=total, feasible=feasible, best_worst=best, example=path)

@@ -1,0 +1,73 @@
+"""读取和核验题内 CSV。所有计算以小时、千瓦时、份、分为基本单位。"""
+from pathlib import Path
+from hashlib import sha256
+import csv
+import json
+
+OUT = Path(__file__).resolve().parents[2]
+ROOT = OUT.parent
+FILES = {"园区用电.csv": ["时段", "基础负荷", "光伏发电"],
+         "费率与活动.csv": ["时段", "电价", "加课增量", "活动增量"]}
+HOURS = range(24)
+
+
+def source_files():
+    manifest = OUT / "input_manifest.json"
+    sources = [ROOT / "problem_files" / name for name in FILES]
+    if manifest.exists():
+        rows = json.loads(manifest.read_text(encoding="utf-8"))["entries"]
+        allowed = {e["path"]: e["sha256"] for e in rows
+                   if e["role"] == "raw_data" and e["usable_for_modeling"]}
+        for file in sources:
+            if sha256(file.read_bytes()).hexdigest() != allowed.get(file.relative_to(ROOT).as_posix()):
+                raise ValueError(f"输入文件与清单不一致：{file.name}")
+    report = OUT / "data_cleaned/cleaning_report.json"
+    if report.exists():
+        from data_inputs import current_cleaning_report
+        bound = {Path(item["path"]).name: ROOT / item["cleaned_output"]
+                 for item in current_cleaning_report(ROOT)["datasets"]}
+        return [bound[name] for name in FILES]
+    return sources
+
+
+def read_data():
+    data = [dict() for _ in HOURS]
+    for name, path in zip(FILES, source_files(), strict=True):
+        found = set()
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            rows = csv.DictReader(f, strict=True)
+            if rows.fieldnames != FILES[name]:
+                raise ValueError(f"{path.name} 的表头与赛题不符")
+            for row in rows:
+                t = int(row.pop("时段"))
+                if t in found or t not in HOURS or None in row:
+                    raise ValueError(f"时段无效、重复或行长度异常：{t}")
+                found.add(t)
+                data[t].update({key: int(value) for key, value in row.items()})
+        if found != set(HOURS):
+            raise ValueError(f"{path.name} 时段缺失")
+    if any(min(row.values()) < 0 or row["光伏发电"] > row["基础负荷"] for row in data):
+        raise ValueError("负值或光伏无法全部自用")
+    return data
+
+
+def write_csv(path, header, rows):
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows(rows)
+    return path
+
+
+def save_joined(data):
+    header = ["时段", *data[0], "正常净负荷", "加课净负荷", "活动净负荷"]
+    rows = []
+    for t, row in enumerate(data):
+        base = row["基础负荷"] - row["光伏发电"]
+        rows.append([t, *row.values(), base, base + row["加课增量"], base + row["活动增量"]])
+    return write_csv(OUT / "data_cleaned/hourly.csv", header, rows)
+
+
+if __name__ == "__main__":
+    print(save_joined(read_data()))

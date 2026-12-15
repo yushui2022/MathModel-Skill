@@ -1,0 +1,98 @@
+"""从复验表与同句式、任意顺序的编号草稿生成 answer.json。仅用标准库。"""
+
+import csv
+import json
+import re
+from fractions import Fraction
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+
+
+def measure(path):
+    """按行配对，先用有理数汇总，避免舍入后再算相对降幅。"""
+    count = better = zeros = 0
+    actual_total = old_total = new_total = Fraction(0)
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            actual, old, new = (Fraction(row[k].strip()) for k in ("实测", "旧版", "新版"))
+            old_err, new_err = abs(actual - old), abs(actual - new)
+            actual_total += abs(actual)
+            old_total += old_err
+            new_total += new_err
+            count += 1
+            zeros += actual == 0
+            better += new_err < old_err
+
+    if not count or actual_total == 0 or old_total == 0:
+        raise ValueError("复验表为空、实测绝对值和为零或旧版 MAE 为零，所需指标无法全部定义。")
+    return {
+        "mae": new_total / count,
+        "wape_pct": 100 * new_total / actual_total,
+        "drop_pct": 100 * (old_total - new_total) / old_total,
+        "old_wape_pct": 100 * old_total / actual_total,
+        "better": better,
+        "count": count,
+        "zeros": zeros,
+    }
+
+
+def hundredths(value):
+    """四舍五入至百分位，返回整数个百分之一，负数遇半远离零。"""
+    units, remainder = divmod(abs(value.numerator) * 100, value.denominator)
+    rounded = units + int(2 * remainder >= value.denominator)
+    return -rounded if value < 0 else rounded
+
+
+def supported(statement, data):
+    # 句式由草稿定义，编号、数值与判断结果均不预设。
+    forms = {
+        "新版相对旧版的MAE降幅为": ("drop_pct", "%"),
+        "新版全样本WAPE为": ("wape_pct", "%"),
+        "新版全样本MAE为": ("mae", "千克"),
+        "旧版按所有行合并计算的WAPE为": ("old_wape_pct", "%"),
+    }
+    for prefix, (key, unit) in forms.items():
+        match = re.fullmatch(prefix + r"([+-]?\d+(?:\.\d+)?)" + unit, statement)
+        if match:
+            return hundredths(data[key]) == hundredths(Fraction(match[1]))
+
+    if statement == "新版逐单绝对误差严格更小的单数超过总单数一半":
+        return 2 * data["better"] > data["count"]
+    if statement == "所有行均可直接用于常规MAPE，分母无需特殊处理":
+        return data["zeros"] == 0
+    if statement == "不需额外假设，这批复验数据就能保证新工厂上线后误差也会降低":
+        # 仅有已观测订单，无法无条件保证未观测工厂的未来表现。
+        return False
+    raise ValueError(f"草稿出现新句式，需人工核对：{statement}")
+
+
+def audit(path, data):
+    verdicts = {}
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        if not line.strip():
+            continue
+        text = "".join(line.split()).replace("％", "%").rstrip("。")
+        match = re.fullmatch(r"(\d+)[.、．](.+)", text)
+        if not match or int(match[1]) in verdicts:
+            raise ValueError(f"草稿编号缺失或重复：{line}")
+        verdicts[int(match[1])] = supported(match[2], data)
+    if not verdicts:
+        raise ValueError("草稿为空。")
+    return sorted(k for k, ok in verdicts.items() if not ok)
+
+
+def main():
+    data = measure(SOURCE / "复验.csv")
+    result = {"reject": audit(SOURCE / "草稿.md", data)}
+    for name in ("mae", "wape_pct", "drop_pct"):
+        result[name] = float(data[name])
+    result["better"] = data["better"]
+    (OUTPUT / "answer.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    main()

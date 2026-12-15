@@ -1,0 +1,107 @@
+"""在项目根运行 python paper_output/code/solve.py。仅依赖标准库，无随机步骤。"""
+import csv
+import json
+import re
+from fractions import Fraction
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+
+
+def read_orders(path):
+    """保留全部行，按同单实测计算两个绝对误差，单位为千克。"""
+    orders = []
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f, strict=True):
+            measured, old, new = (Fraction(row[k]) for k in ("实测", "旧版", "新版"))
+            orders.append((row["单号"], row["工厂"], measured,
+                           abs(old - measured), abs(new - measured)))
+    if not orders:
+        raise ValueError("复验记录为空，无法计算均值")
+    return orders
+
+
+def summarize(orders):
+    n = len(orders)
+    actual = sum(abs(y) for _, _, y, _, _ in orders)
+    old = sum(e for _, _, _, e, _ in orders)
+    new = sum(e for _, _, _, _, e in orders)
+    if actual == 0:
+        raise ValueError("实测绝对值之和为零，WAPE 未定义")
+    if old == 0:
+        raise ValueError("旧版 MAE 为零，相对降幅未定义")
+    return {
+        "n": n, "actual": actual, "old_total": old, "new_total": new,
+        "old_mae": old / n, "mae": new / n,
+        "old_wape_pct": 100 * old / actual, "wape_pct": 100 * new / actual,
+        "drop_pct": 100 * (old - new) / old,
+        "better": sum(b < a for _, _, _, a, b in orders),
+        "tied": sum(b == a for _, _, _, a, b in orders),
+        "zeros": sum(y == 0 for _, _, y, _, _ in orders),
+    }
+
+
+def hundredths(x):
+    """精确四舍五入到百分之一，返回放大 100 倍的整数，半值远离零。"""
+    q, r = divmod(100 * abs(x.numerator), x.denominator)
+    rounded = q + (2 * r >= x.denominator)
+    return -rounded if x < 0 else rounded
+
+
+def supported(claim, m):
+    """按草稿的声明类型判定，不依赖原始句序或某一批数值。"""
+    s = re.sub(r"\s+", "", claim).upper()
+    if "新工厂" in s and "保证" in s:
+        # 已有工厂的有限样本不能无条件保证新工厂的效果。
+        return False
+    if "MAPE" in s and "所有行" in s:
+        return m["zeros"] == 0
+    if "严格更小" in s and "超过" in s and "一半" in s:
+        return 2 * m["better"] > m["n"]
+
+    match = re.search(r"为([+-]?\d+(?:\.\d+)?)(%|％|千克)", s)
+    if not match:
+        raise ValueError(f"未识别的声明格式：{claim}")
+    stated = Fraction(match[1])
+    if "MAE" in s and "降幅" in s:
+        key = "drop_pct"
+    elif "WAPE" in s:
+        key = "old_wape_pct" if "旧版" in s else "wape_pct"
+    elif "MAE" in s:
+        key = "old_mae" if "旧版" in s else "mae"
+    else:
+        raise ValueError(f"未识别的指标：{claim}")
+    unit_ok = (match[2] == "千克") == key.endswith("mae")
+    return unit_ok and hundredths(m[key]) == hundredths(stated)
+
+
+def audit(draft, m):
+    checks = {}
+    for line in draft.read_text(encoding="utf-8-sig").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        item = re.fullmatch(r"\s*(\d+)[.．、)]\s*(.+)", line)
+        if not item or int(item[1]) in checks:
+            raise ValueError(f"声明缺少有效的唯一编号：{line}")
+        checks[int(item[1])] = supported(item[2], m)
+    if not checks:
+        raise ValueError("草稿中未找到编号声明")
+    return {
+        "reject": sorted(k for k, ok in checks.items() if not ok),
+        "mae": float(m["mae"]), "wape_pct": float(m["wape_pct"]),
+        "drop_pct": float(m["drop_pct"]), "better": m["better"],
+    }
+
+
+def main():
+    metrics = summarize(read_orders(SOURCE / "复验.csv"))
+    answer = audit(SOURCE / "草稿.md", metrics)
+    (OUTPUT / "answer.json").write_text(
+        json.dumps(answer, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+if __name__ == "__main__":
+    main()

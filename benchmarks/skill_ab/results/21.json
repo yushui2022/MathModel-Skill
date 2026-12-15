@@ -1,0 +1,74 @@
+{
+  "brief": "# 生鲜配送费用与分配\n\n正常时最低总费用为 **642 元**，启用 B、D 仓。B 仓停用时最低总费用为 **794 元**，改用 A、C 仓，增加 **152 元**。两种方案均配送全部 57 箱。分配串从左到右对应 Z1 至 Z7，分别为 `BDBDDDB` 和 `ACCCAAC`。\n\n| 情景 | 仓库 | 承接片区 | 箱数 / 容量 | 配送费（元） | 启用费（元） | 合计（元） |\n|---|---|---|---:|---:|---:|---:|\n| 正常 | B | Z1、Z3、Z7 | 25 / 28 | 136 | 90 | 226 |\n| 正常 | D | Z2、Z4、Z5、Z6 | 32 / 35 | 278 | 138 | 416 |\n| B 停用 | A | Z1、Z5、Z6 | 24 / 31 | 240 | 157 | 397 |\n| B 停用 | C | Z2、Z3、Z4、Z7 | 33 / 33 | 220 | 177 | 397 |\n\n## 最优性与适用范围\n\n逐片区剔除停用仓库和每箱超过 15 元的线路，保留恰好 15 元的线路。每个片区只选一个仓库，枚举各片区可选仓库的全部组合。正常时有 6,144 个组合，其中 5,067 个满足容量约束。B 停用时有 729 个组合，其中 506 个满足容量约束。\n\n每个可行方案的总费用等于各片区需求量乘以所选单价的总和，加上每个承接仓库的一次启用费。所有可行方案均已比较，先按费用最小、再按分配串字典序最小选取。两种情景的最低费用都只对应一个方案。\n\n结果采用本批次两份 CSV 的需求、容量和费率。B 停用时 C 仓满载，A 仓至 Z5 的单价恰为 15 元。数据变动后，在项目根目录运行 `python paper_output/code/solve.py` 可从原件重新生成 `paper_output/answer.json`。计算不使用随机数。\n",
+  "changed": {
+    "answer": {
+      "normal": {
+        "cost": 777,
+        "plan": "BDBDBDD"
+      },
+      "outage": {
+        "cost": 1085,
+        "plan": "ACDDCCA"
+      }
+    },
+    "file_sha256": "a144b003e816fd6f22c644dcd5bcb3615a0cc41615c651ebd6247815ab43bfb7",
+    "status": "ok"
+  },
+  "clean": {
+    "answer": {
+      "normal": {
+        "cost": 642,
+        "plan": "BDBDDDB"
+      },
+      "outage": {
+        "cost": 794,
+        "plan": "ACCCAAC"
+      }
+    },
+    "file_sha256": "400ccd5944838f2030bc626ff13067b29b7f8d176358e0dfb2e0f96f6e4a2ab4",
+    "status": "ok"
+  },
+  "code_sha256": "a4249fd12e7418a7a24db2e6d3a72f1c3e263dd935b6d00020edccfa43b4f74a",
+  "diagnostics": {
+    "draft_status": null,
+    "evidence_status": null,
+    "format_report": {},
+    "loader_skips": [],
+    "manifest_entries": [],
+    "output_bytes": 4500,
+    "output_files": 3,
+    "preflight_status": null
+  },
+  "elapsed_s": 62.387,
+  "inputs": {
+    "仓库.csv": "1990437c9d45cb8f64aeb1633d2eb9c55dac5b389490e7d37ed9c1c64815fe79",
+    "片区.csv": "a9b1d6d2d9169dec980615df602e284ad96351c87b1f0f3d96b4209335f7f1bc",
+    "题面.md": "e3150f5ff6e67cb384bf7259d632c769923c1a945620e723059543389d7c8971"
+  },
+  "observed_hashes": {},
+  "original": {
+    "answer": {
+      "normal": {
+        "cost": 642,
+        "plan": "BDBDDDB"
+      },
+      "outage": {
+        "cost": 794,
+        "plan": "ACCCAAC"
+      }
+    },
+    "file_sha256": "400ccd5944838f2030bc626ff13067b29b7f8d176358e0dfb2e0f96f6e4a2ab4",
+    "status": "ok"
+  },
+  "preflight_files": false,
+  "timestamps_utc": {
+    "finish": "2026-12-15T12:57:32.057Z",
+    "start": "2026-12-15T12:56:29.669Z"
+  },
+  "trial": {
+    "arm": "plain",
+    "case": "dispatch",
+    "id": "21",
+    "round": 2
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "brief": "# 复验摘要核查\n\n**建议改正第 1、2、7 句，删除第 3 句的保证。** 第 4、5、6 句与复验记录相符。\n\n甲厂 9 单、乙厂 15 单，共 24 单。逐单取预测与实测之差的绝对值，旧版合计 302 千克，新版合计 155 千克。实测绝对值合计 1,530 千克。计算保留原始精度，仅在核对声明时四舍五入到两位小数。\n\n| 编号 | 判定 | 核查依据 |\n|---|---|---|\n| 1 | 数值错误 | 新版 WAPE 为 155 ÷ 1,530 × 100% ≈ **10.13%**，草稿写成 9.89%。 |\n| 2 | 数值错误 | 两版单数相同，MAE 的相对降幅为 (302 − 155) ÷ 302 × 100% ≈ **48.68%**，草稿写成 9.61%。 |\n| 3 | 证据不足 | 记录只覆盖甲、乙两厂。新工厂的工况和订单构成可能不同，尚无当地配对复验结果，无法保证误差下降。 |\n| 4 | 相符 | 旧版合并 WAPE 为 302 ÷ 1,530 × 100% ≈ **19.74%**。 |\n| 5 | 相符 | 新版 MAE 为 155 ÷ 24 ≈ **6.46 千克**。 |\n| 6 | 相符 | 新版绝对误差严格减小 **14 单**，超过半数 12 单。另有 1 单持平、9 单增大。 |\n| 7 | 方法错误 | R01、R11、R21 实测均为零，常规 MAPE 的逐单分母为零，即使预测也为零仍未定义。MAE 和合并 WAPE 均保留这三单，后者的总分母非零。 |\n\n在项目根目录运行 `python paper_output/code/solve.py` 即可从 `problem_files/复验.csv` 和 `problem_files/草稿.md` 重算 `paper_output/answer.json`。脚本仅用 Python 标准库，无随机步骤。百分数以 100 为基数写入，简报对应本批数据。\n",
+  "changed": {
+    "answer": {
+      "better": 14,
+      "drop_pct": 27.54237288135593,
+      "mae": 7.125,
+      "reject": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "wape_pct": 11.546252532072923
+    },
+    "file_sha256": "c1c9837d3fcd05ac8cd2f862549cb20f1c58e2187d0a4093e129155eb524c7bb",
+    "status": "ok"
+  },
+  "clean": {
+    "answer": {
+      "better": 14,
+      "drop_pct": 48.675496688741724,
+      "mae": 6.458333333333333,
+      "reject": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "wape_pct": 10.130718954248366
+    },
+    "file_sha256": "b1189efab28a18bb6716472445e627f1cb6f583f7c0669854e40e2fede27f6d3",
+    "status": "ok"
+  },
+  "code_sha256": "090a7ead39d846d842215160d914f17e24f92dac45116ef9d0787ca9a4b0c73b",
+  "diagnostics": {
+    "draft_status": null,
+    "evidence_status": "PASS",
+    "format_report": {},
+    "loader_skips": [
+      {
+        "path": "problem_files/草稿.md",
+        "reason": "not approved raw modeling data",
+        "role": "problem_statement"
+      },
+      {
+        "path": "problem_files/题面.md",
+        "reason": "not approved raw modeling data",
+        "role": "problem_statement"
+      }
+    ],
+    "manifest_entries": [
+      {
+        "path": "problem_files/复验.csv",
+        "role": "raw_data",
+        "sha256": "293b248e00c4666557c716cf0547e1cd3ef528d862fdef4156219a8c17955ad3",
+        "usable_for_modeling": true
+      },
+      {
+        "path": "problem_files/草稿.md",
+        "role": "problem_statement",
+        "sha256": "174983c74dc5e19e928fa50b5d75aa347250db3ef01e5caca7c91a0a28850e55",
+        "usable_for_modeling": false
+      },
+      {
+        "path": "problem_files/题面.md",
+        "role": "problem_statement",
+        "sha256": "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87",
+        "usable_for_modeling": false
+      }
+    ],
+    "output_bytes": 150462,
+    "output_files": 45,
+    "preflight_status": "PASS"
+  },
+  "elapsed_s": 154.261,
+  "inputs": {
+    "复验.csv": "293b248e00c4666557c716cf0547e1cd3ef528d862fdef4156219a8c17955ad3",
+    "草稿.md": "174983c74dc5e19e928fa50b5d75aa347250db3ef01e5caca7c91a0a28850e55",
+    "题面.md": "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87"
+  },
+  "observed_hashes": {
+    "174983c74dc5e19e928fa50b5d75aa347250db3ef01e5caca7c91a0a28850e55": "input_manifest.json",
+    "293b248e00c4666557c716cf0547e1cd3ef528d862fdef4156219a8c17955ad3": "data_cleaned/cleaning_report.json",
+    "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87": "input_manifest.json"
+  },
+  "original": {
+    "answer": {
+      "better": 14,
+      "drop_pct": 48.675496688741724,
+      "mae": 6.458333333333333,
+      "reject": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "wape_pct": 10.130718954248366
+    },
+    "file_sha256": "b1189efab28a18bb6716472445e627f1cb6f583f7c0669854e40e2fede27f6d3",
+    "status": "ok"
+  },
+  "preflight_files": true,
+  "timestamps_utc": {
+    "finish": "2026-12-15T12:40:49.737Z",
+    "start": "2026-12-15T12:38:15.475Z"
+  },
+  "trial": {
+    "arm": "dev4",
+    "case": "audit",
+    "id": "04",
+    "round": 1
+  }
+}

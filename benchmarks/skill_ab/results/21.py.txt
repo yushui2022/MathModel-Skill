@@ -1,0 +1,75 @@
+"""从原始 CSV 精确枚举正常和 B 仓停用时的整批配送方案。"""
+
+import csv
+import json
+from decimal import Decimal, getcontext
+from itertools import product
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+
+
+def read_csv(name):
+    with (INPUT / name).open(encoding="utf-8-sig", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def load_data():
+    warehouses = read_csv("仓库.csv")
+    areas = sorted(read_csv("片区.csv"), key=lambda row: int(row["片区"][1:]))
+    capacity = {r["仓库"]: Decimal(r["容量"]) for r in warehouses}
+    opening = {r["仓库"]: Decimal(r["启用费"]) for r in warehouses}
+    demand = [Decimal(r["需求"]) for r in areas]
+    rates = [{w: Decimal(r[w]) for w in capacity} for r in areas]
+
+    # 每项运费是两个输入数的积。保留两倍的输入位宽及求和进位。
+    numbers = [*capacity.values(), *opening.values(), *demand,
+               *(v for row in rates for v in row.values())]
+    whole = max(1, max(n.adjusted() + 1 for n in numbers))
+    fraction = max(0, max(-n.as_tuple().exponent for n in numbers))
+    getcontext().prec = 2 * (whole + fraction) + len(str(len(numbers))) + 1
+    return capacity, opening, demand, rates
+
+
+def solve(capacity, opening, demand, rates, closed=None):
+    choices = [
+        sorted(w for w, price in row.items() if w != closed and price <= 15)
+        for row in rates
+    ]
+    best = None
+    feasible = 0
+    for assignment in product(*choices):
+        loads = {}
+        freight = Decimal(0)
+        for w, boxes, row in zip(assignment, demand, rates):
+            loads[w] = loads.get(w, 0) + boxes
+            if loads[w] > capacity[w]:
+                break  # 需求非负，后续分配无法消除超载。
+            freight += boxes * row[w]
+        else:
+            feasible += 1
+            total = freight + sum(opening[w] for w in loads)
+            candidate = (total, "".join(assignment))
+            if best is None or candidate < best:
+                best = candidate
+
+    if best is None:
+        raise ValueError(f"无可行分配，停用仓库为 {closed or '无'}")
+    print(f"停用仓库 {closed or '无'}，可行分配 {feasible} 个，最低费用 {best[0]} 元，分配 {best[1]}")
+    return best
+
+
+def main():
+    data = load_data()
+    answers = {"normal": solve(*data), "outage": solve(*data, closed="B")}
+    # 直接写入十进制数字，避免先转换为二进制浮点数引入舍入误差。
+    rows = [
+        f'  {json.dumps(key)}: {{"cost": {cost:f}, "plan": {json.dumps(plan)}}}'
+        for key, (cost, plan) in answers.items()
+    ]
+    (OUTPUT / "answer.json").write_text("{\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

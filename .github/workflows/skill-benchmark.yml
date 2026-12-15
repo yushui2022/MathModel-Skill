@@ -1,0 +1,46 @@
+name: Skill benchmark
+on:
+  push:
+    paths:
+      - 'benchmarks/skill_ab/**'
+      - '.github/workflows/skill-benchmark.yml'
+      - 'README.md'
+      - 'dist/*.zip'
+      - 'skills/**'
+  pull_request:
+    paths:
+      - 'benchmarks/skill_ab/**'
+      - '.github/workflows/skill-benchmark.yml'
+      - 'README.md'
+      - 'dist/*.zip'
+      - 'skills/**'
+
+permissions:
+  contents: read
+
+jobs:
+  rescore:
+    name: Offline benchmark rescore
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install evaluator dependencies
+        run: python -m pip install -r benchmarks/skill_ab/requirements-check.txt
+      - name: Check fixtures, grading and saved observations without running submitted scripts
+        run: |
+          python benchmarks/skill_ab/check_isolation.py
+          python benchmarks/skill_ab/test_benchmark.py
+          python benchmarks/skill_ab/materials.py
+          python benchmarks/skill_ab/evidence.py
+          python benchmarks/skill_ab/summarize.py --readme README.md
+          python benchmarks/skill_ab/contest/test_grading.py
+          python benchmarks/skill_ab/contest/experiment.py
+          python benchmarks/skill_ab/contest/replay.py
+          python benchmarks/skill_ab/forecast_stability.py
+          python benchmarks/skill_ab/report.py --text-only "$RUNNER_TEMP/compare.html"

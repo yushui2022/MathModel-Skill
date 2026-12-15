@@ -29,6 +29,8 @@ python scripts/check_skill_triggers.py --strict   # 任一未命中即退出码 
 当前覆盖三个关键 Skill：`paper-workflow-orchestrator`（入口）、`quality-assurance-auditor`（放行判定）、
 `problem-doc-model-selector`（题面解析）。
 
+本轮[有无 Skill 的实测对照](../benchmarks/skill_ab/README.md)固定同一批输入和三种安装条件，公开原始回答、换数据复算和成品检查。复算已归档结果不调用模型。
+
 ## 为什么评估集不在 `skills/` 里
 
 官方惯例是把 `evals/evals.json` 放在 Skill 目录内。本项目把它放在仓库根，原因是

@@ -1,0 +1,71 @@
+"""整批配送精确求解。仅需 Python 标准库及 problem_files 内两张原始 CSV。"""
+import csv
+import json
+from decimal import Decimal
+from itertools import product
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+LIMIT = Decimal("15")
+
+
+def read_table(name, identifiers):
+    """按标识符索引，不依赖原表行序。"""
+    rows = {}
+    with (SOURCE / f"{name}.csv").open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            key = row.pop(name).strip()
+            if key in rows:
+                raise ValueError(f"{name}的标识重复：{key}")
+            values = {k: Decimal(v) for k, v in row.items()}
+            if any(not x.is_finite() or x < 0 for x in values.values()):
+                raise ValueError(f"{key} 含有无效的非负数值")
+            rows[key] = values
+    if set(rows) != set(identifiers):
+        raise ValueError(f"{name}编号应为 {', '.join(identifiers)}")
+    return rows
+
+
+def optimize(warehouses, zones, closed=None):
+    # 单价等于上限仍可选。一列对应一个片区，因此整批配送天然成立。
+    choices = [
+        [w for w in warehouses if w != closed and zone[w] <= LIMIT]
+        for zone in zones
+    ]
+    best = None
+    for plan in product(*choices):
+        loads = {}
+        cost = Decimal(0)
+        for zone, w in zip(zones, plan):
+            qty = zone["需求"]
+            loads[w] = loads.get(w, 0) + qty
+            if loads[w] > warehouses[w]["容量"]:
+                break
+            cost += qty * zone[w]
+        else:
+            # 每个实际接单仓只收一次启用费。先比较费用，再比较字母串。
+            cost += sum(warehouses[w]["启用费"] for w in loads)
+            candidate = (cost, "".join(plan))
+            if best is None or candidate < best:
+                best = candidate
+    if best is None:
+        raise ValueError(f"{closed + '仓停用' if closed else '正常运营'}时没有可行分配")
+    return best
+
+
+def main():
+    warehouses = read_table("仓库", "ABCD")
+    order = [f"Z{i}" for i in range(1, 8)]
+    rows = read_table("片区", order)
+    zones = [rows[key] for key in order]
+    lines = []
+    for key, closed in [("normal", None), ("outage", "B")]:
+        cost, plan = optimize(warehouses, zones, closed)
+        # 直接写入十进制数值，避免货币先转二进制浮点数再输出。
+        lines.append(f'  "{key}": {{"cost": {cost:f}, "plan": {json.dumps(plan)}}}')
+    (OUTPUT / "answer.json").write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

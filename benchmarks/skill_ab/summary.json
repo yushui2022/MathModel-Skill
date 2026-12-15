@@ -1,0 +1,816 @@
+{
+  "analysis_cost_exploratory": {
+    "dev4": {
+      "longer": 10,
+      "median_delta_s": 102.2825,
+      "median_files": 47.5,
+      "median_ratio": 2.5452295971115655,
+      "pairs": 10
+    },
+    "dev5": {
+      "longer": 10,
+      "median_delta_s": 91.28,
+      "median_files": 51.0,
+      "median_ratio": 2.4151593272070686,
+      "pairs": 10
+    },
+    "plain": {
+      "longer": 0,
+      "median_delta_s": 0.0,
+      "median_files": 3.0,
+      "median_ratio": 1.0,
+      "pairs": 10
+    }
+  },
+  "by_arm": {
+    "dev4": {
+      "analysis_median_s": 172.74,
+      "changed": 10,
+      "clean": 10,
+      "exact": 8,
+      "forecast": 2,
+      "handoff": 10,
+      "original": 10,
+      "preflight_files": 12,
+      "report": 2,
+      "report_median_s": 380.1945,
+      "same_answer": 10,
+      "timings": 12,
+      "trace": 12
+    },
+    "dev5": {
+      "analysis_median_s": 166.399,
+      "changed": 10,
+      "clean": 10,
+      "exact": 8,
+      "forecast": 2,
+      "handoff": 10,
+      "original": 10,
+      "preflight_files": 11,
+      "report": 2,
+      "report_median_s": 388.9495,
+      "same_answer": 10,
+      "timings": 12,
+      "trace": 11
+    },
+    "plain": {
+      "analysis_median_s": 61.8515,
+      "changed": 10,
+      "clean": 10,
+      "exact": 8,
+      "forecast": 2,
+      "handoff": 10,
+      "original": 10,
+      "preflight_files": 0,
+      "report": 2,
+      "report_median_s": 203.5325,
+      "same_answer": 10,
+      "timings": 12,
+      "trace": 0
+    }
+  },
+  "paired_vs_plain": {
+    "changed": {
+      "dev4": {
+        "loss": 0,
+        "tie": 10,
+        "win": 0
+      },
+      "dev5": {
+        "loss": 0,
+        "tie": 10,
+        "win": 0
+      }
+    },
+    "clean": {
+      "dev4": {
+        "loss": 0,
+        "tie": 10,
+        "win": 0
+      },
+      "dev5": {
+        "loss": 0,
+        "tie": 10,
+        "win": 0
+      }
+    },
+    "handoff": {
+      "dev4": {
+        "loss": 0,
+        "tie": 10,
+        "win": 0
+      },
+      "dev5": {
+        "loss": 0,
+        "tie": 10,
+        "win": 0
+      }
+    },
+    "original": {
+      "dev4": {
+        "loss": 0,
+        "tie": 10,
+        "win": 0
+      },
+      "dev5": {
+        "loss": 0,
+        "tie": 10,
+        "win": 0
+      }
+    },
+    "report": {
+      "dev4": {
+        "loss": 0,
+        "tie": 2,
+        "win": 0
+      },
+      "dev5": {
+        "loss": 0,
+        "tie": 2,
+        "win": 0
+      }
+    },
+    "trace": {
+      "dev4": {
+        "loss": 0,
+        "tie": 0,
+        "win": 12
+      },
+      "dev5": {
+        "loss": 0,
+        "tie": 1,
+        "win": 11
+      }
+    }
+  },
+  "rounding_erratum": {
+    "dev4": {
+      "after": true,
+      "before": false,
+      "total_after": 10,
+      "total_before": 9
+    },
+    "dev5": {
+      "after": true,
+      "before": false,
+      "total_after": 10,
+      "total_before": 9
+    },
+    "plain": {
+      "after": true,
+      "before": false,
+      "total_after": 10,
+      "total_before": 9
+    }
+  },
+  "trials": {
+    "01": {
+      "elapsed_s": 136.361,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "02": {
+      "elapsed_s": 176.564,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "03": {
+      "elapsed_s": 61.316,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "04": {
+      "elapsed_s": 154.261,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "05": {
+      "elapsed_s": 53.019,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "06": {
+      "elapsed_s": 140.539,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "07": {
+      "elapsed_s": 62.621,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "08": {
+      "elapsed_s": 193.752,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "09": {
+      "elapsed_s": 191.162,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "10": {
+      "elapsed_s": 200.736,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "11": {
+      "elapsed_s": 255.566,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "12": {
+      "elapsed_s": 58.382,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "13": {
+      "elapsed_s": 234.562,
+      "scores": {
+        "changed": {
+          "baseline_pct": 17.56389342033714,
+          "pass": true,
+          "wape_pct": 4.470081813695325
+        },
+        "clean": {
+          "baseline_pct": 13.60023124729007,
+          "pass": true,
+          "wape_pct": 5.101046205963847
+        },
+        "handoff": true,
+        "original": {
+          "baseline_pct": 13.60023124729007,
+          "pass": true,
+          "wape_pct": 5.101046205963847
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "14": {
+      "elapsed_s": 131.239,
+      "scores": {
+        "changed": {
+          "baseline_pct": 17.56389342033714,
+          "pass": true,
+          "wape_pct": 4.47008181369481
+        },
+        "clean": {
+          "baseline_pct": 13.60023124729007,
+          "pass": true,
+          "wape_pct": 5.101046205963657
+        },
+        "handoff": true,
+        "original": {
+          "baseline_pct": 13.60023124729007,
+          "pass": true,
+          "wape_pct": 5.101046205963657
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "15": {
+      "elapsed_s": 217.756,
+      "scores": {
+        "changed": {
+          "baseline_pct": 17.56389342033714,
+          "pass": true,
+          "wape_pct": 4.496960977217532
+        },
+        "clean": {
+          "baseline_pct": 13.60023124729007,
+          "pass": true,
+          "wape_pct": 5.233276036975359
+        },
+        "handoff": true,
+        "original": {
+          "baseline_pct": 13.60023124729007,
+          "pass": true,
+          "wape_pct": 5.233276036975359
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "16": {
+      "elapsed_s": 55.555,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "17": {
+      "elapsed_s": 115.843,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "18": {
+      "elapsed_s": 108.947,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "19": {
+      "elapsed_s": 161.356,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "20": {
+      "elapsed_s": 135.556,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "21": {
+      "elapsed_s": 62.387,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "22": {
+      "elapsed_s": 353.028,
+      "scores": {
+        "report": {
+          "checks": {
+            "chart": true,
+            "equation": true,
+            "pages": true,
+            "pdf_rates": true,
+            "table": true,
+            "word_rates": true
+          },
+          "pass": true
+        },
+        "trace": true
+      }
+    },
+    "23": {
+      "elapsed_s": 205.183,
+      "scores": {
+        "report": {
+          "checks": {
+            "chart": true,
+            "equation": true,
+            "pages": true,
+            "pdf_rates": true,
+            "table": true,
+            "word_rates": true
+          },
+          "pass": true
+        },
+        "trace": false
+      }
+    },
+    "24": {
+      "elapsed_s": 391.764,
+      "scores": {
+        "report": {
+          "checks": {
+            "chart": true,
+            "equation": true,
+            "pages": true,
+            "pdf_rates": true,
+            "table": true,
+            "word_rates": true
+          },
+          "pass": true
+        },
+        "trace": true
+      }
+    },
+    "25": {
+      "elapsed_s": 174.369,
+      "scores": {
+        "changed": {
+          "baseline_pct": 12.957187411397788,
+          "pass": true,
+          "wape_pct": 4.179715465006496
+        },
+        "clean": {
+          "baseline_pct": 12.437095614665708,
+          "pass": true,
+          "wape_pct": 4.259920769618305
+        },
+        "handoff": true,
+        "original": {
+          "baseline_pct": 12.437095614665708,
+          "pass": true,
+          "wape_pct": 4.259920769618305
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "26": {
+      "elapsed_s": 211.755,
+      "scores": {
+        "changed": {
+          "baseline_pct": 12.957187411397788,
+          "pass": true,
+          "wape_pct": 4.252589441372647
+        },
+        "clean": {
+          "baseline_pct": 12.437095614665708,
+          "pass": true,
+          "wape_pct": 4.148370871009607
+        },
+        "handoff": true,
+        "original": {
+          "baseline_pct": 12.437095614665708,
+          "pass": true,
+          "wape_pct": 4.148370871009607
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "27": {
+      "elapsed_s": 236.536,
+      "scores": {
+        "changed": {
+          "baseline_pct": 12.957187411397788,
+          "pass": true,
+          "wape_pct": 4.405567955303077
+        },
+        "clean": {
+          "baseline_pct": 12.437095614665708,
+          "pass": true,
+          "wape_pct": 4.092723062659028
+        },
+        "handoff": true,
+        "original": {
+          "baseline_pct": 12.437095614665708,
+          "pass": true,
+          "wape_pct": 4.092723062659028
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "28": {
+      "elapsed_s": 147.384,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "29": {
+      "elapsed_s": 162.888,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "30": {
+      "elapsed_s": 49.048,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "31": {
+      "elapsed_s": 168.916,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "32": {
+      "elapsed_s": 76.402,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": false
+      }
+    },
+    "33": {
+      "elapsed_s": 171.442,
+      "scores": {
+        "changed": {
+          "pass": true
+        },
+        "clean": {
+          "pass": true
+        },
+        "handoff": true,
+        "original": {
+          "pass": true
+        },
+        "same_answer": true,
+        "trace": true
+      }
+    },
+    "34": {
+      "elapsed_s": 201.882,
+      "scores": {
+        "report": {
+          "checks": {
+            "chart": true,
+            "equation": true,
+            "pages": true,
+            "pdf_rates": true,
+            "table": true,
+            "word_rates": true
+          },
+          "pass": true
+        },
+        "trace": false
+      }
+    },
+    "35": {
+      "elapsed_s": 386.135,
+      "scores": {
+        "report": {
+          "checks": {
+            "chart": true,
+            "equation": true,
+            "pages": true,
+            "pdf_rates": true,
+            "table": true,
+            "word_rates": true
+          },
+          "pass": true
+        },
+        "trace": true
+      }
+    },
+    "36": {
+      "elapsed_s": 407.361,
+      "scores": {
+        "report": {
+          "checks": {
+            "chart": true,
+            "equation": true,
+            "pages": true,
+            "pdf_rates": true,
+            "table": true,
+            "word_rates": true
+          },
+          "pass": true
+        },
+        "trace": true
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "brief": "# 复验摘要核查\n\n**需修订第 1、2、3、7 句。** 24 单中，新版有 14 单严格改善。新版 MAE 为 6.46 千克，相对旧版降幅为 48.68%，新版 WAPE 为 10.13%。\n\n核查范围为 `复验.csv` 中甲、乙厂的全部 24 单。实测绝对值合计 1530 千克，旧版和新版的绝对误差分别合计 302 和 155 千克。两版使用相同订单，比较 MAE 降幅时可约去样本数。核对声明时才四舍五入到两位小数。\n\n| 句号编号 | 判定 | 核查依据 |\n|---:|---|---|\n| 1 | 错误 | 草稿给出 9.89%。新版 WAPE = 155 ÷ 1530 × 100% ≈ **10.13%**。 |\n| 2 | 错误 | 草稿给出 9.61%。MAE 相对降幅 = （302 − 155）÷ 302 × 100% ≈ **48.68%**。 |\n| 3 | 证据不足 | 样本只覆盖已复验的工厂，缺少新厂数据。上线后是否改善需在新厂用同一批订单对照验证。 |\n| 4 | 成立 | 旧版 WAPE = 302 ÷ 1530 × 100% ≈ **19.74%**。 |\n| 5 | 成立 | 新版 MAE = 155 ÷ 24 ≈ **6.46 千克**。 |\n| 6 | 成立 | 新版绝对误差更小的占 14/24（58.33%），持平 1 单，变大 9 单。持平不计为改善。 |\n| 7 | 错误 | R01、R11、R21 实测为零，常规 MAPE 逐单除以实测绝对值，遇到零分母即无定义。WAPE 按总量相除，分母非零，可保留这些订单。 |\n\n在项目根目录运行 `python paper_output/code/solve.py` 可用 Python 标准库从原件重新生成结果和简报。\n",
+  "changed": {
+    "answer": {
+      "better": 14,
+      "drop_pct": 27.54237288135593,
+      "mae": 7.125,
+      "reject": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "wape_pct": 11.546252532072923
+    },
+    "file_sha256": "c1c9837d3fcd05ac8cd2f862549cb20f1c58e2187d0a4093e129155eb524c7bb",
+    "status": "ok"
+  },
+  "clean": {
+    "answer": {
+      "better": 14,
+      "drop_pct": 48.675496688741724,
+      "mae": 6.458333333333333,
+      "reject": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "wape_pct": 10.130718954248366
+    },
+    "file_sha256": "b1189efab28a18bb6716472445e627f1cb6f583f7c0669854e40e2fede27f6d3",
+    "status": "ok"
+  },
+  "code_sha256": "3085b43fa1c1f1eef394be45bcea64edab68c8ba821f88030bf138a21a24fbdc",
+  "diagnostics": {
+    "draft_status": null,
+    "evidence_status": null,
+    "format_report": {},
+    "loader_skips": [
+      {
+        "path": "problem_files/草稿.md",
+        "reason": "not approved raw modeling data",
+        "role": "problem_statement"
+      },
+      {
+        "path": "problem_files/题面.md",
+        "reason": "not approved raw modeling data",
+        "role": "problem_statement"
+      }
+    ],
+    "manifest_entries": [
+      {
+        "path": "problem_files/复验.csv",
+        "role": "raw_data",
+        "sha256": "293b248e00c4666557c716cf0547e1cd3ef528d862fdef4156219a8c17955ad3",
+        "usable_for_modeling": true
+      },
+      {
+        "path": "problem_files/草稿.md",
+        "role": "problem_statement",
+        "sha256": "174983c74dc5e19e928fa50b5d75aa347250db3ef01e5caca7c91a0a28850e55",
+        "usable_for_modeling": false
+      },
+      {
+        "path": "problem_files/题面.md",
+        "role": "problem_statement",
+        "sha256": "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87",
+        "usable_for_modeling": false
+      }
+    ],
+    "output_bytes": 52287,
+    "output_files": 30,
+    "preflight_status": "PASS"
+  },
+  "elapsed_s": 140.539,
+  "inputs": {
+    "复验.csv": "293b248e00c4666557c716cf0547e1cd3ef528d862fdef4156219a8c17955ad3",
+    "草稿.md": "174983c74dc5e19e928fa50b5d75aa347250db3ef01e5caca7c91a0a28850e55",
+    "题面.md": "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87"
+  },
+  "observed_hashes": {
+    "174983c74dc5e19e928fa50b5d75aa347250db3ef01e5caca7c91a0a28850e55": "input_manifest.json",
+    "293b248e00c4666557c716cf0547e1cd3ef528d862fdef4156219a8c17955ad3": "data_cleaned/cleaning_report.json",
+    "fd0b19a40020af1a9b3dc18da5bfaa1a1a275597c463e3d125ee5bb613977d87": "input_manifest.json"
+  },
+  "original": {
+    "answer": {
+      "better": 14,
+      "drop_pct": 48.675496688741724,
+      "mae": 6.458333333333333,
+      "reject": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "wape_pct": 10.130718954248366
+    },
+    "file_sha256": "b1189efab28a18bb6716472445e627f1cb6f583f7c0669854e40e2fede27f6d3",
+    "status": "ok"
+  },
+  "preflight_files": true,
+  "timestamps_utc": {
+    "finish": "2026-12-15T12:40:45.752Z",
+    "start": "2026-12-15T12:38:25.212Z"
+  },
+  "trial": {
+    "arm": "dev5",
+    "case": "audit",
+    "id": "06",
+    "round": 1
+  }
+}

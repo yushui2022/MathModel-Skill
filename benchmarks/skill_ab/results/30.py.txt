@@ -1,0 +1,82 @@
+"""从原始客流版本重建两次周日收盘快照，计算次周预测与合并 MAE。"""
+
+import csv
+import json
+from datetime import date, timedelta
+from fractions import Fraction
+from pathlib import Path
+from statistics import mean, median
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files" / "客流版本.csv"
+CUTOFFS = (date(2025, 2, 16), date(2025, 3, 9))
+
+
+def read_records():
+    records = []
+    with SOURCE.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            day = date.fromisoformat(row["业务日"])
+            released = date.fromisoformat(row["发布日期"])
+            value = row["人次"].strip()
+            records.append((released, day, Fraction(value) if value else None))
+    # 以发布日期确定版本先后，原件中的行顺序不代表发布时间。
+    return sorted(records, key=lambda record: record[0])
+
+
+def snapshot(records, cutoff):
+    latest = {}
+    for released, day, value in records:
+        if released > cutoff:
+            break
+        if day <= cutoff:
+            latest[day] = value
+    return {day: value for day, value in latest.items() if value is not None}
+
+
+def predict(history, cutoff, target, weeks):
+    # 严格检查前 1 或 4 个同星期日期，缺报不向更早的周补取。
+    days = [target - timedelta(weeks=i) for i in range(1, weeks + 1)]
+    sample = [history[d] for d in days if d in history]
+    if sample:
+        return median(sample)
+    recent = [cutoff - timedelta(days=i) for i in range(7)]
+    available = [history[d] for d in recent if d in history]
+    if not available:
+        raise ValueError(f"{cutoff} 及此前六日均无可用客流，无法回退")
+    return mean(available)
+
+
+def solve():
+    records = read_records()
+    forecasts = {"A": [], "B": []}
+    targets = []
+    for cutoff in CUTOFFS:
+        history = snapshot(records, cutoff)
+        for offset in range(1, 8):
+            target = cutoff + timedelta(days=offset)
+            targets.append(target)
+            for name, weeks in (("A", 1), ("B", 4)):
+                forecasts[name].append(predict(history, cutoff, target, weeks))
+
+    # 两个预测窗口都冻结后才读取最终版本，所有日期等权。
+    final = snapshot(records, date.max)
+    for day in targets:
+        if day not in final:
+            raise ValueError(f"{day} 缺少最终客流，无法计算完整 MAE")
+    mae = {
+        name: mean(abs(p - final[t]) for p, t in zip(values, targets))
+        for name, values in forecasts.items()
+    }
+    # 分数精确计算并判断并列，仅在输出 JSON 时转换为浮点数。
+    return {
+        "A": list(map(float, forecasts["A"])),
+        "B": list(map(float, forecasts["B"])),
+        "mae": {name: float(error) for name, error in mae.items()},
+        "pick": "A" if mae["A"] <= mae["B"] else "B",
+    }
+
+
+if __name__ == "__main__":
+    result = json.dumps(solve(), ensure_ascii=False, indent=2, allow_nan=False)
+    (OUTPUT / "answer.json").write_text(result + "\n", encoding="utf-8")

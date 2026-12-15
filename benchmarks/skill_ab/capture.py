@@ -6,11 +6,11 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from lxml import etree
@@ -88,6 +88,67 @@ def documents(output):
     return result
 
 
+def diagnostics(out):
+    """Post-hoc process notes only. Exclude local paths, cache files and private metadata."""
+    def report(name):
+        try:
+            obj = json.loads((out / name).read_text(encoding="utf-8"))
+            return obj if isinstance(obj, dict) else {}
+        except (OSError, ValueError):
+            return {}
+    manifest = report("input_manifest.json")
+    stage = report("format_check_report.json")
+    render = stage.get("render_qa") or {}
+    summary = {}
+    if stage:
+        # Keep only reviewed, public check messages. Never include renderer logs,
+        # local file paths, the author profile or the full preflight report.
+        summary = {
+            "delivery_mode": stage.get("delivery_mode"), "status": stage.get("status"),
+            "render_status": render.get("status"), "render_pdf_sha256": render.get("pdf_sha256"),
+            "failures": stage.get("failures", []),
+        }
+    loader = report("data_cleaned/load_report.json")
+    files = [p for p in out.rglob("*") if p.is_file() and not p.is_symlink()
+             and "__pycache__" not in p.parts and p.name != ".DS_Store"]
+    return {
+        "draft_status": report("qa/draft_audit.json").get("status"),
+        "format_report": summary,
+        "output_files": len(files),
+        "output_bytes": sum(p.stat().st_size for p in files),
+        "preflight_status": report("preflight_report.json").get("status"),
+        "evidence_status": report("qa/evidence_gate_report.json").get("status"),
+        "manifest_entries": [{key: item.get(key) for key in ("path", "role", "sha256", "usable_for_modeling")}
+                             for item in manifest.get("entries", [])],
+        "loader_skips": [{key: item.get(key) for key in ("path", "role", "reason")}
+                         for item in loader.get("skipped_files", [])],
+    }
+
+
+def archive_original(out, folder, key, record):
+    record["diagnostics"] = diagnostics(out)
+    if "original" not in record or record["original"].get("status") != "ok":
+        return
+    file = out / "answer.json"
+    if sha(file) != record["original"]["file_sha256"]:
+        raise ValueError(f"Original answer changed in {key}")
+    dest = folder / "original"
+    dest.mkdir(exist_ok=True)
+    (dest / f"{key}.json").write_bytes(file.read_bytes())
+
+
+def timestamps(root):
+    markers = {}
+    for event in ("start", "finish"):
+        try:
+            data = json.loads((root / f".{event}.json").read_text(encoding="utf-8"))
+            value = datetime.fromtimestamp(data["unix"], timezone.utc)
+            markers[event] = value.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
+            markers[event] = None
+    return markers
+
+
 def elapsed(root):
     try:
         start, end = [json.loads((root / f".{s}.json").read_text(encoding="utf-8")) for s in ("start", "finish")]
@@ -139,6 +200,7 @@ def collect(root, spec, folder, wrapper=None):
     if (project / ".agents").exists() != (spec["arm"] != "plain"):
         raise ValueError("Installation condition mismatch")
     record = {"trial": spec, "inputs": inputs, "elapsed_s": elapsed(project),
+              "timestamps_utc": timestamps(project),
               "observed_hashes": source_evidence(out, inputs),
               "preflight_files": all((out / name).is_file() for name in
                                      ("preflight_report.json", "input_manifest.json"))}
@@ -158,6 +220,7 @@ def collect(root, spec, folder, wrapper=None):
                 record[stage] = replay(code, spec, stage == "changed", wrapper)
         else:
             record["clean"] = record["changed"] = {"status": "missing_script"}
+    archive_original(out, folder, spec["id"], record)
     snapshot = folder / (spec["id"] + ".json")
     snapshot.write_bytes(canonical(record).encode())
     return record
