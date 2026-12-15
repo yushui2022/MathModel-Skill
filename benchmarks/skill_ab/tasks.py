@@ -13,6 +13,7 @@ import random
 import re
 import statistics
 import zipfile
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -176,8 +177,12 @@ def audit(path, rng):
     count = sum(abs(x[4] - x[2]) < abs(x[3] - x[2]) for x in rows)
     group = [sum(abs(x[4] - x[2]) for x in rows if x[1] == g) /
              sum(x[2] for x in rows if x[1] == g) for g in ("甲", "乙")]
+    # Preserve the original draft bytes, even when the printed claim is wrong.
+    # The statement asks for half-up rounding. Python formats ties to even.
+    printed_mae = f"{new / len(rows):.2f}"
+    correct_mae = (Decimal(new) / len(rows)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     claims = [
-        (f"新版全样本 MAE 为 {new / len(rows):.2f} 千克。", True),
+        (f"新版全样本 MAE 为 {printed_mae} 千克。", Decimal(printed_mae) == correct_mae),
         (f"新版全样本 WAPE 为 {sum(group) * 50:.2f}%。", round(sum(group) * 50, 2) == round(wape, 2)),
         (f"新版相对旧版的 MAE 降幅为 {(old - new) * 100 / total:.2f}%。",
          round((old - new) * 100 / total, 2) == round(pct, 2)),
