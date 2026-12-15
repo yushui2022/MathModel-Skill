@@ -1,7 +1,9 @@
 """Regressions beyond the fixed A/B cases: actual multi-table handoff and invalidation."""
 from __future__ import annotations
 
+import csv
 import json
+from itertools import product
 import os
 import subprocess
 import sys
@@ -103,6 +105,13 @@ class AttachmentHandoff(unittest.TestCase):
         self.assertEqual(snapshot['planned_inputs'][0]['tables'][0]['sheet'], '明细')
         self.assertEqual(len(snapshot['planned_inputs'][0]['tables']), 2)
         self.invoke(BUILD)
+        probe = self.out / 'code/modeling/probe.py'
+        probe.write_text(
+            'from result_contract_io import load_current_dataset, numeric_frame, PROJECT_ROOT\n'
+            'frame, _ = load_current_dataset(PROJECT_ROOT, sheet="明细")\n'
+            'assert list(numeric_frame(frame)) == ["数量", "税率"]\n'
+            'assert list(frame["货号"]) == ["001", "010"]\n', encoding='utf-8')
+        self.invoke(probe)
         # No automatic join on a guessed key. The agent must implement this question.
         self.invoke(self.out / 'code/modeling/run_modeling.py', success=False)
         self.assertEqual(self.read('results/run_manifest.json')['status'], 'FAIL')
@@ -248,6 +257,41 @@ class AttachmentHandoff(unittest.TestCase):
         path.write_bytes(b'code, code\n01,02\n')
         with self.assertRaisesRegex(ValueError, 'duplicate'):
             read_tables(path)
+
+    def test_later_quoted_header_fields_do_not_confuse_dialect_detection(self):
+        path = self.files / 'flow.csv'
+        separators = (',', ';', '\t')
+        labels = ['standard', 'w\nx', 'a"b', 'x,;z', 'a,b', 'c;d', 't\tz',
+                  ' alpha ', 'a', 'x,"w;z"', 'x"y,z;t']
+        cases = product(separators, (2, 3), (0, 1), labels, ('utf-8', 'gb18030', 'utf-16'))
+        for sep, width, pos, label, encoding in cases:
+            # csv.writer omits quotes for a standalone alternative separator.
+            # Such headers are deliberately ambiguous and tested separately.
+            if not any(t in label for t in (sep, '"', '\n')) and any(t in label for t in separators):
+                continue
+            header = ['站点', '价格', '季度'][:width]
+            header[pos] = label
+            rows = [header, ['001', '7.5', '春天'][:width], ['000', 'NA', ''][:width]]
+            with self.subTest(sep=sep, encoding=encoding, header=header):
+                with path.open('w', encoding=encoding, newline='') as f:
+                    csv.writer(f, delimiter=sep).writerows(rows)
+                actual, parsing = read_delimited(path)
+                self.assertEqual(actual, rows)
+                self.assertEqual(parsing['delimiter'], sep)
+
+    def test_redirected_legacy_console_emits_utf8(self):
+        with patch.dict(os.environ, {'PYTHONIOENCODING': 'cp1252'}):
+            # With no managed inputs, these must report a diagnostic, not an encoding exception.
+            self.invoke(DATA / 'visualize_data.py', success=False)
+            self.invoke(DATA / 'generate_paper_figures_from_plan.py')
+            (self.files / '原料.csv').write_bytes(b'id,value\n001,3\n')
+            self.invoke(ORCH / 'preflight_check.py')
+            self.invoke(ANALYSIS / 'analyze_problem.py')
+            self.invoke(ROUTE)
+            self.invoke(DATA / 'robust_loader.py')
+            self.invoke(DATA / 'clean_data.py')
+            result = self.invoke(DATA / 'build_data_visualization_plan.py')
+            self.assertIn('已生成数据处理计划', result.stdout)
 
     def test_status_runs_each_phase_only_once(self):
         calls = []

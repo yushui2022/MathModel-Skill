@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from datetime import datetime
 from importlib import import_module
 from pathlib import Path
 from typing import Any
 
-from data_inputs import modeling_inputs, project_path, sha256_file
+from data_inputs import configure_utf8_stdio, modeling_inputs, project_path, sha256_file
 from tabular_inputs import inspect_table
 
 
@@ -17,16 +16,7 @@ OUTPUT_DIR = BASE_DIR / "paper_output"
 REPORT_FILE = OUTPUT_DIR / "data_cleaned" / "load_report.json"
 INPUT_MANIFEST_FILE = OUTPUT_DIR / "input_manifest.json"
 
-DATA_EXTS = {".xlsx", ".xls", ".csv", ".tsv", ".json"}
 PDF_EXTS = {".pdf"}
-
-
-def configure_utf8_stdio() -> None:
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8")
-        except Exception:
-            pass
 
 
 def safe_import(name: str):

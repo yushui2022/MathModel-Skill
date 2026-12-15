@@ -3,8 +3,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from data_inputs import (bind_question, current_cleaning_report, identifier_candidate, plan_inputs,
-                         project_path, read_cleaned_csv)
+from data_inputs import (bind_question, configure_utf8_stdio, current_cleaning_report,
+                         identifier_candidate, plan_inputs, project_path, read_cleaned_csv)
 
 
 BASE_DIR = Path.cwd().resolve()
@@ -363,6 +363,7 @@ def build_figure_index(visualization_plan: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
+    configure_utf8_stdio()
     try:
         hashes = plan_inputs(BASE_DIR)
         analysis = load_json(PROBLEM_ANALYSIS_FILE)

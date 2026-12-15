@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from data_inputs import current_cleaning_report, project_path, read_cleaned_csv, validate_handoff
+from data_inputs import configure_utf8_stdio, current_cleaning_report, project_path, read_cleaned_csv, validate_handoff
 from paper_figure_templates import infer_template, plot_figure_spec
 
 
@@ -103,6 +103,7 @@ def generate_one(spec: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
+    configure_utf8_stdio()
     plan = load_json(VISUALIZATION_PLAN_FILE)
     if plan is None:
         print(f"⚠️ 未找到图表规划：{VISUALIZATION_PLAN_FILE}")

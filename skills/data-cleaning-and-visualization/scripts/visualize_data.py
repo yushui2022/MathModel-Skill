@@ -5,7 +5,7 @@ import seaborn as sns
 from pathlib import Path
 import re
 from paper_figure_templates import set_paper_style
-from data_inputs import current_cleaning_report, identifier_candidate, project_path, read_cleaned_csv
+from data_inputs import configure_utf8_stdio, current_cleaning_report, identifier_candidate, project_path, read_cleaned_csv
 
 INPUT_DIR = Path("paper_output/data_cleaned")
 OUTPUT_DIR = Path("paper_output/figures")
@@ -94,6 +94,7 @@ def visualize_dataset(file_path: Path, padded=()):
     return True
 
 def main():
+    configure_utf8_stdio()
     if not INPUT_DIR.exists():
         print(f"⚠️ 找不到清洗后的数据目录: {INPUT_DIR}")
         print("请先运行数据清洗脚本 (clean_data.py)。")

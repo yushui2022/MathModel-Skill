@@ -5,11 +5,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from data_inputs import configure_utf8_stdio
+
 
 def main() -> int:
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8", errors="replace")
+    configure_utf8_stdio()
     os.environ["PYTHONUTF8"] = "1"
     os.environ["PYTHONIOENCODING"] = "utf-8"
     parser = argparse.ArgumentParser(description="Manifest-bound data import and plotting.")

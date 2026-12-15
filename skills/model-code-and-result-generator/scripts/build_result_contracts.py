@@ -438,7 +438,7 @@ def load_first_dataset(question: dict | None = None) -> tuple[pd.DataFrame | Non
 def numeric_frame(df: pd.DataFrame) -> pd.DataFrame:
     converted = pd.DataFrame()
     for col in df.columns:
-        if identifier_candidate(str(col), df[col]):
+        if col in df.attrs.get("zero_padded_columns", []) or identifier_candidate(str(col), df[col]):
             continue
         values = pd.to_numeric(df[col], errors="coerce")
         if values.notna().sum() >= max(2, int(len(df) * 0.5)):

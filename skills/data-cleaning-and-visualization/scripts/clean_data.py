@@ -5,14 +5,13 @@ import argparse
 import hashlib
 import json
 import re
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
 import pandas as pd
 
-from data_inputs import modeling_inputs, project_path, sha256_file
+from data_inputs import configure_utf8_stdio, modeling_inputs, project_path, sha256_file
 from tabular_inputs import read_delimited
 
 
@@ -112,9 +111,7 @@ def clean_dataset(path: Path, root: Path, destination: Path) -> tuple[list[dict]
 
 
 def main() -> int:
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, 'reconfigure'):
-            stream.reconfigure(encoding='utf-8', errors='replace')
+    configure_utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project-root', type=Path, default=Path.cwd())
     args = parser.parse_args()

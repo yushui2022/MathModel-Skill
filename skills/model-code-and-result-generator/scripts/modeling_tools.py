@@ -24,6 +24,10 @@ def load_current_dataset(root: Path, *, source: str | None = None,
     if (frame.empty or list(frame.columns) != item.get('columns')
             or len(frame) != item.get('rows_after')):
         raise ValueError('Selected dataset is empty or differs from the recorded rows/columns')
+    # A numeric Excel cell with format "000" can be an identifier even when
+    # its stored value (and therefore the CSV value) is just 7.
+    hints = item.get('parsing', {}).get('display_hints', [])
+    frame.attrs['zero_padded_columns'] = [h['field'] for h in hints if h['kind'] == 'zero_padded']
     return frame, path
 
 

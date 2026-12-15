@@ -22,21 +22,34 @@ def _encodings(path: Path) -> tuple[str, ...]:
 def _delimiter(handle, path: Path) -> str:
     if path.suffix.lower() == '.tsv':
         return '\t'
-    # Test complete logical headers. Unrestricted Sniffer guesses letters even
-    # for a single "value" column. Respect separators inside quoted headers.
-    choices = []
-    for sep in (',', '\t', ';'):
-        handle.seek(0)
-        try:
-            header = next(csv.reader(handle, delimiter=sep, strict=True), [])
-        except csv.Error:
-            continue
-        if len(header) > 1:
-            choices.append(sep)
+    # Look only at the first logical record. Trying csv.reader separately
+    # for each separator treats quotes after a *different* separator as text,
+    # so e.g. id,"price, USD; gross" appears to contain a field boundary at ";".
+    choices = set()
+    quoted, at_start = False, True
+    for line in handle:
+        i = 0
+        while i < len(line):
+            ch = line[i]
+            if quoted:
+                if ch == '"':
+                    if line.startswith('""', i):
+                        i += 1  # escaped quote within the field
+                    else:
+                        quoted = False
+            elif ch in ',\t;':
+                choices.add(ch)
+                at_start = True
+            else:
+                quoted = at_start and ch == '"'
+                at_start = False
+            i += 1
+        if not quoted:
+            break
     handle.seek(0)
     if len(choices) > 1:
         raise ValueError(f'{path.name}: ambiguous delimiter in header; quote fields or use an explicit reader')
-    return choices[0] if choices else ','
+    return next(iter(choices), ',')
 
 
 def read_delimited(path: Path, *, limit: int | None = None) -> tuple[list[list[str]], dict]:

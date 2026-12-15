@@ -3,7 +3,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path, PureWindowsPath
+
+
+def configure_utf8_stdio() -> None:
+    """Redirected Windows processes can inherit a non-Unicode code page."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
 
 
 def sha256_file(path: Path) -> str:
