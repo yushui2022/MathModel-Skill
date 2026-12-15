@@ -477,7 +477,7 @@
   },
   "current": {
     "version": "2.4.0-dev.5",
-    "zip_sha256": "dfa795c2081bed452f9da24046ecb49ec7a76c0e2d6d488ded10483f249d1cf2",
+    "zip_sha256": "3830ef6cd3a6b3451f85e6ba96ac6d344d90935650bb19404e30bee04af94ffd",
     "passed": 24,
     "total": 24,
     "cases": [

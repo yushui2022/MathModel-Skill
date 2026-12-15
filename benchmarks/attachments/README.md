@@ -29,13 +29,21 @@
 python -m pip install -r requirements.txt
 python scripts/build_release_packages.py --verify
 python benchmarks/attachments/run.py --compare --json comparison.json
-python benchmarks/attachments/report.py comparison.json --verify-checkout
+python benchmarks/attachments/report.py comparison.json --verify-checkout --html comparison.html
 ```
 
 - 默认从 Git 历史读取固定基线。浅克隆或源码压缩包可以下载[旧版通用 ZIP](https://github.com/yushui2022/MathModel-Skill/raw/458eb99e293b1c4437ed5e894c691e251151fb3c/dist/MathModel-Skill-Standard.zip)，另存为 `dev4.zip`，执行 `python benchmarks/attachments/run.py --baseline-zip dev4.zip --json comparison.json`。校验值不一致会停止。
 - 只测当前包时执行 `python benchmarks/attachments/run.py`。它直接使用 `dist/` 中的归档。开发时如改动了打包内容，先用 `python scripts/build_release_packages.py` 重建。当前包任一场景失败会返回非零退出码。
 - `report.py` 重算分组、配对和总数。`--verify-checkout` 还会核对当前脚本与 ZIP 的 SHA-256。单独汇总历史记录时省去这个选项。要验证实际行为，请重新执行 `run.py`。
-- CI 的 **Installed ZIP attachment benchmark** 会展示当次汇总，并把 `comparison.json` 保存为 `attachment-benchmark` 构件，保留 30 天。历史结果由仓库中的 [results/](results/) 长期保存。后续版本请新增记录，避免覆盖这次观察。
+- CI 的 **Installed ZIP attachment benchmark** 会展示当次汇总，并将 `comparison.json` 和可离线展开查看的 `comparison.html` 保存为 `attachment-benchmark` 构件，保留 30 天。历史结果由仓库中的 [results/](results/) 长期保存。后续版本请新增记录，避免覆盖这次观察。
+
+如只需查阅已发布的记录，在仓库根目录运行以下命令，再用浏览器打开生成的 `comparison.html`。报告无需安装前端依赖，所有观察记录都来自同一份 JSON。
+
+```bash
+python benchmarks/attachments/report.py benchmarks/attachments/results/dev4-vs-dev5.json --html comparison.html
+```
+
+另有 [13 项扩展回归](../../tests/test_attachment_handoff.py)。其中一项遍历 312 种有效的编码、分隔符与表头组合。它们不并入固定的 24 项。运行 `python tests/test_attachment_handoff.py` 可单独检查。
 
 ### 本次运行记录
 
@@ -44,7 +52,7 @@ python benchmarks/attachments/report.py comparison.json --verify-checkout
 | 通用包 | 代码快照 | ZIP SHA-256 |
 | --- | --- | --- |
 | dev.4 | [458eb99](https://github.com/yushui2022/MathModel-Skill/tree/458eb99e293b1c4437ed5e894c691e251151fb3c) | `826815948f6a927a284966acb80333a7d6797d3ea7d95f630214ab8970438e34` |
-| dev.5 | [1698e11](https://github.com/yushui2022/MathModel-Skill/tree/1698e115a00eb396dcb34ce2514846c3f8cac434) | `dfa795c2081bed452f9da24046ecb49ec7a76c0e2d6d488ded10483f249d1cf2` |
+| dev.5 | [a19247d](https://github.com/yushui2022/MathModel-Skill/tree/a19247d6a36351ca95ab18ffdeb91d5bad27920e) | `3830ef6cd3a6b3451f85e6ba96ac6d344d90935650bb19404e30bee04af94ffd` |
 
 ## 单车题实测
 
@@ -65,7 +73,7 @@ python benchmarks/attachments/report.py comparison.json --verify-checkout
 
 题面仅给出 5 月 1–3 日。零次算上报，空白不计。合计 198 次、8 条记录，`010` 按 48 ÷ 2 ÷ 15 得 1.6，排名第一。Q1 使用运营记录中的“实际运营”表，Q2 还需按三位站号连接车位表。没有把这三天外推到整周。
 
-两个会话各一次，没有固定采样种子或全部宿主参数。结果不计入 24 项，也不能推断平均节省时间、Token 或模型胜率。新版会话使用[首次构建 830ba50](https://github.com/yushui2022/MathModel-Skill/tree/830ba50407ec9fbf1800af431abe4fdc5b9f12fb)。随后仅调整了 `--plan-only` 不调用的[预览图兼容代码](https://github.com/yushui2022/MathModel-Skill/commit/1698e115a00eb396dcb34ce2514846c3f8cac434)并重建归档。上面的 24 项对照和下面的重放均已针对修订包运行。
+两个会话各一次，没有固定采样种子或全部宿主参数。结果不计入 24 项，也不能推断平均节省时间、Token 或模型胜率。新版会话使用[首次构建 830ba50](https://github.com/yushui2022/MathModel-Skill/tree/830ba50407ec9fbf1800af431abe4fdc5b9f12fb)。随后修复了[预览图兼容性](https://github.com/yushui2022/MathModel-Skill/commit/1698e115a00eb396dcb34ce2514846c3f8cac434)和 [Windows 输出、引号内分隔符及 Excel 补零编号](https://github.com/yushui2022/MathModel-Skill/commit/a19247d6a36351ca95ab18ffdeb91d5bad27920e)。历史会话记录保留原包哈希。上面的 24 项对照和下面的重放都使用修订包，重放得到相同的数值和逐问来源。
 
 ### 不调用模型，重放新版的选择与计算
 

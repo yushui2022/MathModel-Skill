@@ -220,7 +220,7 @@ python tests/test_installed_workflow.py
 python tests/test_claim_bindings.py
 python scripts/build_release_packages.py --verify
 python benchmarks/attachments/run.py --compare --json comparison.json
-python benchmarks/attachments/report.py comparison.json --verify-checkout
+python benchmarks/attachments/report.py comparison.json --verify-checkout --html comparison.html
 python benchmarks/attachments/replay_field.py
 ```
 

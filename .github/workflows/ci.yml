@@ -106,14 +106,16 @@ jobs:
 
       - name: Summarize paired observations
         if: always() && hashFiles('comparison.json') != ''
-        run: python benchmarks/attachments/report.py comparison.json --verify-checkout >> "$GITHUB_STEP_SUMMARY"
+        run: python benchmarks/attachments/report.py comparison.json --verify-checkout --html comparison.html >> "$GITHUB_STEP_SUMMARY"
 
       - name: Preserve per-case results
         if: always() && hashFiles('comparison.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: attachment-benchmark
-          path: comparison.json
+          path: |
+            comparison.json
+            comparison.html
           retention-days: 30
 
   render:

@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from html import escape
 import json
+import sys
+from string import Template
 from pathlib import Path
 
 from run import BASE, BASE_SHA, HERE, REPO, ZIP, digest
@@ -58,9 +61,68 @@ def summary(report, *, verify_checkout=False):
     return '\n'.join(lines)
 
 
+LABELS = {
+    'csv-ordinary': '普通 CSV', 'xlsx-ordinary': '双表工作簿', 'csv-quoted': '跨行引号、空值、重复记录',
+    'csv-one-column': '单列表头', 'csv-quoted-header': '带引号的组合表头', 'csv-gb18030': 'GB18030 与分号',
+    'tsv-utf8': 'UTF-8 制表符', 'csv-utf16-bom': '带 BOM 的 UTF-16', 'xlsx-six-sheets': '六张工作表',
+    'templates': '提交模板与原始数据混放', 'ragged': '数据行列数异常', 'duplicate-header': '表头重名',
+    'nul-byte': '内嵌 NUL 字符', 'formula': '未经核验的公式', 'excel-error': 'Excel 错误单元格',
+    'explicit': '同一工作簿的南北两区', 'two-books': '两个工作簿的同名工作表', 'ambiguous': '未指定工作表',
+    'no-manifest': '缺少输入清单', 'resume': '重复预检相同输入', 'input-edited': '原始数据改动',
+    'missing-cleaning': '清洗报告被移除', 'unknown-load': '未知诊断状态', 'reimport': '重新导入相同文件',
+}
+
+
+def html_report(report):
+    """Static, self-contained details with no scripts, remote assets or live queries."""
+    old, new = report['baseline'], report['current']
+    versions = [escape(arm['version']) for arm in (old, new)]
+    chart, details = [], []
+    for group, (label, size) in GROUPS.items():
+        chart.append(f'<div class="row"><b>{label}</b><div class="pair">')
+        details.append(f'<h2>{label}</h2>')
+        for arm, style, version in zip((old, new), ('old', 'new'), versions, strict=True):
+            count = sum(c['pass'] for c in arm['cases'] if c['group'] == group)
+            chart.append(f'<div class="track {style}" aria-hidden="true"><i style="width:{100*count/size:.2f}%"></i>'
+                         f'</div><span aria-label="{version} {count}/{size}">{count}/{size}</span>')
+        chart.append('</div></div>')
+        for a, b in zip(old['cases'], new['cases'], strict=True):
+            if a['group'] != group:
+                continue
+            name = a['id']
+            details.append(f'<details><summary><span>{escape(LABELS.get(name, group))}'
+                           f'<small>{escape(name)}</small></span>')
+            for case in (a, b):
+                details.append('<em class="pass">✓ 通过</em>' if case['pass'] else '<em class="miss">未通过</em>')
+            details.append('</summary><div class="observations">')
+            for case, version in zip((a, b), versions, strict=True):
+                data = escape(json.dumps(case['observed'], ensure_ascii=False, indent=2))
+                details.append(f'<div><b>{version}</b><pre>{data}</pre></div>')
+            details.append('</div></details>')
+
+    def exports(arm):
+        return sum('mismatches' in r['observed'] and 'exports' not in r['observed']['mismatches']
+                   for r in arm['cases'] if r['group'] == 'import')
+
+    environment = [report['os'], 'Python ' + report['python']]
+    environment.extend(f'{name} {v}' for name, v in report['dependencies'].items())
+    template = Template((HERE / 'report.html').read_text(encoding='utf-8'))
+    return template.substitute(
+        baseline=versions[0], candidate=versions[1], before=old['passed'], after=new['passed'], size=old['total'],
+        old_exports=exports(old), new_exports=exports(new), old_hash=escape(old['zip_sha256']),
+        new_hash=escape(new['zip_sha256']), environment=escape(' · '.join(environment)), **report['pairs'],
+        chart=''.join(chart), observations=''.join(details))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('results', type=Path)
     parser.add_argument('--verify-checkout', action='store_true', help='Match runner and candidate ZIP SHA-256')
+    parser.add_argument('--html', type=Path, help='Also generate a standalone offline comparison')
     args = parser.parse_args()
-    print(summary(json.loads(args.results.read_text(encoding='utf-8')), verify_checkout=args.verify_checkout))
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    comparison = json.loads(args.results.read_text(encoding='utf-8'))
+    print(summary(comparison, verify_checkout=args.verify_checkout))
+    if args.html:
+        args.html.write_text(html_report(comparison), encoding='utf-8')
