@@ -102,6 +102,14 @@ python "<新版解压目录>/install.py" --project-root "<赛题目录>" --platf
 
 使用 `--check --upgrade` 预览，再用 `--upgrade` 安装。保留已有文稿和自定义大纲。若用户明确要短报告，先备份 `paper_output/`，从写作计划开始按指定范围重新检查。只更换字体或渲染器时重新执行格式和 PDF 检查，逐页目检。出现汉字提取异常时先确认 LibreOffice 可用字体和导出文本映射，检查 PDF 中的方框、缺字和空白。旧渲染结果不会自动得到新检查的认证。
 
+### 从 dev.7 升级到 2.4.0-dev.8
+
+十个模块的依赖说明移至 `metadata.compatibility`，便于只接受有限顶层字段的宿主读取。手工提取依赖时请更新字段路径。安装依赖仍以需求文件和预检为准。
+
+使用 `--check --upgrade` 预览，再用 `--upgrade` 安装。仅在项目有明确停止点时给预检加 `--scope review`、`analysis`、`short-report` 或 `competition`。独立计算的 `handoff.py run` 只依赖标准库和解题脚本自身依赖。没有项目记录的旧工程可在替换原件前先 `handoff.py record --result paper_output/results/metrics.json`，或指定自己的结果 JSON。
+
+若已换表，先保留旧目录。预检会在更新清单前比较旧指纹。缺少原记录时，当前文稿和结果只能按现场状态登记，需人工确认原版本。详细操作见安装目录 `paper-workflow-orchestrator/references/handoff.md`。不要把历史稿覆盖成新稿。
+
 ## 中断恢复
 
 正常异常自动回滚；断电或进程被强制结束后，事务日志会使预检阻塞。用完整通用包中的安装器执行：

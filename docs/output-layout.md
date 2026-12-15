@@ -99,3 +99,7 @@ Global mode uses `drafts/global_draft.md` and `drafts/global_draft.claims.json`.
 The assembler merges bindings; the final writer updates them after revision.
 See the formal writer's `references/metric-claims.md` for metric metadata,
 CSV row selectors, permissible conversions and verification requirements.
+
+## 按范围交接
+
+独立复算只需要 `problem_files/` 原件、`paper_output/` 下的解题入口、结果和用户要求的简报。`paper_output/handoff/HANDOFF.md` 是交接索引。换表先看同目录下的 `REVIEW.md`。`baseline.json` 存版本和指标，`revisions/` 放重算候选与建议稿，`history/` 放上一版复核记录。此目录由工具维护，人工稿放在目录外。分阶段任务的停止点保存在 `paper_output/context/workflow_scope.json`。

@@ -1,7 +1,8 @@
 ---
 name: "modeling-paper-rubric-and-model-selector"
 description: "按评分点组织论文结构并给出模型路线，产出论文大纲、评分点对齐表与候选模型对照实验方案。当需要在多个候选模型间取舍、需要把评分要求映射成章节结构、或模型路线尚未确定时使用。赛题原文解析由 problem-doc-model-selector 负责。"
-compatibility: "Pure Python 3.11-3.12 for the route builder; no third-party packages or external tools required."
+metadata:
+  compatibility: "Pure Python 3.11-3.12 for the route builder; no third-party packages or external tools required."
 ---
 
 # S2 按问题选择模型与验证方法

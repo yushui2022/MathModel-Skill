@@ -2,6 +2,13 @@
 
 Contracts are machine-readable handoff records, not substitutes for reasoning. Current hashes decide whether a stage remains valid.
 
+## Delivery scope and local handoff
+
+- `context/workflow_scope.json` saves the requested stopping point for staged work. `workflow_guard.py --status` reports `delivery_scope` and `stop_after`. `SCOPE_COMPLETE` applies only to quick replay, review or analysis. `--step` and `--skill` continue to check all prerequisites.
+- `handoff/baseline.json` records the original hashes, tracked files and key values. `handoff/HANDOFF.md` summarizes the snapshot. `handoff/review.json` and `handoff/REVIEW.md` compare the current workspace against it. `REVIEW_REQUIRED` is pending work, even when an earlier evidence check passed.
+- `handoff.py check` and `record` never execute project code. `run` executes the **explicitly named** standalone script in a working copy, with a timeout. Use only reviewed scripts. The process has the user's normal permissions. Proposed files stay in `handoff/revisions/`. A reviewed change archives the last snapshot in `handoff/history/`.
+- A handoff is separate from evidence and paper acceptance. S6 and S8 still need fresh input hashes, execution records, and the declared paper scope.
+
 ## S0-S6
 
 | Contract | Producer | Purpose |

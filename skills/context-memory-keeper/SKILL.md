@@ -1,7 +1,8 @@
 ---
 name: "context-memory-keeper"
 description: "维护跨会话的项目记忆，记录长期规则与当前任务清单，供后续阶段恢复上下文。当长对话需要压缩、已确认的决策与约束需要落盘、或用户要求记住或恢复之前进展时使用。"
-compatibility: "Pure Python 3.11-3.12; no third-party packages or external tools required."
+metadata:
+  compatibility: "Pure Python 3.11-3.12; no third-party packages or external tools required."
 ---
 
 # 阶段快照与项目笔记

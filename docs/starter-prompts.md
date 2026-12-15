@@ -2,12 +2,33 @@
 
 先读取实际安装位置的入口 SKILL.md。脚本从已加载 Skill 的目录定位，运行工作目录保持为赛题根；不要依赖平台专属调用语法。
 
+## 一次计算
+
+```text
+请用 paper-workflow-orchestrator 只做第 2 问。给数值、单位、独立校验和一个只依赖原件的入口。
+换附件后要能复跑，不写论文。已有手工稿需保留。
+```
+
+## 队内交接
+
+```text
+请用 paper-workflow-orchestrator 以 analysis 做到 S6。
+交一页结论、逐问来源、计算入口和交接索引。写清连接损失、指标单位与未解决的问题。
+```
+
+## 换附件后
+
+```text
+队友刚更新了原件。先查变更和人工改动，按原来约定的范围复算。
+逐项对比重要结论，列出受影响的图、表、简报和正文。保留手工原稿，另交更新建议。
+```
+
 ## Formal Project
 
 ```text
 请使用 paper-workflow-orchestrator 完成这个数学建模项目。
 赛题和官方附件已放在 problem_files/。
-先运行 preflight_check.py 和 workflow_guard.py --status，再按 S0-S8 推进。
+先运行 preflight_check.py --scope competition 和 workflow_guard.py --status，再按 S0-S8 推进。
 所有当前赛题代码写入 paper_output/code/，真实结果、图表、表格、证据和论文写入 paper_output/。
 S6 evidence gate 必须使用 official 模式并保持输入哈希新鲜。
 S7 使用 Standard 单一正式主线：写作计划、完整章节草稿、逐章审计、必要时排队局部修复、确定性合并、全文统一改写、最终 Markdown 审计。
@@ -31,8 +52,8 @@ S7 使用 Standard 单一正式主线：写作计划、完整章节草稿、逐�
 
 ```text
 请使用 paper-workflow-orchestrator 恢复这个项目。
-先重新预检，再运行 workflow_guard.py --status，读取 workflow_guard_report.json、workflow_memory.json 和当前文件哈希。
-从第一个失败阶段继续，不要凭对话记忆重跑已完成阶段，也不要跳过 S6-S8。
+已有交接记录时先运行 handoff.py check。分阶段任务再预检并运行 workflow_guard.py --status，读取 workflow_guard_report.json、workflow_memory.json 和当前文件哈希。
+从第一个失败阶段继续，不要凭对话记忆重跑已完成阶段，按约定范围停止。正式论文不得跳过 S6–S8。
 ```
 
 ## Repair A Failing Section

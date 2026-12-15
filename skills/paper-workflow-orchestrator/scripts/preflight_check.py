@@ -1,6 +1,6 @@
 """Preflight check for MathModel Skill.
 
-This script is the mandatory entry guard for the paper-workflow-orchestrator.
+This script guards the staged S0–S8 workflow.
 It produces an "input asset health report" and an exit code that downstream
 agents must check before generating any paper content.
 
@@ -20,6 +20,7 @@ Design notes (per Codex review v2):
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -29,7 +30,8 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from installation import InstallError, installation_errors, scan_installations
+from installation import InstallError, inside, installation_errors, scan_installations
+from delivery_scope import TARGETS, set_goal
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'data-cleaning-and-visualization/scripts'))
 from tabular_inputs import inspect_table, inspect_tabular_text
@@ -508,21 +510,28 @@ def evaluate(root: Path) -> dict[str, Any]:
 
 
 def write_report(report: dict[str, Any], root: Path) -> Path:
-    out_dir = root / "paper_output"
+    out_dir = inside(root, "paper_output")
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = report.pop("_input_manifest_payload", None)
     if isinstance(manifest, dict):
         # A status check must not invalidate the entire run for a clock tick.
         # Always inspect inputs again; retain the exact old bytes only on equality.
-        path = out_dir / "input_manifest.json"
+        path = inside(root, "paper_output/input_manifest.json")
         try:
             previous = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             previous = None
+        # Compare before replacing the manifest, including on failed preflights.
+        from handoff import before_refresh
+        review = before_refresh(root, previous, manifest)
+        if review:
+            report["handoff_review"] = review
+            if review["status"] != "CURRENT":
+                report["warnings"].insert(0, review["message"])
         if (not isinstance(previous, dict) or not previous.get("generated_at")
                 or previous != {**manifest, "generated_at": previous["generated_at"]}):
             path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    out_file = out_dir / "preflight_report.json"
+    out_file = inside(root, "paper_output/preflight_report.json")
     out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return out_file
 
@@ -530,8 +539,18 @@ def write_report(report: dict[str, Any], root: Path) -> Path:
 def main() -> int:
     configure_utf8_stdio()
     root = Path.cwd().resolve()
-    report = evaluate(root)
-    out_file = write_report(report, root)
+    parser = argparse.ArgumentParser(description="Check project inputs and optionally set a stopping point.")
+    parser.add_argument("--scope", choices=TARGETS, help="Persist this delivery goal. Omit to keep the current goal.")
+    args = parser.parse_args()
+    try:
+        if args.scope:
+            set_goal(root, args.scope)
+            print(f"[SCOPE] {args.scope} → {TARGETS[args.scope]}")
+        report = evaluate(root)
+        out_file = write_report(report, root)
+    except (OSError, ValueError) as exc:
+        print(f"[PRECHECK FAIL] {exc}")
+        return 1
 
     if report["status"] == "PASS":
         print("[PRECHECK PASS]")

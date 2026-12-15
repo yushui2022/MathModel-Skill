@@ -1,13 +1,13 @@
 ---
 name: MathModel Skill Standard
-description: "数学建模全流程技能包：赛题与附件预检、题意与模型路线、数据与图表计划、真实运行建模代码、证据门禁、分章节正式写作与 Word/PDF 渲染检查，产出可复现的竞赛论文和全套证据。当用户要做完整篇数学建模竞赛论文时使用。"
+description: "数学建模全流程技能包：赛题与附件预检、题意与模型路线、数据与图表计划、真实运行建模代码、证据门禁、分章节正式写作与 Word/PDF 渲染检查，产出可复现的竞赛论文和全套证据。当用户要做完整篇数学建模竞赛论文，或按需计算、交接和换数复核时使用。"
 license: MIT
 compatibility: "Python 3.11-3.12 与 requirements.txt；最终 PDF 渲染检查需要 LibreOffice；优化求解可选 scipy/HiGHS。"
 ---
 
 # MathModel Skill Standard
 
-这是 MathModel Skill 标准档（Standard 2.4 开发版）的商店条目。包内是**十个协作技能加一个入口路由技能**，按 S0-S8 阶段用文件和 SHA-256 交接：先真实计算，再正式成文，最后过 Word/PDF 渲染检查。
+这是 MathModel Skill 标准档（Standard 2.4 开发版）的商店条目。包内共 **10 个 Skill，含一个总入口**。可按需求只做一次计算、审题或分析交接。完整论文按 S0–S8 分阶段核对证据和 Word/PDF。
 
 它不是一个"一键生成论文"的提示词。Agent 必须运行真实代码、保存结果证据，并通过证据门禁后才允许进入正式写作。
 

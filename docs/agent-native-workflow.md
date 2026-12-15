@@ -2,6 +2,12 @@
 
 The Agent reasons and writes; scripts make admission, evidence, state transitions, assembly, and delivery checks deterministic.
 
+## Choose A Stopping Point
+
+For a self-contained calculation, check the original files and reproduce the result with `handoff.py run`. The script copies the raw inputs and explicitly named Python entry into a clean directory. Review the code first. This mode has no formal acceptance. For staged work, `preflight_check.py --scope review` stops routing at S1, `analysis` at S6, and `short-report` or `competition` at S8. A later preflight without a scope keeps the previous choice. Use `workflow_guard.py --status --full` for the full diagnostic.
+
+On a data change, inspect `paper_output/handoff/REVIEW.md` before replacing any deliverable. The installed entry's `references/handoff.md` explains the replay and review steps.
+
 ## Formal Sequence
 
 ```text
@@ -33,7 +39,7 @@ paper_output/code/qa/
 
 Do not modify installed skill scripts to fit one contest.
 
-For an attachment-only request, follow S0–S3 and use `run_pipeline.py --plan-only`.
+When attachment verification needs a full import, follow S0–S3 and use `run_pipeline.py --plan-only`.
 Bind each question to the intended workbook and sheet. Verify a small count
 or total against the original file. Keep the check in `paper_output/code/qa/`.
 Stop at the requested stage and report anything still ambiguous.
