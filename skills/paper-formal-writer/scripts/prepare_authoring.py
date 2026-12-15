@@ -39,6 +39,25 @@ def build_sections(outline: dict) -> list[dict]:
     return result
 
 
+def scoped_sections(outline: dict, delivery: dict) -> tuple[list[dict], dict]:
+    """Keep custom outlines. Only fold the generated competition template on explicit request."""
+    sections = build_sections(outline)
+    targets = dict(outline.get("target_words") or {})
+    default_layout = [
+        ("abstract", "摘要"), ("1", "问题重述"), ("2", "问题分析"), ("3", "模型假设"),
+        ("4", "符号说明"), ("5", "模型的建立与求解"), ("6", "模型检验与灵敏度分析"),
+        ("7", "模型评价与推广"), ("8", "参考文献"), ("appendix", "附录"),
+    ]
+    if (delivery["mode"] == "short-report"
+            and [(s["section_id"], s["title"]) for s in sections] == default_layout
+            and outline.get("generated_by") == "paper-formal-writer/scripts/build_paper_outline.py"):
+        minimum = delivery["min_body_chars"]
+        targets = {"min": minimum, "ideal": minimum}
+        sections = [{"section_id": "report", "title": "", "target_chars": minimum,
+                     "requirements": merge_requirements(sections)}]
+    return sections, targets
+
+
 def state_sections(project_root: Path, sections: list[dict]) -> dict[str, dict]:
     return {
         item["section_id"]: {
@@ -80,13 +99,13 @@ def main() -> int:
     except ValueError as exc:
         print(f"[BLOCKED] {exc}", file=sys.stderr)
         return 1
-    sections = build_sections(outline)
     from paper_scope import delivery_scope
     try:
         delivery = delivery_scope(args.delivery, args.scope_reason, args.min_pages, args.min_body_chars)
     except ValueError as exc:
         parser.error(str(exc))
-    ideal = int((outline.get("target_words") or {}).get("ideal") or sum(item["target_chars"] for item in sections))
+    sections, targets = scoped_sections(outline, delivery)
+    ideal = int(targets.get("ideal") or sum(item["target_chars"] for item in sections))
     if delivery["mode"] == "competition":
         ideal = max(ideal, 14000)
     mode = args.mode
@@ -119,7 +138,7 @@ def main() -> int:
         question_ids=[str(q.get("question_id")) for q in outline.get("questions", []) if isinstance(q, dict) and q.get("question_id")],
         mode=mode,
         mode_reason=reason,
-        target_chars={**(outline.get("target_words") or {}), "ideal": ideal},
+        target_chars={**targets, "ideal": ideal},
         evidence_gate_sha256=sha256_file(out / "qa" / "evidence_gate_report.json"),
         evidence_marker="<!-- mathmodel-evidence: evidence-id-1, evidence-id-2 -->",
         claim_binding_version=VERSION,
@@ -140,7 +159,7 @@ def main() -> int:
     if mode == "global":
         global_section = {
             "section_id": "GLOBAL",
-            "title": "完整论文草稿",
+            "title": "短报告草稿" if delivery["mode"] == "short-report" else "完整论文草稿",
             "target_chars": ideal,
             "requirements": merge_requirements(sections),
         }

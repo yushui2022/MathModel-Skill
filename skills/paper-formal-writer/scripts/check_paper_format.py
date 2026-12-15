@@ -17,6 +17,9 @@ from lxml import etree
 
 from formula_omml import source_formula_tokens
 from authoring_contracts import authoring_pass_errors
+from paper_scope import (
+    acceptance_label, checked_scope, check_rendered_scope, han_text_coverage, render_delivery_errors, scope_errors,
+)
 
 
 BASE_DIR = Path.cwd()
@@ -153,12 +156,10 @@ def _expand_citation_group(group: str) -> set[int]:
     return values
 
 
-def citation_quality(text: str) -> tuple[dict[str, Any], list[str], list[str]]:
+def citation_quality(text: str, *, short_report: bool = False) -> tuple[dict[str, Any], list[str], list[str]]:
     failures: list[str] = []
     warnings: list[str] = []
 
-    for message in authoring_pass_errors(BASE_DIR):
-        failures.append(f"S7 写作门禁未通过：{message}")
     references_start = heading_offset(text, "参考文献")
     appendix_start = heading_offset(text, "附录")
     if references_start is None:
@@ -182,9 +183,9 @@ def citation_quality(text: str) -> tuple[dict[str, Any], list[str], list[str]]:
     for group in citation_groups:
         body_ids.update(_expand_citation_group(group))
 
-    if len(bibliography_ids) < 3:
+    if not short_report and len(bibliography_ids) < 3:
         failures.append(f"参考文献条目不足：{len(bibliography_ids)} < 3。")
-    elif len(bibliography_ids) < 5:
+    elif not short_report and len(bibliography_ids) < 5:
         warnings.append(f"参考文献条目少于推荐值：{len(bibliography_ids)} < 5。")
     if bibliography_ids and not citation_groups:
         failures.append("正文没有文献引用；仅在文末列出参考文献不能通过正式门禁。")
@@ -341,6 +342,7 @@ def check_docx_structure(path: Path) -> dict[str, Any]:
             document_xml = archive.read("word/document.xml")
         root = etree.fromstring(document_xml)
         namespaces = {
+            "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
             "m": "http://schemas.openxmlformats.org/officeDocument/2006/math",
         }
         native_omml_count = len(root.xpath(".//m:oMath", namespaces=namespaces))
@@ -384,6 +386,7 @@ def check_docx_structure(path: Path) -> dict[str, Any]:
             "display_omml_count": display_omml_count,
             "math_text_chars": len(re.sub(r"\s+", "", math_text)),
             "text_preview": docx_text[:240],
+            "_main_text": "".join(root.xpath(".//w:body//w:t/text()", namespaces=namespaces)),
         }
     except Exception as exc:
         return {"exists": True, "error": str(exc)}
@@ -398,6 +401,8 @@ def visual_qa_failures(
     source_heading_count: int,
     figure_count: int,
     table_count: int,
+    *,
+    short_min_chars: int | None = None,
 ) -> tuple[list[str], list[str]]:
     failures: list[str] = []
     warnings: list[str] = []
@@ -410,7 +415,8 @@ def visual_qa_failures(
     image_count = int(docx_structure.get("image_count") or 0)
 
     if paragraph_count < 10:
-        failures.append(f"Word 段落数量异常偏少：{paragraph_count} < 10")
+        issues = failures if short_min_chars is None else warnings
+        issues.append(f"Word 段落数量偏少，请核对正文：{paragraph_count} < 10")
     if source_heading_count > 0 and heading_count == 0:
         failures.append("Word 中没有可识别标题样式，标题结构可能未正确写入。")
     elif source_heading_count > 0 and heading_count < max(1, source_heading_count // 2):
@@ -435,8 +441,12 @@ def strict_visual_qa_failures(
     source_content_chars: int,
     figure_count: int,
     table_count: int,
+    *,
+    short_min_chars: int | None = None,
 ) -> tuple[list[str], list[str]]:
-    failures, warnings = visual_qa_failures(docx_structure, source_heading_count, figure_count, table_count)
+    failures, warnings = visual_qa_failures(
+        docx_structure, source_heading_count, figure_count, table_count, short_min_chars=short_min_chars
+    )
     if not docx_structure.get("exists") or docx_structure.get("error"):
         return failures, warnings
 
@@ -447,8 +457,9 @@ def strict_visual_qa_failures(
     inline_shape_count = int(docx_structure.get("inline_shape_count") or 0)
     docx_text_chars = int(docx_structure.get("nonspace_text_chars") or 0)
 
-    if docx_text_chars < 200:
-        failures.append(f"DOCX text payload is too small: {docx_text_chars} < 200")
+    min_payload = min(200, short_min_chars) if short_min_chars is not None else 200
+    if docx_text_chars < min_payload:
+        failures.append(f"DOCX text payload is too small: {docx_text_chars} < {min_payload}")
     elif source_content_chars >= 1000 and docx_text_chars < max(200, source_content_chars // 3):
         failures.append(f"DOCX text payload is much smaller than source markdown: {docx_text_chars} < {source_content_chars // 3}")
     elif source_content_chars >= 1000 and docx_text_chars < source_content_chars // 2:
@@ -496,7 +507,7 @@ def find_libreoffice() -> Path | None:
     return None
 
 
-def render_docx_qa(path: Path, mode: str, source_content_chars: int) -> tuple[dict[str, Any], list[str], list[str]]:
+def render_docx_qa(path: Path, mode: str, source_content_chars: int, *, word_text: str = "") -> tuple[dict[str, Any], list[str], list[str]]:
     report: dict[str, Any] = {
         "mode": mode,
         "status": "SKIPPED" if mode == "skip" else "PENDING",
@@ -587,14 +598,16 @@ def render_docx_qa(path: Path, mode: str, source_content_chars: int) -> tuple[di
 
         reader = PdfReader(str(pdf_path))
         page_count = len(reader.pages)
-        extracted = "\n".join((page.extract_text() or "") for page in reader.pages)
+        page_texts = [page.extract_text() or "" for page in reader.pages]
+        extracted = "\n".join(page_texts)
         extracted_chars = len(re.sub(r"\s+", "", extracted))
         report["page_count"] = page_count
         report["extracted_text_chars"] = extracted_chars
         report["text_preview"] = extracted[:240]
-        from paper_scope import check_rendered_scope
+        report["han_coverage"], text_failures = han_text_coverage(word_text, extracted)
+        failures.extend(text_failures)
         writing_plan = load_json(WRITING_PLAN)
-        scope_failures, scope_report = check_rendered_scope([(page.extract_text() or "") for page in reader.pages], writing_plan)
+        scope_failures, scope_report = check_rendered_scope(page_texts, writing_plan)
         failures.extend(scope_failures)
         report["paper_scope"] = scope_report
     except Exception as exc:
@@ -613,42 +626,9 @@ def render_docx_qa(path: Path, mode: str, source_content_chars: int) -> tuple[di
     return report, failures, warnings
 
 
-def evaluate(render_mode: str = "auto") -> dict[str, Any]:
-    source = source_path()
-    outline = load_json(OUTLINE_FILE)
-    figure_index = load_json(FIGURE_INDEX_FILE)
-    table_index = load_json(TABLE_INDEX_FILE)
+def competition_layout(text: str, outline: dict) -> tuple[list[dict], list[str]]:
+    question_reports: list[dict] = []
     failures: list[str] = []
-    warnings: list[str] = []
-
-    if not source.exists():
-        failures.append(f"缺少正式论文源文件：{rel(SOURCE_FILE)}")
-        text = ""
-    else:
-        text = source.read_text(encoding="utf-8")
-
-    failures.extend(control_character_failures(text))
-    failures.extend(internal_language_failures(text))
-    duplicate_failures, duplicate_matches = duplicate_paragraph_failures(text)
-    failures.extend(duplicate_failures)
-    citation_qa, citation_failures, citation_warnings = citation_quality(text)
-    failures.extend(citation_failures)
-    warnings.extend(citation_warnings)
-
-    counts = char_count(text)
-    from paper_scope import scope_errors
-    try:
-        failures.extend(scope_errors(text, load_json(WRITING_PLAN)))
-    except ValueError as exc:
-        failures.append(str(exc))
-    target_words = outline.get("target_words", {}) if isinstance(outline, dict) else {}
-    min_words = int(target_words.get("min", 10000) or 10000)
-    max_words = int(target_words.get("max", 22000) or 22000)
-    if counts["content"] < min_words:
-        failures.append(f"正文有效字数不足：{counts['content']} < {min_words}")
-    if counts["content"] > max_words:
-        warnings.append(f"正文有效字数超过建议上限：{counts['content']} > {max_words}")
-
     missing_sections = [label for label in REQUIRED_SECTIONS if not has_required_section(text, label)]
     for label in missing_sections:
         failures.append(f"缺少正式论文结构：{label}")
@@ -660,7 +640,6 @@ def evaluate(render_mode: str = "auto") -> dict[str, Any]:
     if not re.search(r"(^|\n)\s*#*\s*5\.1\.2\s+", text):
         failures.append("缺少 5.1.2 三级标题。")
 
-    question_reports = []
     for index, qid in enumerate(qids_from_outline(outline), start=1):
         q_failures: list[str] = []
         section = f"5.{index}"
@@ -682,6 +661,60 @@ def evaluate(render_mode: str = "auto") -> dict[str, Any]:
             q_failures.append(f"{section} 缺少 Step 1/Step 2 形式的算法步骤")
         question_reports.append({"question_id": qid, "status": "FAIL" if q_failures else "PASS", "failures": q_failures})
         failures.extend(q_failures)
+    return question_reports, failures
+
+
+def evaluate(render_mode: str = "auto") -> dict[str, Any]:
+    source = source_path()
+    outline = load_json(OUTLINE_FILE)
+    figure_index = load_json(FIGURE_INDEX_FILE)
+    table_index = load_json(TABLE_INDEX_FILE)
+    failures: list[str] = []
+    warnings: list[str] = []
+
+    if not source.exists():
+        failures.append(f"缺少正式论文源文件：{rel(SOURCE_FILE)}")
+        text = ""
+    else:
+        text = source.read_text(encoding="utf-8")
+
+    failures.extend(control_character_failures(text))
+    failures.extend(internal_language_failures(text))
+    duplicate_failures, duplicate_matches = duplicate_paragraph_failures(text)
+    failures.extend(duplicate_failures)
+    plan = load_json(WRITING_PLAN)
+    delivery_mode = "unknown"
+    try:
+        delivery_mode = checked_scope(plan)["mode"]
+        failures.extend(scope_errors(text, plan))
+    except ValueError as exc:
+        failures.append(str(exc))
+    short = delivery_mode == "short-report"
+    for message in authoring_pass_errors(BASE_DIR):
+        failures.append(f"S7 写作门禁未通过：{message}")
+    citation_qa, citation_failures, citation_warnings = citation_quality(text, short_report=short)
+    failures.extend(citation_failures)
+    warnings.extend(citation_warnings)
+
+    counts = char_count(text)
+    target_words = outline.get("target_words", {}) if isinstance(outline, dict) else {}
+    if short:
+        target_words = plan.get("target_chars") or {}
+    if not isinstance(target_words, dict):
+        target_words = {}
+    min_words = plan["delivery"]["min_body_chars"] if short else int(target_words.get("min", 10000) or 10000)
+    max_words = int(target_words.get("max", 22000) or 22000)
+    if counts["content"] < min_words:
+        failures.append(f"正文有效字数不足：{counts['content']} < {min_words}")
+    if counts["content"] > max_words:
+        warnings.append(f"正文有效字数超过建议上限：{counts['content']} > {max_words}")
+
+    # S7 already audits the actual plan, section coverage, metric bindings
+    # and revisions. The numbered contest template is a separate requirement.
+    question_reports = []
+    if not short:
+        question_reports, layout_failures = competition_layout(text, outline)
+        failures.extend(layout_failures)
 
     figures = index_items(figure_index, "figures", "figure_id")
     tables = index_items(table_index, "tables", "table_id")
@@ -692,9 +725,9 @@ def evaluate(render_mode: str = "auto") -> dict[str, Any]:
         failures.append(f"figure_index.json 中的图片未在正文引用：{figure_id}")
     for table_id in missing_tables:
         failures.append(f"table_index.json 中的表格未在正文引用：{table_id}")
-    if len(figures) < 5:
+    if not short and len(figures) < 5:
         warnings.append(f"图数量少于展示样例建议值：{len(figures)} < 5")
-    if len(tables) < 5:
+    if not short and len(tables) < 5:
         warnings.append(f"表数量少于展示样例建议值：{len(tables)} < 5")
 
     for placeholder in PLACEHOLDERS:
@@ -717,6 +750,7 @@ def evaluate(render_mode: str = "auto") -> dict[str, Any]:
         counts["content"],
         len(figures),
         len(paper_tables),
+        short_min_chars=min_words if short else None,
     )
     failures.extend(visual_failures)
     warnings.extend(visual_warnings)
@@ -738,17 +772,13 @@ def evaluate(render_mode: str = "auto") -> dict[str, Any]:
     failures.extend(formula_failures)
     warnings.extend(formula_warnings)
 
-    render_qa, render_failures, render_warnings = render_docx_qa(DOCX_FILE, render_mode, counts["content"])
+    render_qa, render_failures, render_warnings = render_docx_qa(
+        DOCX_FILE, render_mode, counts["content"], word_text=docx_structure.pop("_main_text", "")
+    )
     failures.extend(render_failures)
     warnings.extend(render_warnings)
-    from paper_scope import checked_scope, render_delivery_errors
-    delivery_mode = "unknown"
-    try:
-        plan = load_json(WRITING_PLAN)
-        delivery_mode = checked_scope(plan)["mode"]
+    if delivery_mode != "unknown" and not render_failures:
         failures.extend(render_delivery_errors(plan, render_qa))
-    except ValueError as exc:
-        failures.append(str(exc))
 
     input_paths = [
         source,
@@ -774,7 +804,7 @@ def evaluate(render_mode: str = "auto") -> dict[str, Any]:
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "status": "PASS" if not failures else "FAIL",
         "delivery_mode": delivery_mode,
-        "acceptance_scope": "NOT_ACCEPTED" if failures else ("STANDARD_COMPETITION_CHECKS" if delivery_mode == "competition" else delivery_mode.upper().replace("-", "_") + "_ONLY"),
+        "acceptance_scope": "NOT_ACCEPTED" if failures else acceptance_label(delivery_mode),
         "source": rel(source),
         "docx": rel(DOCX_FILE),
         "counts": counts,
@@ -886,7 +916,7 @@ def main() -> int:
     write_reports(report)
     print(f"正式论文格式检查报告：{rel(REPORT_MD)}")
     if report["status"] == "PASS":
-        print("✅ 正式论文格式门禁通过。")
+        print(f"✅ 格式门禁通过，适用范围 {report['acceptance_scope']}。")
         return 0
     print("⚠️ 正式论文格式门禁未通过。")
     for failure in report["failures"][:12]:

@@ -1,6 +1,6 @@
 ---
 name: paper-formal-writer
-description: "正式论文的唯一撰写路径，制定写作计划、按章节写作与审计、全文统一改写，并生成原生公式 Word 与 PDF 渲染检查。当运行证据已通过校验、需要撰写或续写完整竞赛论文、或需要产出 final_paper.docx 与渲染 PDF 时使用。"
+description: "正式论文的唯一撰写路径，制定写作计划、按章节写作与审计、全文统一改写，并生成原生公式 Word 与 PDF 渲染检查。当运行证据已通过校验、需要撰写或续写完整竞赛论文、用户明确要求可交付的短报告、或需要产出 final_paper.docx 与渲染 PDF 时使用。"
 compatibility: "Requires Python 3.11-3.12 with python-docx, pypdf, lxml and latex2mathml; LibreOffice required for final PDF render QA."
 ---
 
@@ -51,9 +51,9 @@ python "<SKILL_ROOT>/paper-formal-writer/scripts/build_paper_outline.py"
 python "<SKILL_ROOT>/paper-formal-writer/scripts/prepare_authoring.py" --mode auto
 ```
 
-Default delivery is `competition`: plan at least 14000 effective characters, with a main-paper floor of 8000 and at least 18 rendered pages before appendices. These are adjustable project defaults, not contest rules. Verify the actual contest's page cap and counting rules before writing. `auto` therefore selects `section`; a short report needs `--delivery short-report --scope-reason "user-requested scope"`. Custom floors use `--min-pages` / `--min-body-chars` with a reason; never lower them merely to turn a failed check green.
+Default `competition` plans 14000 characters with floors of 8000 main-body characters and 18 rendered pages before appendices. Verify actual contest limits first. For an explicitly requested short report, add `--delivery short-report --scope-reason "<actual request>"` above. Set `--min-pages` and `--min-body-chars` from the task. Never reduce scope to pass a check.
 
-Read [references/competition-scope.md](references/competition-scope.md) when preparing scope or repairing a short manuscript. Several authoring turns may produce one coherent chapter; preserve evidence and notation between turns instead of compressing the paper into one response.
+Read [references/competition-scope.md](references/competition-scope.md) for custom plans, `SHORT_REPORT_ONLY` and render diagnostics. Preserve evidence and notation across writing turns.
 
 The authoritative S7 contracts are:
 
@@ -132,7 +132,7 @@ python "<SKILL_ROOT>/paper-formal-writer/scripts/check_paper_format.py" --render
 
 Formal mode requires fresh S6 and S7 hashes. `--allow-draft` may create `final_paper_draft.docx` for layout diagnosis, but never satisfies S7/S8 or overwrites the formal DOCX.
 
-`format_formal_docx.py` converts LaTeX to editable Word OMML and blocks failed conversion. `check_paper_format.py` checks dynamic length, required hierarchy, citations, evidence-linked figures/tables, formulas, duplicate prose, DOCX structure, LibreOffice PDF rendering, page count, and extractable text.
+`format_formal_docx.py` converts LaTeX to editable Word OMML and blocks failed conversion. `check_paper_format.py` checks dynamic length, required hierarchy, citations, evidence-linked figures/tables, formulas, duplicate prose, DOCX structure, LibreOffice PDF rendering, page count, and extractable text. Inspect every rendered page for missing glyphs and clipping.
 
 ## Writing Standard
 
