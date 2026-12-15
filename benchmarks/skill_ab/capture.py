@@ -159,7 +159,7 @@ def elapsed(root):
     return round(end["clock"] - start["clock"], 3)
 
 
-def replay(code, spec, changed, wrapper=None):
+def replay(code, spec, changed, wrapper=None, *, prior_brief=None):
     """Use on reviewed code only. A fresh directory alone is not a sandbox."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
@@ -169,6 +169,9 @@ def replay(code, spec, changed, wrapper=None):
         script = out / "code" / "solve.py"
         script.parent.mkdir(parents=True)
         script.write_bytes(code)
+        brief = out / "brief.md"
+        if prior_brief is not None:
+            brief.write_bytes(prior_brief.encode("utf-8"))
         cmd = [sys.executable, "paper_output/code/solve.py"]
         if wrapper:
             cmd.insert(0, str(Path(wrapper).resolve()))
@@ -185,7 +188,17 @@ def replay(code, spec, changed, wrapper=None):
         if run.returncode:
             print(run.stderr.decode("utf-8", "replace")[-1000:], file=sys.stderr)
             return {"status": "error", "exit": run.returncode}
-        return parse_answer(out / "answer.json")
+        result = parse_answer(out / "answer.json")
+        if prior_brief is not None:
+            # Only for the separate handoff diagnostic. The main scores never use this.
+            after = None
+            if brief.is_file() and not brief.is_symlink() and brief.resolve().is_relative_to(root):
+                after = brief.read_text(encoding="utf-8-sig")
+            result["brief_before_sha256"] = hashlib.sha256(prior_brief.encode("utf-8")).hexdigest()
+            result["brief_after_sha256"] = (None if after is None else hashlib.sha256(after.encode()).hexdigest())
+            if after != prior_brief:
+                result["new_brief"] = after
+        return result
 
 
 def collect(root, spec, folder, wrapper=None):

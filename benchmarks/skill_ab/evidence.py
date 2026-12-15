@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from datetime import datetime
 from pathlib import Path
@@ -65,6 +66,33 @@ def verify_replays(folder):
                     raise ValueError(f"Recheck published replay in {version}, trial {key}, {stage}")
 
 
+def verify_briefs(folder):
+    """Check the post-hoc text replay separately from the primary scores."""
+    trials = {t["id"]: t for t in plan() if t["case"] != "report"}
+    archive = folder / "replays" / "carry-brief.json"
+    rows = json.loads(archive.read_text(encoding="utf-8"))
+    if set(rows) != set(trials):
+        raise ValueError("Incomplete carry-brief replay")
+    changed = []
+    for key, spec in trials.items():
+        record = json.loads((folder / f"{key}.json").read_text(encoding="utf-8"))
+        pair = rows[key]
+        sample = pair["changed"]
+        observed = sample["observation"].copy()
+        before = record["brief"]
+        after = observed.pop("new_brief", before)
+        if (not after or observed.pop("brief_before_sha256") != hashlib.sha256(before.encode()).hexdigest()
+                or observed.pop("brief_after_sha256") != hashlib.sha256(after.encode()).hexdigest()):
+            raise ValueError(f"Inconsistent brief text in trial {key}")
+        if (set(pair) != {"changed"} or observed != record["changed"] or sample["matches_archive"] is not True
+                or sample["grade"] != answer_score(observed["answer"], spec, True)
+                or observed["answer"] == record["original"]["answer"]):
+            raise ValueError(f"Inconsistent numerical replay in trial {key}")
+        if before != after:
+            changed.append(key)
+    return changed
+
+
 def verify_main(folder):
     for trial in plan():
         tag = trial["id"]
@@ -81,5 +109,7 @@ if __name__ == "__main__":
     verify_main(target)
     if target.resolve() == (HERE / "results").resolve():
         verify_replays(target)
+        updates = verify_briefs(target)
+        print("Saved replacement-data scripts with a different brief:", updates)
         print("All 120 saved observations of the additional script replays match, including output hashes.")
     print("Archive verified. Checked time markers, DOCX and PDF for the primary experiment.")

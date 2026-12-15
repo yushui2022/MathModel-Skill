@@ -13,6 +13,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 from capture import parse_answer, source_evidence
+from evidence import verify_briefs
 from prepare import ARMS, CASES, ROUNDS, fingerprints, plan
 from score import answer_score, document_score, expected, matches, wape
 from tasks import generate
@@ -184,6 +185,26 @@ class Grader(unittest.TestCase):
             self.assertTrue(answer_score(gold, spec)["pass"])
             self.assertFalse(answer_score(gold, spec, True)["pass"])
             self.assertFalse(answer_score({}, spec)["pass"])
+
+    def test_brief_replay_evidence(self):
+        # Check the public claim and reject a modified after-text or a missing arm.
+        folder = Path(__file__).resolve().parent / "results"
+        self.assertEqual(verify_briefs(folder), ["06"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "replays").mkdir()
+            for record in folder.glob("??.json"):
+                (root / record.name).write_bytes(record.read_bytes())
+            archive = root / "replays" / "carry-brief.json"
+            data = json.loads((folder / "replays" / archive.name).read_bytes())
+            data["06"]["changed"]["observation"]["new_brief"] += " altered"
+            archive.write_bytes(json.dumps(data).encode())
+            with self.assertRaisesRegex(ValueError, "brief text"):
+                verify_briefs(root)
+            del data["06"]
+            archive.write_bytes(json.dumps(data).encode())
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                verify_briefs(root)
 
     def test_report_and_hashes(self):
         text = "、".join(expected("report", 1)["rates"])

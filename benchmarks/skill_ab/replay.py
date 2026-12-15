@@ -14,6 +14,8 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--execute-reviewed", action="store_true",
                      help="Run reviewed, untrusted code. Use a disposable offline machine/container.")
+    cli.add_argument("--carry-brief", action="store_true",
+                     help="Separate diagnostic: replace data and keep a copy of the original brief.md")
     cli.add_argument("--results", type=Path, default=HERE / "results")
     cli.add_argument("--wrapper", type=Path, help="Optional isolated runner accepting PYTHON SCRIPT")
     cli.add_argument("--ids", nargs="+", choices=[x["id"] for x in plan() if x["case"] != "report"])
@@ -34,8 +36,10 @@ def main():
             continue
         code = (args.results / (key + ".py.txt")).read_bytes()
         observations[key] = {}
-        for label in ("clean", "changed"):
-            new = replay(code, spec, label == "changed", args.wrapper)
+        stages = ("changed",) if args.carry_brief else ("clean", "changed")
+        for label in stages:
+            new = replay(code, spec, label == "changed", args.wrapper,
+                         prior_brief=rec["brief"] if args.carry_brief else None)
             old = rec[label]
             current, previous = new.get("answer"), old.get("answer")
             same = (new["status"] == old["status"] and matches(current, previous)
@@ -50,7 +54,12 @@ def main():
             f.write(canonical(observations))
     if drift:
         raise SystemExit(f"Different from archived values or status in {drift}")
-    print(f"Matched archived values/status for {len(observations)} scripts on two input sets each.")
+    if args.carry_brief:
+        samples = [pair["changed"]["observation"] for pair in observations.values()]
+        changed = [s for s in samples if "new_brief" in s]
+        print(f"Changed or removed brief text: {len(changed)}/{len(samples)} scripts.")
+    else:
+        print(f"Matched archived values/status for {len(observations)} scripts on two input sets each.")
 
 
 if __name__ == "__main__":
