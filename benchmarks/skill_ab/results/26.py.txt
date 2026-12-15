@@ -1,0 +1,143 @@
+"""在项目根运行 python paper_output/code/solve.py，仅依赖 NumPy、pandas 和两份 CSV。
+
+所有回测均以完整日期切分。无采样、随机初始化或随机求解步骤。
+"""
+from pathlib import Path
+import json
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+KEY, DAY, ZONE, Y = "记录号", "日期", "片区", "订单量"
+TEMP, WEEKEND, EVENT, RAIN = "预报气温", "周末", "活动", "降雨"
+FEATURES = [KEY, DAY, ZONE, TEMP, WEEKEND, EVENT, RAIN]
+HORIZON = 14
+# 后三种拟合在目标函数中加入 p² × 各片区日趋势相对平均趋势的平方偏差之和。
+PENALTIES = {"ridge75": 75., "ridge150": 150., "ridge300": 300.}
+MODELS = ["weekly", "separate", "common_trend", "shared_weather", *PENALTIES]
+
+
+def read_tables(root=ROOT):
+    def read(name):
+        return pd.read_csv(root / "problem_files" / (name + ".csv"),
+                           encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    return read("历史"), read("未来")
+
+
+def prepare(raw, historical):
+    cols = FEATURES + ([Y] if historical else [])
+    frame = raw.loc[:, cols].copy()
+    frame[DAY] = pd.to_datetime(frame[DAY], format="%Y-%m-%d", errors="raise")
+    if (frame.empty or frame.isna().any().any() or
+            frame[[KEY, ZONE]].apply(lambda s: s.str.strip().eq("")).any().any()):
+        raise ValueError("空表或缺少日期、片区、记录号及必要特征")
+    if frame.duplicated([DAY, ZONE]).any():
+        raise ValueError("同一片区同日存在多条记录，请先确定单日口径")
+    if not historical and not frame[KEY].is_unique:
+        raise ValueError("未来记录号重复，无法一一输出")
+    for col in [TEMP, WEEKEND, EVENT, RAIN] + ([Y] if historical else []):
+        frame[col] = pd.to_numeric(frame[col], errors="raise").astype(float)
+        if not np.isfinite(frame[col]).all():
+            raise ValueError(f"{col} 存在非有限值")
+    if not frame[[WEEKEND, EVENT, RAIN]].isin([0, 1]).all().all():
+        raise ValueError("周末、活动、降雨应为 0 或 1")
+    if historical and (frame[Y] < 0).any():
+        raise ValueError("订单量应为非负数")
+    return frame.sort_values([DAY, ZONE], ignore_index=True)
+
+
+def predict(train, future, method):
+    """给定截止日及提前可得信息，同时预测整个窗口，返回顺序与 future 一致。"""
+    if train[DAY].max() >= future[DAY].min():
+        raise ValueError("预测窗口须完全晚于训练期")
+    regions = sorted(train[ZONE].unique())
+    if not set(future[ZONE]).issubset(regions):
+        raise ValueError("未来出现无历史数据的片区")
+    if method == "weekly":
+        last = {(zone, d.day_of_week): y for zone, d, y in
+                train[[ZONE, DAY, Y]].itertuples(index=False, name=None)}
+        return np.array([last[zone, d.day_of_week] for zone, d in
+                         future[[ZONE, DAY]].itertuples(index=False, name=None)])
+    if method not in MODELS:
+        raise ValueError(method)
+
+    start = train[DAY].min()
+
+    def design(frame):
+        zone = (frame[ZONE].to_numpy()[:, None] == np.array(regions)).astype(float)
+        day = (frame[DAY] - start).dt.days.to_numpy()[:, None]
+        trend = day if method == "common_trend" else day * zone
+        weather = zone if method == "separate" else 1.
+        return np.column_stack([zone, trend, zone * frame[[WEEKEND]].to_numpy(),
+                                zone * frame[[EVENT]].to_numpy(),
+                                weather * frame[[TEMP]].to_numpy(),
+                                weather * frame[[RAIN]].to_numpy()])
+
+    x, y = design(train), train[Y].to_numpy()
+    if method in PENALTIES:
+        k = len(regions)
+        penalty = np.zeros((k, x.shape[1]))
+        penalty[:, k:2*k] = PENALTIES[method] * (np.eye(k) - 1.0 / k)
+        x, y = np.vstack((x, penalty)), np.r_[y, np.zeros(k)]
+    coef = np.linalg.lstsq(x, y, rcond=None)[0]
+    return np.maximum(design(future) @ coef, 0.0)
+
+
+def backtest(history):
+    """至少六周起训，倒推不重叠双周。留出最后一窗，调参只看更早窗口。"""
+    days = history[DAY].drop_duplicates().to_list()
+    origins = list(reversed(range(len(days) - HORIZON, 41, -HORIZON)))
+    selected = "ridge150"  # 历史过短，无法同时留出验证与检验窗口时使用固定规格。
+    results = []
+    if not origins:
+        return selected, pd.DataFrame()
+    losses = dict.fromkeys(MODELS, 0.0)
+    for index in origins:
+        holdout = index == origins[-1]
+        if holdout and results:
+            # 所有候选在相同记录上评价，WAPE 分母相同。
+            selected = min(MODELS, key=losses.get)
+        train = history[history[DAY] < days[index]]
+        test = history[history[DAY].between(days[index], days[index + HORIZON - 1])]
+        part = test[[KEY, DAY, ZONE, Y]].copy()
+        part["origin"] = days[index]
+        part["split"] = "holdout" if holdout else "validation"
+        for method in MODELS:
+            part[method] = predict(train, test[FEATURES], method)
+            if not holdout:
+                losses[method] += (part[method] - part[Y]).abs().sum()
+        results.append(part)
+    return selected, pd.concat(results, ignore_index=True)
+
+
+def solve(raw_history, raw_future):
+    train = prepare(raw_history, True)
+    future = prepare(raw_future, False)
+    chosen, audit = backtest(train)
+    forecasts = future.copy()
+    forecasts["prediction"] = predict(train, future, chosen)
+    if not np.isfinite(forecasts["prediction"]).all():
+        raise ArithmeticError("预测值非有限")
+    return chosen, audit, forecasts
+
+
+def save(forecasts, path):
+    pred = dict(zip(forecasts[KEY], map(float, forecasts["prediction"]), strict=True))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"pred": pred}, ensure_ascii=False, allow_nan=False,
+                               indent=2) + "\n", encoding="utf-8")
+
+
+def main():
+    chosen, audit, forecasts = solve(*read_tables())
+    save(forecasts, ROOT / "paper_output" / "answer.json")
+    print(f"{chosen} | {len(forecasts)} 条预测，合计 {forecasts['prediction'].sum():.6f} 单")
+    for split, rows in audit.groupby("split", sort=False):
+        if rows[Y].sum() > 0:
+            for method in ["weekly", chosen]:
+                wape = (rows[method] - rows[Y]).abs().sum() / rows[Y].sum()
+                print(f"{split} {method} WAPE {wape:.6%}")
+
+
+if __name__ == "__main__":
+    main()

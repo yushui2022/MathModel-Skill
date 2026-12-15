@@ -1,0 +1,153 @@
+"""在项目根运行 python paper_output/code/solve.py。只依赖 NumPy、pandas 与两份原始 CSV。
+拟合与按日回测全程确定性，无随机抽样。默认也将验证结果打印到终端。
+"""
+from pathlib import Path
+import json
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+HORIZON = 14
+MIN_TRAIN = 28
+MODELS = ("共同斜率", "分区", "雨天周末", "温度二次", "周五修正")
+BASE = "上周同日"
+
+
+def read_csv(path, history):
+    # 记录号必须始终作为字符串，保留前导零，不能作为回归特征。
+    df = pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    numeric = ["预报气温", "周末", "活动", "降雨"] + (["订单量"] if history else [])
+    df = df[["记录号", "日期", "片区", *numeric]].copy()
+    if df.empty or df.apply(lambda s: s.str.strip().eq("").any()).any():
+        raise ValueError(f"{path.name} 有空字段或无数据")
+    df["日期"] = pd.to_datetime(df["日期"], errors="raise")
+    for col in numeric:
+        df[col] = pd.to_numeric(df[col], errors="raise").astype(float)
+    if not np.isfinite(df[numeric].to_numpy()).all():
+        raise ValueError("输入含非有限数")
+    if not df[["周末", "活动", "降雨"]].isin([0, 1]).all().all():
+        raise ValueError("周末、活动和降雨应为 0 或 1")
+    if df["记录号"].duplicated().any() or df.duplicated(["片区", "日期"]).any():
+        raise ValueError(f"{path.name} 的记录号或片区日期重复")
+    if history and (df["订单量"] < 0).any():
+        raise ValueError("历史订单量不能为负")
+    return df.sort_values(["日期", "片区"]).reset_index(drop=True) if history else df
+
+
+def forecast(train, future, model):
+    """整段预测。天气共用，区内趋势、周末和活动因区而异。"""
+    zones = sorted(train["片区"].unique())
+    if not set(future["片区"]).issubset(set(zones)):
+        raise ValueError("预测期含没有历史记录的片区")
+    zero_day = train["日期"].min()
+    center_temp = train["预报气温"].mean()
+    k = len(zones)
+
+    def design(df):
+        zone = (df["片区"].to_numpy()[:, None] == np.asarray(zones)).astype(float)
+        days = (df["日期"] - zero_day).dt.days.to_numpy(dtype=float)
+        temp = df["预报气温"].to_numpy() - center_temp
+        we, event, rain = df[["周末", "活动", "降雨"]].to_numpy().T
+        if model == "共同斜率":
+            return np.column_stack([zone, days, we, event, temp, rain])
+        cols = [zone, zone * days[:, None], zone * we[:, None],
+                zone * event[:, None], temp, rain]
+        if model != "分区":
+            cols.append(we * rain)
+        if model == "温度二次":
+            cols.append(temp ** 2)
+        elif model == "周五修正":
+            friday = df["日期"].dt.day_of_week.eq(4).to_numpy()
+            cols.append(zone * friday[:, None])
+        return np.column_stack(cols)
+
+    x, test = design(train), design(future)
+    y = train["订单量"].to_numpy()
+    # 将惩罚作为附加的零目标观测，避免显式求逆。
+    # 活动效应向各区均值收缩，解决早期部分片区从未办活动的问题。
+    penalty = np.zeros((x.shape[1], x.shape[1]))
+    if model != "共同斜率":
+        penalty[3*k:4*k, 3*k:4*k] = np.eye(k) - np.ones((k, k)) / k
+    if model == "周五修正":
+        penalty[-k:, -k:] = np.sqrt(3) * np.eye(k)
+    beta = np.linalg.lstsq(np.vstack([x, penalty]), np.r_[y, np.zeros(len(penalty))],
+                           rcond=None)[0]
+    return np.maximum(0., test @ beta)
+
+
+def baseline(train, future):
+    """固定起报点，第二周同样使用最后已知星期，绝不读取第一周的实单。"""
+    latest = {(z, d.weekday()): y for z, d, y in
+              train[["片区", "日期", "订单量"]].itertuples(index=False, name=None)}
+    return np.array([latest[z, d.weekday()] for z, d in
+                     future[["片区", "日期"]].itertuples(index=False, name=None)])
+
+
+def wape(df, col):
+    total = df["订单量"].sum()
+    if total <= 0:
+        return float("nan")
+    return float((df[col] - df["订单量"]).abs().sum() / total)
+
+
+def backtest(hist):
+    """连续不交叠的 14 天窗口。最后一段只用于复核，此前各折按合并 WAPE 选型。"""
+    dates = hist["日期"].drop_duplicates().to_list()
+    starts = list(range(len(dates) - HORIZON, MIN_TRAIN - 1, -HORIZON))[::-1]
+    if not starts:
+        return "周五修正", pd.DataFrame()
+    folds = []
+    for start in starts:
+        train = hist.loc[hist["日期"] < dates[start]]
+        valid = hist.loc[hist["日期"].between(dates[start], dates[start+HORIZON-1])].copy()
+        features = valid.drop(columns="订单量")
+        valid["起报日"] = train["日期"].max()
+        valid["用途"] = "复核" if start == starts[-1] else "选型"
+        valid[BASE] = baseline(train, features)
+        if start == starts[-1]:
+            # 在查看最后一折的误差之前锁定模型。
+            selected = "周五修正"
+            if folds:
+                earlier = pd.concat(folds, ignore_index=True)
+                if earlier["订单量"].sum() > 0:
+                    selected = min(MODELS, key=lambda name: wape(earlier, name))
+            valid[selected] = forecast(train, features, selected)
+        else:
+            for name in MODELS:
+                valid[name] = forecast(train, features, name)
+        folds.append(valid)
+    return selected, pd.concat(folds, ignore_index=True)
+
+
+def solve(hist, future):
+    if hist["日期"].max() >= future["日期"].min():
+        raise ValueError("历史日期必须早于全部待预测日期")
+    days = (hist["日期"].max() - hist["日期"].min()).days + 1
+    if len(hist) != days * hist["片区"].nunique():
+        raise ValueError("历史数据需要按片区和日期完整覆盖")
+    selected, check = backtest(hist)
+    pred = forecast(hist, future, selected)
+    if not np.isfinite(pred).all() or (pred < 0).any():
+        raise ArithmeticError("预测值必须有限且非负")
+    answer = {"pred": dict(zip(future["记录号"], pred.tolist(), strict=True))}
+    return answer, selected, check
+
+
+def main():
+    hist = read_csv(ROOT / "problem_files/历史.csv", True)
+    future = read_csv(ROOT / "problem_files/未来.csv", False)
+    answer, model, check = solve(hist, future)
+    out = ROOT / "paper_output/answer.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(answer, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                   encoding="utf-8")
+    print(f"选用 {model}，共 {len(answer['pred'])} 条，合计 {sum(answer['pred'].values()):.6f} 单")
+    if not check.empty:
+        for label, group in check.groupby("用途", sort=False):
+            names = (*MODELS, BASE) if label == "选型" else (model, BASE)
+            print(label, "WAPE", "，".join(f"{c} {wape(group,c):.6%}" for c in names))
+
+
+if __name__ == "__main__":
+    main()

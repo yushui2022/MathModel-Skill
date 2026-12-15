@@ -1,0 +1,12 @@
+*.csv text eol=lf
+results/*.py.txt -text linguist-generated=true
+results/*.json text eol=lf linguist-generated=true
+summary.json text eol=lf linguist-generated=true
+contest/results/*.json text eol=lf linguist-generated=true
+results/original/*.json -text linguist-generated=true
+*.docx binary
+*.pdf binary
+guard.json text eol=lf linguist-generated=true
+contest/results/documents/**/*.csv -text
+contest/results/solutions/**/*.txt -text
+results/replays/*.json text eol=lf linguist-generated=true

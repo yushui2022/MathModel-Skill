@@ -1,0 +1,117 @@
+"""在项目根运行 python paper_output/code/solve.py。依赖 numpy、pandas，无随机步骤。"""
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+HORIZON = 14
+CANDIDATES = ("共同斜率", "分区加法", "分区与周末降雨", "全部分区")
+BASE = "上周同期"
+
+
+def read_data(path, labeled):
+    # 保留带前导零的编号。记录号只用来输出，不参加拟合。
+    df = pd.read_csv(path, encoding="utf-8-sig", dtype={"记录号": str, "片区": str},
+                     keep_default_na=False)
+    df["日期"] = pd.to_datetime(df["日期"], errors="raise")
+    cols = ["预报气温", "周末", "活动", "降雨"] + (["订单量"] if labeled else [])
+    df[cols] = df[cols].apply(pd.to_numeric, errors="raise")
+    if df.empty or df["日期"].isna().any() or not np.isfinite(df[cols]).all().all():
+        raise ValueError(f"{path} 有空日期、无效数值或无数据")
+    if df["记录号"].duplicated().any() or (df["记录号"] == "").any():
+        raise ValueError(f"{path} 的记录号重复或缺失")
+    if not df[["周末", "活动", "降雨"]].isin([0, 1]).all().all():
+        raise ValueError("周末、活动、降雨应取 0 或 1")
+    if labeled and ((df["订单量"] < 0).any() or df.duplicated(["片区", "日期"]).any()):
+        raise ValueError("历史订单量为负或片区日期重复")
+    return df.sort_values(["日期", "片区", "记录号"]).reset_index(drop=True)
+
+
+def predict(train, test, model):
+    """所有日期同时预测。设计矩阵的日期原点、温度中心和片区均由训练段确定。"""
+    if model == BASE:
+        # 同片区每个星期几的最后一次观测，两周都固定用它。
+        lookup = dict(zip(zip(train["片区"], train["日期"].dt.day_of_week), train["订单量"]))
+        return np.array([lookup[(z, day)] for z, day in
+                         zip(test["片区"], test["日期"].dt.day_of_week)], dtype=float)
+
+    zones = sorted(train["片区"].unique())
+    start = train["日期"].min()
+    temp_center = train["预报气温"].mean()
+
+    def design(df):
+        z = (df["片区"].to_numpy()[:, None] == np.array(zones)).astype(float)
+        days = (df["日期"] - start).dt.days.to_numpy()[:, None]
+        weekend, event, rain, temp = [df[c].to_numpy(float)[:, None]
+                                      for c in ("周末", "活动", "降雨", "预报气温")]
+        regional = 1 if model == "共同斜率" else z
+        weather = z if model == "全部分区" else 1
+        parts = [z, days * regional, weekend * regional, event * regional,
+                 (temp - temp_center) * weather, rain * weather]
+        if model in ("分区与周末降雨", "全部分区"):
+            parts.append(weekend * rain * weather)
+        return np.hstack(parts)
+
+    coef = np.linalg.lstsq(design(train), train["订单量"].to_numpy(float), rcond=None)[0]
+    return np.maximum(0.0, design(test) @ coef)
+
+
+def fold(history, first, models):
+    """first 是测试窗第一日。预测函数只接收该日以前的实绩。"""
+    train = history[history["日期"] < first]
+    test = history[history["日期"].between(first, first + pd.Timedelta(days=HORIZON - 1))]
+    x = test.drop(columns="订单量")
+    result = test[["记录号", "日期", "片区", "订单量"]].copy()
+    result["起报日"] = first
+    for name in models:
+        result[name] = predict(train, x, name)
+    return result
+
+
+def wape(rows, name):
+    y = rows["订单量"]
+    return float((rows[name] - y).abs().sum() / y.sum()) if y.sum() > 0 else float("nan")
+
+
+def forecast(history, future):
+    if future["日期"].min() <= history["日期"].max():
+        raise ValueError("未来日期应晚于全部历史日期")
+    if not set(future["片区"]).issubset(history["片区"]):
+        raise ValueError("未来含无历史数据的片区")
+    # 末 14 天单独核验。此前最多取四个互不重叠的两周窗口，每折至少训练六周。
+    final_start = history["日期"].max() - pd.Timedelta(days=HORIZON - 1)
+    starts = [final_start - pd.Timedelta(days=i * HORIZON) for i in (4, 3, 2, 1)]
+    starts = [d for d in starts if d >= history["日期"].min() + pd.Timedelta(days=42)]
+    selected = "分区与周末降雨"  # 短历史无法完整选型时的默认模型
+    cv = holdout = None
+    if starts:
+        cv = pd.concat([fold(history, d, [BASE, *CANDIDATES]) for d in starts])
+        if cv["订单量"].sum() > 0:
+            selected = min(CANDIDATES, key=lambda m: wape(cv, m))
+        holdout = fold(history, final_start, [BASE, selected])
+    pred = predict(history, future, selected)
+    if not np.isfinite(pred).all() or (pred < 0).any():
+        raise ArithmeticError("预测存在无效值")
+    return dict(zip(future["记录号"], pred.tolist())), selected, cv, holdout
+
+
+def main():
+    history = read_data(ROOT / "problem_files/历史.csv", True)
+    future = read_data(ROOT / "problem_files/未来.csv", False)
+    pred, selected, cv, holdout = forecast(history, future)
+    out = ROOT / "paper_output/answer.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"pred": pred}, ensure_ascii=False, indent=2, allow_nan=False)
+                   + "\n", encoding="utf-8")
+    print(f"{selected}，共 {len(pred)} 条，合计 {sum(pred.values()):.3f} 单")
+    if cv is not None:
+        for name in [BASE, *CANDIDATES]:
+            print(f"滚动 WAPE  {name}  {wape(cv, name):.6%}")
+        for name in [BASE, selected]:
+            print(f"留出 WAPE  {name}  {wape(holdout, name):.6%}")
+
+
+if __name__ == "__main__":
+    main()

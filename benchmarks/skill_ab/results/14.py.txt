@@ -1,0 +1,154 @@
+"""从两份原始 CSV 生成两周备货预测。依赖 Python 3 和 NumPy，无随机步骤。"""
+
+import csv
+import json
+from datetime import date, timedelta
+from pathlib import Path
+from typing import NamedTuple
+
+import numpy as np
+
+
+OUT = Path(__file__).resolve().parents[1]
+DATA = OUT.parent / "problem_files"
+HORIZON = timedelta(days=14)
+BASELINE = "上周同日"
+MODELS = ("共享天气", "无周末降雨交互", "分区天气", "无趋势", BASELINE)
+
+
+class Row(NamedTuple):
+    key: str
+    day: date
+    area: str
+    temp: float
+    weekend: int
+    promo: int
+    rain: int
+    orders: float
+
+
+def read_file(name, history=False):
+    with (DATA / name).open(encoding="utf-8-sig", newline="") as handle:
+        rows = [
+            Row(r["记录号"], date.fromisoformat(r["日期"]), r["片区"],
+                float(r["预报气温"]), int(r["周末"]), int(r["活动"]),
+                int(r["降雨"]), float(r["订单量"]) if history else np.nan)
+            for r in csv.DictReader(handle)
+        ]
+    if not rows or len({r.key for r in rows}) != len(rows):
+        raise ValueError(f"{name} 为空或记录号重复")
+    return rows
+
+
+def forecast(train, target, model):
+    """train 按日期升序。target 中的真实订单不参与任何特征或拟合。"""
+    if model == BASELINE:
+        # 训练截止时各组最后一个同星期几的量，整段预测期间冻结。
+        last = {(r.area, r.day.weekday()): r.orders for r in train}
+        return np.array([last[r.area, r.day.weekday()] for r in target])
+
+    areas = sorted({r.area for r in train})
+    origin = train[0].day
+    temp_center = np.mean([r.temp for r in train])
+
+    def design(rows):
+        x = []
+        for r in rows:
+            local = [1., r.weekend, r.promo]
+            if model != "无趋势":
+                local.append((r.day - origin).days / 7)
+            shared = [r.temp - temp_center, r.rain]
+            if model == "分区天气":
+                local.extend(shared)
+                shared = []
+            if model != "无周末降雨交互":
+                shared.append(r.weekend * r.rain)
+            # 每个片区独立一组局部系数，末尾列的系数跨区共享。
+            x.append([v if r.area == a else 0. for a in areas for v in local] + shared)
+        return np.asarray(x, dtype=float)
+
+    y = np.array([r.orders for r in train])
+    coef = np.linalg.lstsq(design(train), y, rcond=None)[0]
+    return np.maximum(0., design(target) @ coef)
+
+
+def backtest(history):
+    """至少以六周作初始训练期。末 14 天只复核，不进入选模分数。"""
+    end = history[-1].day + timedelta(days=1)
+    earliest = history[0].day + timedelta(weeks=6)
+    periods = []
+    while end - HORIZON >= earliest:
+        start = end - HORIZON
+        train = [r for r in history if r.day < start]
+        valid = [r for r in history if start <= r.day < end]
+        if valid:
+            periods.append((train, valid))
+        end = start
+    periods.reverse()
+    if len(periods) < 2:
+        print("历史不足以划分选模和复核期，采用共享天气模型。")
+        return "共享天气"
+
+    scores = {m: 0. for m in MODELS}
+    total = 0.
+    predictions = []
+    for train, valid in periods[:-1]:
+        y = np.array([r.orders for r in valid])
+        total += y.sum()
+        pred = {m: forecast(train, valid, m) for m in MODELS}
+        for m in MODELS:
+            scores[m] += np.abs(pred[m] - y).sum()
+        predictions.append(pred)
+
+    # 分母对各模型相同，直接按所有验证记录的绝对误差总和排序。
+    chosen = min(MODELS, key=scores.get)
+    if total > 0:
+        print("选模期汇总 WAPE", {m: f"{scores[m] / total:.4%}" for m in MODELS})
+    print("选中", chosen)
+    train, valid = periods[-1]
+    predictions.append({m: forecast(train, valid, m) for m in {chosen, BASELINE}})
+    errors, actual, areas = [], [], []
+    for (_, valid), pred in zip(periods, predictions):
+        y = np.array([r.orders for r in valid])
+        err = pred[chosen] - y
+        if y.sum() > 0:
+            print(valid[0].day, "至", valid[-1].day,
+                  f"模型 {np.abs(err).sum()/y.sum():.4%}",
+                  f"基线 {np.abs(pred[BASELINE]-y).sum()/y.sum():.4%}")
+        errors.extend(err)
+        actual.extend(y)
+        areas.extend(r.area for r in valid)
+
+    errors, actual, areas = map(np.asarray, (errors, actual, areas))
+    for a in sorted(set(areas)) + [None]:
+        mask = areas == a if a is not None else np.ones(len(actual), dtype=bool)
+        e, sales = errors[mask], actual[mask].sum()
+        if sales > 0:
+            print(a or "全区", f"WAPE {np.abs(e).sum()/sales:.4%}",
+                  f"总量偏差 {e.sum()/sales:+.4%}",
+                  f"实际减预测的第90百分位 {np.quantile(-e, .90):.2f}")
+    return chosen
+
+
+def main():
+    history = sorted(read_file("历史.csv", history=True),
+                     key=lambda r: (r.day, r.area, r.key))
+    future = read_file("未来.csv")
+    if min(r.day for r in future) <= history[-1].day:
+        raise ValueError("未来日期与历史期重叠")
+    if {r.area for r in future} - {r.area for r in history}:
+        raise ValueError("存在无历史的片区")
+    model = backtest(history)
+    values = forecast(history, future, model)
+    if len(values) != len(future) or not np.isfinite(values).all() or (values < 0).any():
+        raise ValueError("预测缺失或数值无效")
+    pred = {r.key: float(v) for r, v in zip(future, values)}
+    (OUT / "answer.json").write_text(
+        json.dumps({"pred": pred}, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    print(f"未来 {len(pred)} 条，共 {values.sum():.2f} 单。")
+
+
+if __name__ == "__main__":
+    main()
