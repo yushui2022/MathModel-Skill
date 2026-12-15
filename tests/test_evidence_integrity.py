@@ -44,9 +44,9 @@ class PolicyTests(unittest.TestCase):
             self.assertFalse(gate.metric_value_failures([{'value': value}]))
 
     def test_old_policy_reports_need_reaudit(self):
-        for value in (None, 1, '2', True):
+        for value in (None, 1, 2, '3', True):
             self.assertTrue(policy.policy_errors({'status': 'PASS', 'policy_version': value}))
-        self.assertFalse(policy.policy_errors({'policy_version': 2}))
+        self.assertFalse(policy.policy_errors({'policy_version': 3}))
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             marker = root / 'marker.txt'

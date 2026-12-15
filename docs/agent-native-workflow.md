@@ -16,7 +16,7 @@ S0 preflight
 -> S8 native Word and required PDF render QA
 ```
 
-Start with `paper-workflow-orchestrator`. On resume, run `workflow_guard.py --status` and trust current artifacts and hashes over remembered conversation state.
+Start with `paper-workflow-orchestrator`. On resume, run `preflight_check.py` followed by `workflow_guard.py --status` and trust current artifacts and hashes over remembered conversation state.
 
 ## Input And Code Boundary
 
@@ -32,6 +32,11 @@ paper_output/code/qa/
 ```
 
 Do not modify installed skill scripts to fit one contest.
+
+For an attachment-only request, follow S0–S3 and use `run_pipeline.py --plan-only`.
+Bind each question to the intended workbook and sheet. Verify a small count
+or total against the original file. Keep the check in `paper_output/code/qa/`.
+Stop at the requested stage and report anything still ambiguous.
 
 ## Evidence Boundary
 

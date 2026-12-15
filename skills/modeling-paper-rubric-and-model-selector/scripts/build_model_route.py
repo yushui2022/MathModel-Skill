@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 import sys
@@ -137,7 +138,7 @@ def build_model_route(analysis: dict[str, Any]) -> dict[str, Any]:
     for index, question in enumerate(questions, start=1):
         if not isinstance(question, dict):
             continue
-        qid = normalize_qid(question.get("id"), index)
+        qid = normalize_qid(question.get("id") or question.get("question_id"), index)
         task_type = str(question.get("task_type") or "综合建模/统计分析").strip()
         models = question.get("recommended_models") if isinstance(question.get("recommended_models"), dict) else {}
         baseline_model = str(models.get("baseline") or "可解释基线模型").strip()
@@ -156,6 +157,8 @@ def build_model_route(analysis: dict[str, Any]) -> dict[str, Any]:
         route_questions.append(
             {
                 "question_id": qid,
+                **{key: question[key] for key in ("data_source", "sheet", "required_fields",
+                                                  "additional_sources", "no_table_reason") if key in question},
                 "title": str(question.get("title") or f"问题{index}"),
                 "task_type": task_type,
                 "core_goal": str(question.get("summary") or "将原题要求转化为可计算、可验证的建模任务。"),
@@ -281,6 +284,7 @@ def main() -> int:
 
     PLAN_DIR.mkdir(parents=True, exist_ok=True)
     model_route = build_model_route(analysis)
+    model_route["analysis_sha256"] = hashlib.sha256(PROBLEM_ANALYSIS_FILE.read_bytes()).hexdigest()
     rubric_alignment = build_rubric_alignment(model_route)
 
     MODEL_ROUTE_FILE.write_text(json.dumps(model_route, ensure_ascii=False, indent=2), encoding="utf-8")

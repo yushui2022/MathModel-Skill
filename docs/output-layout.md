@@ -43,7 +43,10 @@ paper_output/
 │   └── rendered/
 ├── context/
 │   ├── authoring_state.json
-│   └── workflow_memory.json
+│   ├── workflow_memory.json
+│   ├── workflow_memory.md
+│   ├── memoryskill.md        # optional project notes
+│   └── memory_archive.md     # optional archive
 ├── drafts/
 │   ├── sections/           # <id>.md and <id>.claims.json
 │   ├── repairs/

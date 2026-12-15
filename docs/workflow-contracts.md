@@ -11,13 +11,25 @@ Contracts are machine-readable handoff records, not substitutes for reasoning. C
 | `step1/problem_analysis.json` | problem selector | questions, constraints, attachment use |
 | `plan/model_route.json` | model selector | model and validation route |
 | `plan/rubric_alignment.json` | model selector | scoring evidence |
-| `plan/data_plan.json` | data skill | dataset and field use |
+| `data_cleaned/load_report.json` | data skill | current manifest hash, format diagnostics and exclusions |
+| `data_cleaned/cleaning_report.json` | data skill | original files, worksheets, export paths, row counts and hashes |
+| `plan/data_plan.json` | data skill | sample profiles and `question_links[].inputs` for each question |
 | `plan/visualization_plan.json` | data skill | planned figures/tables |
 | `results/run_manifest.json` | model runner | commands, scripts, inputs, outputs, exit codes, hashes |
 | `results/model_results.json` | model runner | computed question results |
 | `results/metrics.json` | model runner | finite values plus metric IDs, units, sample/split context and source CSV row selectors |
 | `results/conclusions.json` | model runner | evidence-backed conclusions |
-| `qa/evidence_gate_report.json` | QA | S6 status, policy_version=2 and input hashes |
+| `qa/evidence_gate_report.json` | QA | S6 status, policy_version=3 and input hashes |
+
+Each S2 question may specify the original `data_source`, `sheet`, `required_fields`
+and `additional_sources` for joins. A theoretical question can give a
+`no_table_reason` instead. When a choice is ambiguous, S3 records `needs_binding`
+and stops before modeling. Both plans bind the route and cleaning report by
+SHA-256. The planned chart's `data_source` is the current primary CSV. Its
+`inputs` list retains the original file and sheet for every source. Check the
+join key, cardinality, unmatched rows, units and time windows in task-specific
+code. S3 previews are exploratory. S6 checks current plans and reports as
+well as the evidence from the actual run.
 
 New `run_manifest.json` records use schema `1.1`: each result's provenance must
 match its current invocation `run_id`. The runner atomically writes `RUNNING`
@@ -83,6 +95,8 @@ The queue cannot be used to bypass the two-failure threshold.
 
 ## Invalidation
 
+- Repeating S0 on the same inventory preserves the manifest. A changed file list or content requires preflight and a new S1 review.
+- A changed route or fresh import requires rebuilding both S3 plans. After a route-only change, keep the current import and run `build_data_visualization_plan.py`.
 - Changed evidence input invalidates S6, writing plan, S7, DOCX, and S8.
 - Changed writing plan invalidates all section approvals and downstream files.
 - Changed approved section invalidates assembly, final source approval, DOCX, and S8.

@@ -37,8 +37,11 @@ jobs:
       - name: Check portable payload
         run: python scripts/check_skills.py
 
+      - name: Check Skill trigger descriptions
+        run: python scripts/check_skill_triggers.py --strict
+
       - name: Compile Python sources
-        run: python -m compileall -q skills scripts tests install.py
+        run: python -m compileall -q skills scripts tests benchmarks/attachments install.py
 
       - name: Run test suite
         run: python -u tests/run_tests.py
@@ -48,6 +51,9 @@ jobs:
 
       - name: Check data import integrity
         run: python tests/test_data_integrity.py
+
+      - name: Check attachment routing, plots and resume behavior
+        run: python tests/test_attachment_handoff.py
 
       - name: Check numerical tools and current-run data bindings
         run: python tests/test_modeling_tools.py
@@ -69,6 +75,48 @@ jobs:
 
       - name: Test installed ZIP workflows
         run: python tests/test_installed_workflow.py
+
+  attachments:
+    name: Installed ZIP attachment benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out history for the pinned baseline ZIP
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Verify current ZIP and compare against dev.4
+        run: |
+          python scripts/build_release_packages.py --verify
+          python benchmarks/attachments/run.py --compare --json comparison.json
+
+      - name: Replay the two-question bicycle task on the current ZIP
+        run: python benchmarks/attachments/replay_field.py
+
+      - name: Summarize paired observations
+        if: always() && hashFiles('comparison.json') != ''
+        run: python benchmarks/attachments/report.py comparison.json --verify-checkout --html comparison.html >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preserve per-case results
+        if: always() && hashFiles('comparison.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: attachment-benchmark
+          path: |
+            comparison.json
+            comparison.html
+          retention-days: 30
 
   render:
     name: LibreOffice render gate

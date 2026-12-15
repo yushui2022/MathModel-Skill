@@ -1,0 +1,60 @@
+{
+  "version": "2.4.0-dev.4",
+  "zip_sha256": "826815948f6a927a284966acb80333a7d6797d3ea7d95f630214ab8970438e34",
+  "input_sha256": {
+    "result.csv": "e2378bdf0e79182a1d98d46395320093ac7f60f0f27022f7487179522117da69",
+    "车位.tsv": "781ceb0c68d4386e0d5a499e1c4c10fe579167808251e82300ff365d700f1ee3",
+    "运营记录.xlsx": "68c0dbb62b5648fc17a7533020e6964b2970c0da38f903e1f1239cd5a9ee4f9c",
+    "题面.md": "f62d99fe60fca3a500772431f9f144717885f493bbfa08459c34879033700426"
+  },
+  "guard": "S0–S3 PASS",
+  "answer": {
+    "total": 198,
+    "reported": 8,
+    "rates": {
+      "001": 1.0,
+      "010": 1.6,
+      "100": 1.0
+    },
+    "winner": "010"
+  },
+  "check_sha256": "2231ae14c588907fdde2e88212d2d9426c2d71e2fd274c8f899965ab217fd70e",
+  "data_plan_by": "paper_output/code/data_processing/prepare_plan.py",
+  "chart_plan_by": "paper_output/code/data_processing/prepare_plan.py",
+  "verified_plan_sources": {
+    "Q1": [
+      {
+        "path": "problem_files/运营记录.xlsx",
+        "sheet": "实际运营",
+        "fields": [
+          "站号",
+          "日期",
+          "借出次数"
+        ]
+      }
+    ],
+    "Q2": [
+      {
+        "path": "problem_files/运营记录.xlsx",
+        "sheet": "实际运营",
+        "fields": [
+          "站号",
+          "日期",
+          "借出次数"
+        ]
+      },
+      {
+        "path": "problem_files/车位.tsv",
+        "sheet": null,
+        "fields": [
+          "站号",
+          "车位数"
+        ]
+      }
+    ]
+  },
+  "task_script_sha256": {
+    "code/data_processing/prepare_plan.py": "5566cf7f78dad5df5817d81ce31e1afecca801677403ce65e0a4db03220be4fa",
+    "code/qa/check.py": "57bcd2d5284824692d3d7cdc55ad4859c6e036806bb2bfa5c05c2630c42df45e"
+  }
+}

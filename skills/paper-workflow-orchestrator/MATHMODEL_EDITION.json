@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "product": "MathModel-Skill",
   "edition": "standard",
-  "version": "2.4.0-dev.4",
+  "version": "2.4.0-dev.5",
   "entry_skill": "paper-workflow-orchestrator",
   "required_files": [
     "authoritative-data-harvester/SKILL.md",
@@ -23,6 +23,7 @@
     "data-cleaning-and-visualization/scripts/paper_figure_templates.py",
     "data-cleaning-and-visualization/scripts/robust_loader.py",
     "data-cleaning-and-visualization/scripts/run_pipeline.py",
+    "data-cleaning-and-visualization/scripts/tabular_inputs.py",
     "data-cleaning-and-visualization/scripts/visualize_data.py",
     "model-code-and-result-generator/SKILL.md",
     "model-code-and-result-generator/agents/openai.yaml",

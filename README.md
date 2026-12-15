@@ -5,7 +5,7 @@
 
 ### 从赛题分析、真实计算到可复现的数学建模论文
 
-[![Version](https://img.shields.io/badge/version-2.4.0--dev.4-0f766e)](./VERSION)
+[![Version](https://img.shields.io/badge/version-2.4.0--dev.5-0f766e)](./VERSION)
 [![Platforms](https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20Code%20%7C%20Trae-111827)](#快速导入使用)
 [![License](https://img.shields.io/badge/license-MIT-16a34a)](./LICENSE)
 
@@ -13,7 +13,15 @@
 
 MathModel Skill 是一套供编程 Agent 使用的数学建模 Skills。把赛题与附件放入项目后，Agent 按工作流分析问题、选择模型、编写并运行代码、整理图表和证据，再撰写与检查论文；它不只是让模型直接生成一篇文章的提示词。
 
-当前开发内容面向默认 `standard` 分支的 **Standard 2.4.0-dev.4 开发版，定位标准档**，建议搭配 GPT-6.1 Sol、Claude Opus 5.5 等具备稳定推理、长上下文和工具调用能力的模型，GPT-5.5、GPT-5.6 Sol 仍可使用。它在流程复杂度与计算成本可控的前提下，提供完整章节写作、原生 Word 公式和 PDF 渲染检查。最终产物包括论文、赛题代码、计算结果、图表和验证记录；检查通过不等于保证论文优秀或竞赛获奖。
+当前开发内容面向默认 `standard` 分支的 **Standard 2.4.0-dev.5 开发版，定位标准档**，建议搭配 GPT-6.1 Sol、Claude Opus 5.5 等具备稳定推理、长上下文和工具调用能力的模型，GPT-5.5、GPT-5.6 Sol 仍可使用。它在流程复杂度与计算成本可控的前提下，提供完整章节写作、原生 Word 公式和 PDF 渲染检查。最终产物包括论文、赛题代码、计算结果、图表和验证记录；检查通过不等于保证论文优秀或竞赛获奖。
+
+### 附件处理对照测试
+
+在同一批 24 个公开场景中，**dev.4 通过 7 项，dev.5 通过 24 项**。覆盖导入全流程、异常拦截、逐问选表和中断恢复。旧版在两道预测任务里算对了数值，却给第二问的图选错了表。新版让图表计划和建模代码使用同一份来源声明。
+
+这组用例专门检查已知风险。另用两个独立会话试做同一道单车题，两版最终答案都正确。新版使用内置脚本生成了逐问计划。结果不衡量论文质量或获奖概率。
+
+[查看评分规则与复现命令](benchmarks/attachments/README.md) · [逐项原始结果](benchmarks/attachments/results/dev4-vs-dev5.json) · [查看 CI 运行记录](https://github.com/yushui2022/MathModel-Skill/actions/workflows/ci.yml)
 
 **版本分工：低负担 → 速度优先 → 标准交付 → 旗舰验证**
 
@@ -51,7 +59,7 @@ Lite、Flash、Standard、Pro 的定位不同，分别在独立 Git 分支维护
 
 ### 1. 下载一个通用包
 
-下载本开发分支的 [MathModel-Skill-Standard.zip](./dist/MathModel-Skill-Standard.zip)，可用 [SHA256SUMS.txt](./dist/SHA256SUMS.txt) 核对完整性。另有一个等价的 [MathModel-Skill-Standard-store.zip](./dist/MathModel-Skill-Standard-store.zip) 供技能市场上架：内容相同，根目录多一份 `SKILL.md` 条目说明，两个包都用同一个 `install.py` 安装。**2.4.0-dev.4 尚未发布正式 Release**；历史 Release 保持原有平台包，不代表本开发版。
+下载本开发分支的 [MathModel-Skill-Standard.zip](./dist/MathModel-Skill-Standard.zip)，可用 [SHA256SUMS.txt](./dist/SHA256SUMS.txt) 核对完整性。另有一个等价的 [MathModel-Skill-Standard-store.zip](./dist/MathModel-Skill-Standard-store.zip) 供技能市场上架：内容相同，根目录多一份 `SKILL.md` 条目说明，两个包都用同一个 `install.py` 安装。**2.4.0-dev.5 尚未发布正式 Release**；历史 Release 保持原有平台包，不代表本开发版。
 
 本版收紧正式证据检查：失败或未知状态不放行，探索草图不冒充模型实验，图表必须可读取且绑定实际运行。题面分问、公式或图片提取不完整时，需 Agent 对照原件复核。升级后旧 S6 PASS 不再沿用，请重新预检、补齐运行证据并执行审计；不会自动改写旧赛题产物。
 
@@ -113,6 +121,14 @@ Claude Code 或 Trae 使用上表中自己的 Skill 目录，输入目录保持�
 所有赛题产物写入 paper_output/；证据、写作与 Word/PDF 检查未通过，不要称为最终稿。
 ```
 
+如果附件有多张表，建议先让 Agent 核对一小步，确认后再继续正式建模。
+
+```text
+请用 paper-workflow-orchestrator 先做到 S3。逐问列出原始文件、工作表、字段和单位，
+排除提交模板与测试记录，抽取一个能从原件直接计算的小计复算，保留核对代码。
+先不跑正式模型，也不写论文。
+```
+
 正常使用不需要手工执行整套脚本。若 Agent 没有识别入口，让它先读取所安装目录中的 `paper-workflow-orchestrator/SKILL.md`。继续上次任务、修复章节的提示词见 [启动与恢复提示词](docs/starter-prompts.md)。
 
 完成后先查看：
@@ -141,7 +157,9 @@ S0 输入与安装预检 → S1 题意分析 → S2 模型路线
 
 ### 附件读取与清洗可靠性
 
-2.3.1 的通用数据脚本只处理当前清单批准的原始数据；不自动填均值、删重复记录或跳过坏行。Excel 各表独立导出，含糊表头、合并单元格或公式明确要求专用读取代码。清洗报告记录来源、行数和哈希，失败或变更后阻止下游继续信任旧数据。
+预检、审题和导入共用一份附件清单，提交模板不参与建模。CSV/TSV 保留文本编号、空白、零值和重复行。Excel 按工作表独立导出，遇到错误单元格、未核验公式或合并表头时提示专门处理。报告记录原件、导出路径、行数和 SHA-256。
+
+多表题在 `model_route.json` 按问说明 `data_source`、`sheet`、`required_fields` 和辅助表 `additional_sources`。选择不明确时保留 `needs_binding`，补全路线再生成计划。原件未变时重复预检可以续跑。更换附件或重新导入后，旧计划需要更新。升级旧项目请先看[升级说明](docs/agent-install-guide.md)，S6 策略版本 3 要求重新审计旧证据。
 
 字段单位、编号含义和预测任务的训练/验证切分仍由赛题代码明确，导入 PASS 不代表数据语义或模型正确。详见 [数据处理规则](skills/data-cleaning-and-visualization/references/data-integrity.md)。
 
@@ -176,29 +194,34 @@ S0 输入与安装预检 → S1 题意分析 → S2 模型路线
 ## 验证状态与详细文档
 
 - 新增[两个原创离线验收案例](benchmarks/validation/README.md)，覆盖真实 runner、S6 和 S7 数值声明连接，并用解析关系/穷举核算结果。这些是软件验收案例，不是竞赛论文质量评测。
-- 通用包迁移提交 `8dd9c95` 的 [远端 CI](https://github.com/yushui2022/MathModel-Skill/actions/runs/39225754825) 已通过全部 11 个任务，包括跨系统安装、确定性构建和强制渲染；后续提交仍以 [PR 最新 Checks](https://github.com/yushui2022/MathModel-Skill/pull/4/checks) 为准。测试边界见 [迁移验收记录](docs/universal-package-validation.md) 与 [宿主发现验收](docs/host-discovery-validation.md)。
+- [持续集成](https://github.com/yushui2022/MathModel-Skill/actions/workflows/ci.yml) 检查 Windows、Ubuntu 和 macOS 的安装与核心流程、确定性打包、真实 LibreOffice 渲染及[附件基准](benchmarks/attachments/README.md)。历史范围见[迁移验收记录](docs/universal-package-validation.md)与[宿主发现验收](docs/host-discovery-validation.md)。
 - 历史 B 题工程示例没有重新生成，可用于理解产物组织方式，不代表通过当前全部检查。真实赛题约 20 页终稿的质量验收仍未完成。
 - 文档索引：[安装指南](docs/agent-install-guide.md) · [正式写作指南](docs/formal-paper-authoring.md) · [工作流契约](docs/workflow-contracts.md) · [输出目录](docs/output-layout.md) · [Agent 原生工作流](docs/agent-native-workflow.md) · [启动与恢复提示词](docs/starter-prompts.md) · [提示词资产](docs/prompt-assets.md) · [CUMCM 论文规范](docs/cumcm-paper-standard.md) · [技能市场上架说明](docs/marketplace-listing.md)
 - 验收与示例记录：[通用包迁移验收](docs/universal-package-validation.md) · [宿主发现验收](docs/host-discovery-validation.md) · [2.4 实验验证工具升级](docs/standard-2.4-validation-plan.md) · [2.4 证据门禁修复验收](docs/standard-evidence-hardening-validation.md) · [2.4 Skill 元数据验收](docs/standard-skill-metadata-validation.md) · [示例工作流说明](docs/generated-demo-workflow.md) · [Quickstart 演练](docs/demo-walkthrough.md) · [Skill 评估集](evals/README.md)
 - 分支 `dist/` 是随提交维护的构建包；历史 Release 是固定版本快照，不会随 README 更新而被覆盖。本次通用包迁移不创建正式 Release。
 
-开发者可在仓库中执行：
+开发者可在完整克隆的仓库中运行以下检查。
 
 ```bash
+python -m pip install -r requirements.txt -r requirements-modeling.txt
 python scripts/check_skills.py
 python scripts/check_skill_triggers.py --strict
 python -S tests/test_installation.py
 python -u tests/run_tests.py
 python tests/test_paper_scope.py
 python tests/test_data_integrity.py
+python tests/test_attachment_handoff.py
+python tests/test_evidence_integrity.py
 python tests/test_modeling_tools.py
 python tests/test_runner_integrity.py
-python -m pip install -r requirements-modeling.txt
 python tests/test_validation_tools.py
 python tests/test_validation_integration.py
 python tests/test_installed_workflow.py
 python tests/test_claim_bindings.py
 python scripts/build_release_packages.py --verify
+python benchmarks/attachments/run.py --compare --json comparison.json
+python benchmarks/attachments/report.py comparison.json --verify-checkout --html comparison.html
+python benchmarks/attachments/replay_field.py
 ```
 
 [MIT License](LICENSE)，Copyright (c) 2026 yushui2022.

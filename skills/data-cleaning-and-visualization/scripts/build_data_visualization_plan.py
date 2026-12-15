@@ -1,11 +1,10 @@
-import csv
 import json
-import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from data_inputs import current_cleaning_report, modeling_inputs, project_path
+from data_inputs import (bind_question, configure_utf8_stdio, current_cleaning_report,
+                         identifier_candidate, plan_inputs, project_path, read_cleaned_csv)
 
 
 BASE_DIR = Path.cwd().resolve()
@@ -16,20 +15,11 @@ MODEL_ROUTE_FILE = PLAN_DIR / "model_route.json"
 DATA_PLAN_FILE = PLAN_DIR / "data_plan.json"
 VISUALIZATION_PLAN_FILE = PLAN_DIR / "visualization_plan.json"
 FIGURE_INDEX_FILE = OUTPUT_DIR / "figure_index.json"
-SEARCH_DIRS = ("problem_files", "crawled_data")
-DATA_EXTENSIONS = {".csv", ".xlsx", ".xls"}
 GENERATED_BY = "data-cleaning-and-visualization/scripts/build_data_visualization_plan.py"
 
 
 def now() -> str:
     return datetime.now().isoformat(timespec="seconds")
-
-
-def relative_path(path: Path) -> str:
-    try:
-        return path.resolve().relative_to(BASE_DIR).as_posix()
-    except Exception:
-        return str(path).replace("\\", "/")
 
 
 def load_json(path: Path) -> dict[str, Any] | None:
@@ -42,180 +32,40 @@ def load_json(path: Path) -> dict[str, Any] | None:
         return None
 
 
-def import_pandas() -> Any | None:
-    try:
-        import pandas as pd  # type: ignore
+def dataset_profile(dataset: dict) -> dict:
+    import pandas as pd
 
-        return pd
-    except Exception:
-        return None
-
-
-def find_data_files() -> list[Path]:
-    if (OUTPUT_DIR / "input_manifest.json").exists():
-        return modeling_inputs(BASE_DIR)[0]
-    files: list[Path] = []
-    for dirname in SEARCH_DIRS:
-        root = BASE_DIR / dirname
-        if not root.exists():
-            continue
-        for path in root.rglob("*"):
-            if not path.is_file():
-                continue
-            if path.name.startswith("~"):
-                continue
-            if path.suffix.lower() in DATA_EXTENSIONS:
-                files.append(path)
-    return sorted(set(files), key=lambda item: str(item).lower())
-
-
-def read_with_pandas(path: Path) -> tuple[Any | None, str]:
-    pd = import_pandas()
-    if pd is None:
-        return None, "pandas is not available"
-
-    suffix = path.suffix.lower()
-    try:
-        if suffix == ".csv":
-            for encoding in ("utf-8-sig", "utf-8", "gbk", "gb18030"):
-                try:
-                    return pd.read_csv(path, nrows=500, encoding=encoding), ""
-                except UnicodeDecodeError:
-                    continue
-            return pd.read_csv(path, nrows=500), ""
-        if suffix == ".txt":
-            try:
-                return pd.read_csv(path, nrows=500, sep=None, engine="python"), ""
-            except Exception:
-                return pd.read_csv(path, nrows=500, sep="\t"), ""
-        if suffix in {".xlsx", ".xls"}:
-            return pd.read_excel(path, nrows=500), ""
-    except Exception as exc:
-        return None, str(exc)
-    return None, f"unsupported data extension: {suffix}"
-
-
-def fallback_columns(path: Path) -> list[str]:
-    if path.suffix.lower() not in {".csv", ".txt"}:
-        return []
-    for encoding in ("utf-8-sig", "utf-8", "gbk", "gb18030"):
-        try:
-            with path.open("r", encoding=encoding, errors="ignore", newline="") as handle:
-                sample = handle.read(4096)
-                if not sample.strip():
-                    return []
-                dialect = csv.Sniffer().sniff(sample)
-                handle.seek(0)
-                reader = csv.reader(handle, dialect)
-                return [str(col).strip() for col in next(reader, []) if str(col).strip()]
-        except Exception:
-            continue
-    return []
-
-
-def classify_columns(df: Any) -> tuple[list[str], list[str]]:
-    pd = import_pandas()
-    if pd is None:
-        return [], []
-
-    numeric_columns: list[str] = []
-    categorical_columns: list[str] = []
-    for column in df.columns:
-        name = str(column)
-        series = df[column]
-        if pd.api.types.is_numeric_dtype(series):
-            numeric_columns.append(name)
-            continue
-        non_null = int(series.notna().sum())
-        if non_null:
-            converted = pd.to_numeric(series, errors="coerce")
-            ratio = float(converted.notna().sum()) / float(non_null)
-            if ratio >= 0.8:
-                numeric_columns.append(name)
-                continue
-        categorical_columns.append(name)
-    return numeric_columns, categorical_columns
-
-
-def profile_data_file(path: Path) -> dict[str, Any]:
-    cleaned_output = f"paper_output/data_cleaned/{path.stem}_cleaned.csv"
-    role = "主建模数据" if "problem_files" in path.parts else "补充数据"
-    profile: dict[str, Any] = {
-        "path": relative_path(path),
-        "type": path.suffix.lower().lstrip("."),
-        "readable": False,
-        "columns": [],
-        "numeric_columns": [],
-        "categorical_columns": [],
-        "role": role,
-        "cleaned_output": cleaned_output,
-        "cleaning_tasks": ["缺失值检查", "字段类型转换", "异常值检查", "重复记录检查"],
+    df = read_cleaned_csv(project_path(BASE_DIR, dataset["cleaned_output"]), limit=500)
+    if list(df.columns) != dataset["columns"] or len(df) != min(500, dataset["rows_after"]):
+        raise ValueError(f"Cleaned rows/columns disagree with report: {dataset['cleaned_output']}")
+    parsing = dataset.get("parsing", {})
+    hints = parsing.get("display_hints", [])
+    padded = {h["field"] for h in hints if h["kind"] == "zero_padded"}
+    numeric, categorical, identifiers = [], [], []
+    for name in df.columns:
+        series = df[name][df[name].str.strip() != ""]
+        if name in padded or identifier_candidate(name, series):
+            identifiers.append(name)
+            categorical.append(name)
+        elif len(series) and pd.to_numeric(series, errors="coerce").notna().all():
+            numeric.append(name)
+        else:
+            categorical.append(name)
+    return {
+        "path": dataset["path"], "sheet": dataset.get("sheet"),
+        "type": Path(dataset["path"]).suffix.lstrip("."),
+        "role": "主建模数据" if "problem_files" in Path(dataset["path"]).parts else "补充数据",
+        "readable": True, "rows_sampled": len(df), "rows": dataset["rows_after"],
+        "columns": dataset["columns"], "numeric_columns": numeric,
+        "categorical_columns": categorical, "identifier_candidates": identifiers,
+        "display_hints": hints, "sheet_state": parsing.get("sheet_state"),
+        "semantic_validation": dataset.get("semantic_validation"),
+        "cleaned_output": dataset["cleaned_output"],
     }
-
-    df, error = read_with_pandas(path)
-    if df is not None:
-        columns = [str(col) for col in df.columns]
-        numeric_columns, categorical_columns = classify_columns(df)
-        profile.update(
-            {
-                "readable": True,
-                "rows_sampled": int(len(df)),
-                "columns": columns,
-                "numeric_columns": numeric_columns,
-                "categorical_columns": categorical_columns,
-            }
-        )
-        return profile
-
-    columns = fallback_columns(path)
-    if columns:
-        profile.update({"readable": True, "columns": columns, "categorical_columns": columns})
-    elif error:
-        profile["error"] = error
-    return profile
-
-
-def profiles_from_problem_analysis(analysis: dict[str, Any] | None) -> list[dict[str, Any]]:
-    if not analysis:
-        return []
-    data_files = analysis.get("data_files")
-    if not isinstance(data_files, list):
-        return []
-
-    profiles: list[dict[str, Any]] = []
-    for item in data_files:
-        if not isinstance(item, dict):
-            continue
-        raw_path = str(item.get("path") or "").strip()
-        if not raw_path:
-            continue
-        columns = item.get("columns")
-        if not isinstance(columns, list) and isinstance(item.get("sheets"), list) and item["sheets"]:
-            first_sheet = item["sheets"][0]
-            columns = first_sheet.get("columns") if isinstance(first_sheet, dict) else []
-        clean_name = Path(raw_path).stem or "dataset"
-        profiles.append(
-            {
-                "path": raw_path.replace("\\", "/"),
-                "type": str(item.get("type") or Path(raw_path).suffix.lstrip(".") or "data"),
-                "readable": bool(item.get("readable", False)),
-                "columns": [str(col) for col in columns] if isinstance(columns, list) else [],
-                "numeric_columns": [],
-                "categorical_columns": [str(col) for col in columns] if isinstance(columns, list) else [],
-                "role": "主建模数据",
-                "cleaned_output": f"paper_output/data_cleaned/{clean_name}_cleaned.csv",
-                "cleaning_tasks": ["缺失值检查", "字段类型转换", "异常值检查"],
-            }
-        )
-    return profiles
 
 
 def normalize_question_id(value: Any, index: int) -> str:
-    text = str(value or "").strip().upper()
-    match = re.search(r"Q(\d+)", text)
-    if match:
-        return f"Q{int(match.group(1))}"
-    return f"Q{index}"
+    return str(value or f"Q{index}").strip().upper()
 
 
 def questions_from_contracts(
@@ -247,7 +97,8 @@ def questions_from_contracts(
             suggestions = question.get("figure_suggestions") if isinstance(question.get("figure_suggestions"), list) else []
             result.append(
                 {
-                    "question_id": normalize_question_id(question.get("id"), index),
+                    **question,
+                    "question_id": normalize_question_id(question.get("id") or question.get("question_id"), index),
                     "title": question.get("title") or f"问题{index}",
                     "task_type": question.get("task_type") or "综合建模/统计分析",
                     "figures": [
@@ -282,13 +133,6 @@ def questions_from_contracts(
     ]
 
 
-def choose_dataset(data_files: list[dict[str, Any]]) -> dict[str, Any] | None:
-    for item in data_files:
-        if item.get("readable") and item.get("columns"):
-            return item
-    return data_files[0] if data_files else None
-
-
 def choose_x_column(dataset: dict[str, Any] | None) -> str:
     if not dataset:
         return ""
@@ -299,6 +143,9 @@ def choose_x_column(dataset: dict[str, Any] | None) -> str:
         lower = column.lower()
         if any(pattern in lower or pattern in column for pattern in patterns):
             return column
+    numeric = dataset.get("numeric_columns", [])
+    if len(numeric) >= 2:
+        return numeric[0]
     if categorical:
         return categorical[0]
     return columns[0] if columns else ""
@@ -308,10 +155,7 @@ def choose_y_columns(dataset: dict[str, Any] | None, x_column: str) -> list[str]
     if not dataset:
         return []
     numeric = [str(col) for col in dataset.get("numeric_columns", []) if str(col) != x_column]
-    if numeric:
-        return numeric[:3]
-    columns = [str(col) for col in dataset.get("columns", []) if str(col) != x_column]
-    return columns[:2]
+    return numeric[:3]
 
 
 def chart_type(task_type: str, title: str, x_column: str, y_columns: list[str]) -> str:
@@ -321,7 +165,7 @@ def chart_type(task_type: str, title: str, x_column: str, y_columns: list[str]) 
         return "residual_distribution"
     if "敏感性" in title_text or "灵敏度" in title_text or "扰动" in title_text:
         return "sensitivity_curve"
-    if "模型对比" in title_text or "方案对比" in title_text or "对照" in title_text:
+    if any(word in title_text for word in ("模型对比", "方案对比", "结果对比", "对照")):
         return "model_comparison"
     if "权重" in title_text:
         return "weight_bar"
@@ -354,7 +198,7 @@ def template_hint(chart_type_value: str) -> str:
         "score_ranking": "plot_score_ranking",
         "heatmap": "plot_heatmap",
         "scatter": "plot_scatter",
-        "bar": "plot_model_comparison",
+        "bar": "plot_bar",
         "line": "plot_generic_line",
     }
     return hints.get(chart_type_value, "plot_generic_line")
@@ -376,11 +220,6 @@ def build_data_plan(
     data_files: list[dict[str, Any]],
     questions: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    dataset = choose_dataset(data_files)
-    x_column = choose_x_column(dataset)
-    y_columns = choose_y_columns(dataset, x_column)
-    required_fields = [field for field in [x_column, *y_columns] if field]
-
     question_links = []
     for question in questions:
         qid = str(question.get("question_id") or "")
@@ -390,16 +229,18 @@ def build_data_plan(
             outputs = ["方案对比表", "约束满足表"]
         elif "评价" in task_type or "排序" in task_type:
             outputs = ["指标权重表", "综合得分表"]
+        binding = bind_question(BASE_DIR, question, data_files)
         question_links.append(
             {
                 "question_id": qid,
-                "required_fields": required_fields,
+                **binding,
+                "required_fields": binding["inputs"][0]["required_fields"] if binding["inputs"] else [],
                 "expected_outputs": outputs,
             }
         )
 
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "generated_by": GENERATED_BY,
         "generated_at": now(),
         "source_contracts": [
@@ -413,16 +254,21 @@ def build_data_plan(
 
 
 def build_visualization_plan(
-    data_files: list[dict[str, Any]],
+    data_plan: dict[str, Any],
     questions: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    dataset = choose_dataset(data_files)
-    data_source = str(dataset.get("cleaned_output") or "") if dataset else ""
-    x_column = choose_x_column(dataset)
-    y_columns = choose_y_columns(dataset, x_column)
-
+    profiles = {item["cleaned_output"]: item for item in data_plan["data_files"]}
     figures: list[dict[str, Any]] = []
-    for question in questions:
+    for question, link in zip(questions, data_plan["question_links"], strict=True):
+        data_source = link["inputs"][0]["cleaned_output"] if link["inputs"] else ""
+        dataset = profiles.get(data_source)
+        # A task-specific field list should not silently pull unrelated columns into a chart.
+        if dataset and link["required_fields"]:
+            fields = link["required_fields"]
+            dataset = {**dataset, **{key: [c for c in fields if c in dataset[key]]
+                                    for key in ("columns", "numeric_columns", "categorical_columns")}}
+        x_column = choose_x_column(dataset)
+        y_columns = choose_y_columns(dataset, x_column)
         qid = str(question.get("question_id") or "Q1")
         task_type = str(question.get("task_type") or "综合建模/统计分析")
         raw_figures = question.get("figures")
@@ -447,6 +293,12 @@ def build_visualization_plan(
                 purpose = f"支撑{qid}的模型结果、验证或敏感性分析"
                 output_path = f"paper_output/figures/{figure_id}.png"
             chart_type_value = chart_type(task_type, title, x_column, y_columns)
+            if dataset and chart_type_value in {"line", "bar"} and y_columns:
+                if x_column in dataset["numeric_columns"] and not any(
+                        word in x_column.lower() for word in ("year", "month", "day", "time", "年", "月", "日", "时间")):
+                    chart_type_value = "scatter"
+                elif x_column in dataset["identifier_candidates"]:
+                    chart_type_value = "bar"
             figures.append(
                 {
                     "figure_id": figure_id,
@@ -457,8 +309,11 @@ def build_visualization_plan(
                     "chart_type": chart_type_value,
                     "template_hint": template_hint(chart_type_value),
                     "data_source": data_source,
+                    "binding_status": link["binding_status"],
+                    "inputs": link["inputs"],
                     "candidate_x": x_column,
-                    "candidate_y": y_columns,
+                    "candidate_y": y_columns[:1],
+                    "numeric_columns": dataset["numeric_columns"] if dataset else [],
                     "purpose": purpose,
                     "output_path": output_path.replace("\\", "/"),
                     "paper_usage": first_paper_usage(question),
@@ -466,7 +321,7 @@ def build_visualization_plan(
             )
 
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "generated_by": GENERATED_BY,
         "generated_at": now(),
         "source_contracts": [
@@ -491,6 +346,8 @@ def build_figure_index(visualization_plan: dict[str, Any]) -> dict[str, Any]:
                 "title": item.get("title"),
                 "question_id": item.get("question_id"),
                 "planned": True,
+                "source": item.get("data_source"),
+                "inputs": item.get("inputs", []),
                 "status": "needs_review",
                 "evidence_role": "exploratory",
                 "exists": bool(path and (BASE_DIR / path).exists()),
@@ -498,7 +355,7 @@ def build_figure_index(visualization_plan: dict[str, Any]) -> dict[str, Any]:
             }
         )
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "generated_by": GENERATED_BY,
         "generated_at": now(),
         "figures": figures,
@@ -506,31 +363,28 @@ def build_figure_index(visualization_plan: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
-    analysis = load_json(PROBLEM_ANALYSIS_FILE)
-    model_route = load_json(MODEL_ROUTE_FILE)
+    configure_utf8_stdio()
     try:
-        report_path = OUTPUT_DIR / "data_cleaned/cleaning_report.json"
-        if report_path.exists():
-            report = current_cleaning_report(BASE_DIR)
-            data_files = []
-            for dataset in report["datasets"]:
-                profile = profile_data_file(project_path(BASE_DIR, dataset["cleaned_output"]))
-                profile.update({"path": dataset["path"], "sheet": dataset["sheet"],
-                                "cleaned_output": dataset["cleaned_output"],
-                                "semantic_validation": dataset["semantic_validation"]})
-                data_files.append(profile)
-        else:
-            files = find_data_files()
-            data_files = [profile_data_file(path) for path in files]
-    except (ValueError, OSError, KeyError) as exc:
-        print(f"[FAIL] {exc}")
+        hashes = plan_inputs(BASE_DIR)
+        analysis = load_json(PROBLEM_ANALYSIS_FILE)
+        model_route = load_json(MODEL_ROUTE_FILE)
+        if MODEL_ROUTE_FILE.exists() and model_route is None:
+            raise ValueError("Invalid model_route.json")
+        report = current_cleaning_report(BASE_DIR)
+        data_files = [dataset_profile(dataset) for dataset in report["datasets"]]
+        if hashes != plan_inputs(BASE_DIR):
+            raise ValueError("Inputs changed while planning")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print(f"[FAIL] Run clean_data.py and verify current inputs: {exc}")
         return 1
-    if not data_files and not (OUTPUT_DIR / "input_manifest.json").exists():
-        data_files = profiles_from_problem_analysis(analysis)
 
     questions = questions_from_contracts(analysis, model_route)
     data_plan = build_data_plan(data_files, questions)
-    visualization_plan = build_visualization_plan(data_files, questions)
+    visualization_plan = build_visualization_plan(data_plan, questions)
+    data_plan["input_hashes"] = visualization_plan["input_hashes"] = hashes
+    for link in data_plan["question_links"]:
+        if link["binding_status"] == "needs_binding":
+            print(f"[REVIEW] {link['question_id']}: {link['reason']}")
     figure_index = build_figure_index(visualization_plan)
 
     PLAN_DIR.mkdir(parents=True, exist_ok=True)
