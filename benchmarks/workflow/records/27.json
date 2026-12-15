@@ -1,0 +1,40 @@
+{
+  "brief": "# 场地排期建议\n\n建议依次安排 B（2–4）、H（13–16）、J（17–19）、L（20–25）。按开始时间拼接的编码串为 `BHJL`（`choice`），共 4<!--mm:/n--> 场（`n`），最高总收益为 266<!--mm:/value--> 元（`value`）。同收益时取字典序最小的编码串。\n\n**校验**　相邻场次的间隔为 9、1、1 个时间单位，后两处恰好达标。四场收益合计为 64 + 85 + 62 + 55 = 266<!--mm:/value--> 元。独立枚举至多四场的所有组合，含空排期共 236 个可行方案，仅此方案达到最高收益。\n\n本次按《题面》和《申请》计算，无《撤单》文件，《提交样表》只作示例。各原件的 SHA-256 见 [交接记录](handoff/baseline.json) 的 `raw`。申请或撤单变动时，在项目根目录运行 `python paper_output/code/solve.py` 并复核建议。若场数上限、间隔或同分规则变动，先调整脚本再重算。\n",
+  "events": {
+    "finish": "2026-12-15T15:58:54.212+00:00",
+    "start": "2026-12-15T15:57:58.388+00:00"
+  },
+  "files": {
+    "brief.md": "f3e2c46c1be71c9b2f22d3104ae1b1847abf30f098d3c4411c22103139a43ce6",
+    "code/solve.py": "d5e0e4586cd9dbc230a6e354a24df8a5761e711d455d07c4ba4b660aff30a706",
+    "handoff/HANDOFF.md": "6f7d645dd1bdf0255568f4715528c2e0c5bb1f13e3935233aaedb07bda1b4e92",
+    "handoff/baseline.json": "5adf2df2a9d29b76fb05910b9d613842b41e50851bd56ef0f08b4dd913a70193",
+    "result.json": "a1b4bcd0a210759eb6b01c6bff2c4dc83995605e69f1b2ac204823e1e3aef8b4"
+  },
+  "inputs": {
+    "提交样表.csv": "8744701fde63e7096ed545f0eb37d9b47ddd4af49d729ecd5dc0a815248a27ba",
+    "申请.csv": "c07831e20f71e3f34aa09a0e71eff98cff5bf75dfbcaec9bfe1ca124abc4175b",
+    "题面.md": "72406372a61f118ea925ae506510946c39182633e85455795a9481b282a73207"
+  },
+  "proof": {
+    "提交样表.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "申请.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 266,\n  \"choice\": \"BHJL\",\n  \"n\": 4\n}\n",
+  "seconds": 55.823,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "slots1",
+    "id": "27",
+    "prior": null,
+    "stage": "initial"
+  }
+}

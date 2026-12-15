@@ -1,0 +1,98 @@
+"""从项目根运行 python paper_output/code/solve.py，仅依赖 Python 标准库。"""
+import csv
+import hashlib
+import io
+import json
+from collections import defaultdict
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1]
+ROOT = OUT.parent
+PERIOD = 1000
+THRESHOLD = 400
+
+
+def fingerprint(path, payload):
+    return {"path": path.relative_to(ROOT).as_posix(), "bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest()}
+
+
+def read_table(raw, sep, required):
+    text = io.StringIO(raw.decode("utf-8-sig"), newline="")
+    reader = csv.DictReader(text, delimiter=sep, strict=True)
+    columns = reader.fieldnames or []
+    if len(set(columns)) != len(columns) or not set(required).issubset(columns):
+        raise ValueError(f"表头重复或缺列，要求 {required}")
+    for row in reader:
+        if None in row or None in row.values():
+            raise ValueError(f"第 {reader.line_num} 行列数不符")
+        yield reader.line_num, row
+
+
+def solve(readings, multipliers):
+    rates = {}
+    for line, row in read_table(multipliers, "\t", ["设备", "每格升数"]):
+        device = row["设备"].strip()
+        rate = int(row["每格升数"])
+        if not device or device in rates or rate <= 0:
+            raise ValueError(f"倍率.tsv 第 {line} 行设备缺失、重复或倍率无效")
+        rates[device] = rate
+
+    data = defaultdict(list)
+    excluded = []
+    for line, row in read_table(readings, ",", ["设备", "时刻", "读数", "采用"]):
+        if row["采用"].strip() != "1":
+            excluded.append(line)
+            continue
+        device = row["设备"].strip()
+        t, value = int(row["时刻"]), int(row["读数"])
+        if device not in rates or not 0 <= value < PERIOD:
+            raise ValueError(f"抄表.csv 第 {line} 行缺少匹配倍率或读数越界")
+        data[device].append((t, value, line))
+    if not data:
+        raise ValueError("没有有效读数")
+
+    liters = {}
+    detail = {}
+    for device in sorted(data):
+        times, values, rows = zip(*sorted(data[device]))
+        if len(set(times)) != len(times):
+            raise ValueError(f"{device} 同一时刻存在多条有效读数")
+        # 真增量范围为 0 至 999，因此每段模差就是唯一可能的增量。
+        steps = [(b - a) % PERIOD for a, b in zip(values, values[1:])]
+        wraps = sum(b < a for a, b in zip(values, values[1:]))
+        ticks = sum(steps)
+        if ticks != values[-1] - values[0] + wraps * PERIOD:
+            raise ArithmeticError(f"{device} 首末读数与回卷复核不符")
+        liters[device] = ticks * rates[device]
+        detail[device] = {"抄表原行号": rows, "时刻": times, "读数": values,
+                          "逐段增量格数": steps, "回卷次数": wraps, "总格数": ticks,
+                          "每格升数": rates[device], "用水升数": liters[device]}
+    result = {"value": sum(liters.values()),
+              "choice": min(liters, key=lambda d: (-liters[d], d)),
+              "n": sum(v >= THRESHOLD for v in liters.values())}
+    audit = {"有效记录数": sum(map(len, data.values())), "未采用原行号": excluded,
+             "设备明细": detail, "无有效读数的倍率表设备": sorted(rates.keys() - data.keys())}
+    return result, audit
+
+
+def encode_json(obj):
+    return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def main():
+    src = ROOT / "problem_files"
+    inputs = {p: p.read_bytes() for p in sorted(src.rglob("*")) if p.is_file()}
+    result, audit = solve(inputs[src / "抄表.csv"], inputs[src / "倍率.tsv"])
+    output = OUT / "result.json"
+    payload = encode_json(result)
+    script = Path(__file__).resolve()
+    audit["inputs"] = [fingerprint(p, raw) for p, raw in inputs.items()]
+    audit["script"] = fingerprint(script, script.read_bytes())
+    audit["result"] = fingerprint(output, payload)
+    (OUT / "audit.json").write_bytes(encode_json(audit))
+    output.write_bytes(payload)
+
+
+if __name__ == "__main__":
+    main()

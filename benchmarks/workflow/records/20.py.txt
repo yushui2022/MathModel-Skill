@@ -1,0 +1,56 @@
+"""按开始时刻做后缀动态规划，求一天内最多四场的最佳安排。"""
+from bisect import bisect_left
+import csv
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CAPACITY = 4
+GAP = 1
+
+
+def read_rows(path):
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        yield from csv.DictReader(f)
+
+
+def load_events(folder):
+    cancellations = folder / "撤单.csv"
+    excluded = set()
+    if cancellations.exists():
+        excluded = {r["编码"].strip().upper() for r in read_rows(cancellations)}
+    events = []
+    for row in read_rows(folder / "申请.csv"):
+        code = row["编码"].strip().upper()
+        if code not in excluded:
+            events.append((int(row["开始"]), int(row["结束"]), code, int(row["收益元"])))
+    return sorted(events)
+
+
+def best_schedule(events):
+    starts = [event[0] for event in events]
+    # 结束加上完整间隔后，允许下一场恰好在该时刻开始。
+    following = [
+        bisect_left(starts, end + GAP, lo=i + 1)
+        for i, (_, end, _, _) in enumerate(events)
+    ]
+    # prev[i] 表示上轮场数上限下，从第 i 项起的最优 (收益, 编码串, 场数)。
+    prev = [(0, "", 0)] * (len(events) + 1)
+    for _ in range(CAPACITY):
+        current = prev.copy()
+        for i in reversed(range(len(events))):
+            _, _, code, amount = events[i]
+            value, choice, count = prev[following[i]]
+            take = (amount + value, code + choice, count + 1)
+            skip = current[i + 1]
+            current[i] = min(take, skip, key=lambda item: (-item[0], item[1]))
+        prev = current
+    value, choice, n = prev[0]
+    return {"value": value, "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = best_schedule(load_events(ROOT / "problem_files"))
+    (ROOT / "paper_output" / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

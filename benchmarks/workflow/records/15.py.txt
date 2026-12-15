@@ -1,0 +1,59 @@
+"""在项目根运行 python paper_output/code/solve.py，仅需 Python 标准库。"""
+import csv
+import json
+from fractions import Fraction
+from pathlib import Path
+
+
+def rows(path):
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        yield from csv.DictReader(source)
+
+
+def solve(folder):
+    files = [path for path in folder.glob("回收-*.csv") if path.is_file()]
+    if len(files) != 1:
+        raise ValueError(f"需要唯一一份回收-*.csv，实际有 {len(files)} 份")
+
+    weights = {}
+    for row in rows(folder / "客群.csv"):
+        group = row["组别"].strip()
+        weight = Fraction(row["权重百分数"]) / 100
+        if not group or group in weights or weight < 0:
+            raise ValueError(f"客群或权重异常：{row}")
+        weights[group] = weight
+    if sum(weights.values()) != 1:
+        raise ValueError("权重百分数合计应为 100")
+
+    # 同一方案、同一客群先合计票数，再计算该组赞同率。
+    votes = {}
+    for row in rows(files[0]):
+        plan, group = row["方案"].strip(), row["客群"].strip()
+        total, yes = int(row["有效票"]), int(row["赞同票"])
+        if not plan or group not in weights or not 0 <= yes <= total:
+            raise ValueError(f"方案、客群或票数异常：{row}")
+        groups = votes.setdefault(plan, {})
+        old_total, old_yes = groups.get(group, (0, 0))
+        groups[group] = old_total + total, old_yes + yes
+
+    if not votes:
+        raise ValueError("未找到方案")
+    scores = {}
+    for plan, groups in votes.items():
+        if groups.keys() != weights.keys() or any(n == 0 for n, _ in groups.values()):
+            raise ValueError(f"{plan} 有客群缺失或没有有效票")
+        scores[plan] = sum(weights[g] * Fraction(yes, n)
+                           for g, (n, yes) in groups.items())
+
+    # 全程用分数比较，只有获选方案换算基点后才四舍五入。
+    winner = min(scores, key=lambda name: (-scores[name], name))
+    bp = scores[winner] * 10000
+    return {"value": int(bp + Fraction(1, 2)), "choice": winner,
+            "n": sum(n for n, _ in votes[winner].values())}
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[2]
+    result = solve(root / "problem_files")
+    output = root / "paper_output" / "result.json"
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

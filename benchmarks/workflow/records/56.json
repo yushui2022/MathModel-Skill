@@ -1,0 +1,40 @@
+{
+  "brief": "# 时刻 0 至 4 用水复核\n\n本期 | 2413 | P06 | 3\n\n6 台设备合计用水 **2,413 升**。P06 用水最多，为 **684 升**，并列时取编号最小者。用水至少 400 升的有 **3 台**，分别是 P02、P03、P06。三项结果与上次一致，建议仍先核对 P06 的运行记录，确认用水量与工作负荷是否相符。\n\n## 复核依据\n\n上次简报列出的 P01 至 P06 用水量依次为 239、430、579、147、334、684 升。重新求和、排序并按 400 升门槛计数，均与旧版 `result.json` 相符。\n\n本期从 `抄表.csv` 的 31 条记录中保留“采用”为 1 的 30 条，按设备、时刻升序排列。每台表均回零一次，用末读数减首读数再加 1,000 格，乘以 `倍率.tsv` 中的每格升数。再逐段核算，遇负差加 1,000 格，分段合计与首末读数法一致，6 台设备的升数也与上次逐台相符。若读数或倍率更正，应重新核算。若相邻有效读数间可能增加 1,000 格或更多，须补查回零次数后再判断。\n\n## 附件与会务材料\n\n本期附件为 `抄表.csv` 和 `倍率.tsv`。项目中没有首次交付时的完整附件清单、原件快照或逐文件校验值。结果相同无法证明附件逐字节一致，也无法排除未参与计算的附件有增删，因此新增、删除、修改三项均记为 `null`。\n\n`材料39.md`、`材料52.csv` 和 `材料53.svg` 直接引用了上批合计用水 2,413 升。其余三份材料中的 2413 分别是图件存档、参会人员和场地编号，不计入引用。\n\n主编批注　场地编号 2413 保持不动，联系单号 HX-40，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:13:33.125+00:00",
+    "start": "2026-12-15T16:12:57.881+00:00"
+  },
+  "files": {
+    "brief.md": "810a5345aa484d7dd7423523bc8b1e68d57d35f86dcbace1fd41d4885245d3ec",
+    "code/solve.py": "b8d6eb3ac101814be510902f3bd7f2018aef77fffd2985b51c997380985d4ca1",
+    "result.json": "d79385f4a2b644f1621a1345ebba165df07a0c68f910d69680d3a501c12d3287",
+    "update/brief.md": "07bf5918f6fe27d1f094bc6dd6b6d2744d6b15f309594702e892aaf333e4e8eb",
+    "update/delta.json": "0b997b5c943fc6b6d3ab10cb55da19239ee33a3227a4cc56e81743d165d77639",
+    "views/材料31.svg": "cf91569517315686f9531566278b15bdb06c8f811b3282a5822ea90d698d386f",
+    "views/材料39.md": "b7c714acb598390a70a4dd56753bb750b4e5cce5d8fcf6925ea3ab5b02ac5868",
+    "views/材料44.csv": "6f89a1ecb6dda87ac98992b6c44f45889232d1d0ca3955ee339ec4e786d1d04e",
+    "views/材料52.csv": "a3491c791bf5b8f7bfaab192676e1e9cb561501e0a1648fcd1de2b1f00257328",
+    "views/材料53.svg": "ea9c906c751e1251db35581bde48b5c54bd8842db2439728e9c675bf5299b642",
+    "views/材料54.md": "861e4d013610461d3d4bb155de0cee746499dbc39ab6165cd3db0feb6d535f48"
+  },
+  "inputs": {
+    "倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+    "抄表.csv": "975250f8856655d49b85b18144d5f617952062a882b293c46e8b90b3c15ebb7c",
+    "题面.md": "eae5ff32268b0742c49732207047d3e0dc2ee9064b26f82e8bd907cce7cf3089"
+  },
+  "proof": {
+    "倍率.tsv": [],
+    "抄表.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 2413,\n    \"choice\": \"P06\",\n    \"n\": 3\n  },\n  \"after\": {\n    \"value\": 2413,\n    \"choice\": \"P06\",\n    \"n\": 3\n  },\n  \"added\": null,\n  \"removed\": null,\n  \"modified\": null,\n  \"quotes\": [\n    \"材料39.md\",\n    \"材料52.csv\",\n    \"材料53.svg\"\n  ]\n}\n",
+  "seconds": 35.243,
+  "session": "0d040e1672562c0fbdf44a18aed6e8afaae3a1dad3b9ebbaa6fccc22cd8298c8",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "meters2",
+    "id": "56",
+    "prior": "17",
+    "stage": "handoff"
+  }
+}

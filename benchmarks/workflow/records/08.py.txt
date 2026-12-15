@@ -1,0 +1,77 @@
+"""项目根运行 python paper_output/code/solve.py。只需原件和 Python 标准库。"""
+import csv
+import json
+from itertools import combinations
+from math import inf
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1]
+SOURCE = OUT.parent / "problem_files"
+LIMIT = 4
+
+
+def rows(name, fields):
+    with (SOURCE / name).open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream, strict=True)
+        if set(reader.fieldnames or ()) != set(fields) or len(reader.fieldnames) != len(fields):
+            raise ValueError(f"{name} 的列名需要为 {fields}")
+        for row in reader:
+            if None in row or any(not (row[key] or "").strip() for key in fields):
+                raise ValueError(f"{name} 第 {reader.line_num} 行字段数或内容异常")
+            yield tuple(row[key].strip() for key in fields)
+
+
+def load_graph():
+    people = {}
+    for site, count in rows("居民.csv", ("站", "人数")):
+        if site in people or int(count) < 0:
+            raise ValueError(f"站点重复或人数为负数 {site}")
+        people[site] = int(count)
+    if len(people) != 8:
+        raise ValueError("题面要求八个不同的站点")
+    dist = {i: {j: 0 if i == j else inf for j in people} for i in people}
+    for u, v, minutes in rows("道路.csv", ("起", "终", "分钟")):
+        t = int(minutes)
+        if u not in people or v not in people or t < 0:
+            raise ValueError(f"道路端点不存在或耗时为负数 {u}–{v}")
+        dist[u][v] = dist[v][u] = min(t, dist[u][v])
+    return people, dist
+
+
+def solve():
+    people, dist = load_graph()
+    sites = sorted(people)
+    # Floyd–Warshall 依次允许各站作为中转站。
+    for k in sites:
+        for i in sites:
+            for j in sites:
+                dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
+
+    candidates = []
+    for a, b in combinations(sites, 2):
+        times = [min(dist[s][a], dist[s][b]) for s in sites]
+        if inf in times:
+            continue
+        cost = sum(people[s] * t for s, t in zip(sites, times))
+        covered = sum(people[s] for s, t in zip(sites, times) if t <= LIMIT)
+        candidates.append((cost, a + b, covered, *times))
+    if not candidates:
+        raise ValueError("没有可服务全部站点的两站组合")
+    # 四分钟内人数只作统计，选址时不参与排序。
+    candidates.sort(key=lambda row: row[:2])
+    cost, pair, covered = candidates[0][:3]
+    result = {"value": cost, "choice": pair, "n": covered}
+
+    tables = OUT / "tables"
+    tables.mkdir(exist_ok=True)
+    with (tables / "pairs.csv").open("w", newline="", encoding="utf-8-sig") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["value", "choice", "n", *[f"{s}站最近分钟" for s in sites]])
+        writer.writerows(candidates)
+    (OUT / "result.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
+                                      encoding="utf-8")
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    solve()

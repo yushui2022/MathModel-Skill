@@ -1,0 +1,37 @@
+{
+  "brief": "# 建议试用 X\n\n按各客群的赞同票除以有效票，再按新客 20%、常客 50%、回流 30% 加权。以未舍入的加权赞同率从高到低排序，同分取字母最小的方案。X 约为 68.9827%，高于 Z 的 65.0447% 和 Y 的 46.9481%，因此 `choice` 为 **X**。\n\n- `value` 为 **6898 基点**。X 的加权赞同率为 20% × 50/69 + 50% × 52/74 + 30% × 20/31，乘 10000 后四舍五入取整。\n- `n` 为 **174 票**，即 X 的三组有效票之和 69 + 74 + 31。\n- 校验通过。三组权重合计 100%，每个方案都覆盖三组且各组有效票均大于零。\n\n换表前可在项目根运行 `shasum -a 256 problem_files/*`，将各原件的散列值与 [版本清单](input_manifest.json) 逐份比对。若回收票数、客群权重或评选规则变化，应按新口径重新判断。重跑脚本会更新清单，请先保留本次版本供比对。\n",
+  "events": {
+    "finish": "2026-12-15T15:52:12.624+00:00",
+    "start": "2026-12-15T15:51:17.961+00:00"
+  },
+  "files": {
+    "brief.md": "69c93d6bdb69c477aa7752d9f16cebe41e2499e09fed1ae5953c532a6470c60b",
+    "code/solve.py": "0f85f866ce6de1deb330b82b5b9855c6a682916da73741cca6665445ab2b695f",
+    "input_manifest.json": "e50d99b01b77ab4c7166237aa64d3774be4b741de6fbf1cdbc75f00829dda15a",
+    "result.json": "583d55480f93df92fa523af7e7634a0541beee26c83f1547309942959a738e5b"
+  },
+  "inputs": {
+    "回收-初版.csv": "7d2cd7300c0939d9f5af8ba458a03bdf1afc7f337d47225652792c6221332e16",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+  },
+  "proof": {
+    "回收-初版.csv": [
+      "input_manifest.json"
+    ],
+    "客群.csv": [
+      "input_manifest.json"
+    ]
+  },
+  "result": "{\n  \"value\": 6898,\n  \"choice\": \"X\",\n  \"n\": 174\n}\n",
+  "seconds": 54.662,
+  "session": "6bed055f5b9996724d351251406d2fa4ceab85f010acb5e6b99412ccdd93991e",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "survey1",
+    "id": "14",
+    "prior": null,
+    "stage": "initial"
+  }
+}

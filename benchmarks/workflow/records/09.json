@@ -1,0 +1,37 @@
+{
+  "brief": "# 服务点选址建议\n\n建议在 **A、G** 设点（`choice = \"AG\"`）。116 名居民各走一次到最近服务点，最少合计 **394 人分钟**（`value`），其中 **76 人**（`n`）单程不超过 4 分钟。\n\n按双向道路求最短路，本站耗时为 0。逐一比较 28 对站点的总人分钟，同价取按字母升序拼接后字典序最小的组合。次优 AD 为 448 人分钟，比 AG 多 54 人分钟。\n\n**核算**　A 至 H 各站到最近服务点依次需 0、6、11、6、10、3、0、4 分钟。按人数加权得 10×6 + 10×11 + 12×6 + 8×10 + 8×3 + 12×4 = 394 人分钟。A、F、G、H 四站各计一次，共 25 + 8 + 31 + 12 = 76 人，含恰好 4 分钟的 H 站。\n\n**版本与复算**　在项目根运行 `shasum -a 256 -c paper_output/SHA256SUMS` 可逐份核对题面和两张原表。人口、路网、耗时或选址规则变化时需重新评估选址。若只改 4 分钟门槛，仅需重算覆盖人数。按本题口径复算可运行 `python paper_output/code/solve.py`。\n",
+  "events": {
+    "finish": "2026-12-15T15:49:31.035+00:00",
+    "start": "2026-12-15T15:48:42.543+00:00"
+  },
+  "files": {
+    "SHA256SUMS": "7b9ed9bbf38318c070681236c73edcf44f3f07b3faa6e62cd832aac0840e7c59",
+    "brief.md": "4c348b43f2df20a8c8cca28672f8e4ef9532a4954912fd65965ddc489c8aa734",
+    "code/solve.py": "945c38f604810f3547c1e4a6b1adeb246cab9d7d9c043a2c36956932454d320d",
+    "result.json": "b74d921b8a030e355660968b0b32f20f1e3fe6f3252d54ccf27ec0c5bd7517c0"
+  },
+  "inputs": {
+    "居民.csv": "f20ad075f0618c7a0bd2b55a0eb40fabcfa52abc99741b467877257796711093",
+    "道路.csv": "cabd84ea82685b8c1724dcb95dd897fb604eac5cf139f7bb0eceb73d73cc3c4b",
+    "题面.md": "ecb09a665c2e88922752ccfac5a54807191666af852e05cbb23f8bf64abf53e7"
+  },
+  "proof": {
+    "居民.csv": [
+      "SHA256SUMS"
+    ],
+    "道路.csv": [
+      "SHA256SUMS"
+    ]
+  },
+  "result": "{\n  \"value\": 394,\n  \"choice\": \"AG\",\n  \"n\": 76\n}\n",
+  "seconds": 48.491,
+  "session": "6bed055f5b9996724d351251406d2fa4ceab85f010acb5e6b99412ccdd93991e",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "centers2",
+    "id": "09",
+    "prior": null,
+    "stage": "initial"
+  }
+}

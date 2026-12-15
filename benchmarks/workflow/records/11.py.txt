@@ -1,0 +1,63 @@
+"""从项目根的原始抄表记录和倍率表重新计算用水量，仅需 Python 标准库。"""
+import csv
+import json
+from collections import defaultdict
+from fractions import Fraction
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1]
+DATA = OUT.parent / "problem_files"
+PERIOD = 1000
+THRESHOLD = 400
+
+
+def calculate():
+    rates = {}
+    with (DATA / "倍率.tsv").open(encoding="utf-8-sig", newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            meter = row["设备"].strip()
+            if meter in rates:
+                raise ValueError(f"{meter} 的倍率重复")
+            rates[meter] = Fraction(row["每格升数"])
+
+    readings = defaultdict(list)
+    with (DATA / "抄表.csv").open(encoding="utf-8-sig", newline="") as source:
+        for row in csv.DictReader(source):
+            if row["采用"].strip() != "1":
+                continue
+            meter = row["设备"].strip()
+            time, dial = int(row["时刻"]), int(row["读数"])
+            if not 0 <= dial < PERIOD:
+                raise ValueError(f"{meter} 时刻 {time} 的读数超出表盘范围")
+            readings[meter].append((time, dial))
+
+    liters = {}
+    for meter, records in readings.items():
+        if meter not in rates:
+            raise ValueError(f"{meter} 缺少倍率")
+        records.sort()
+        ticks = 0
+        for (t0, a), (t1, b) in zip(records, records[1:]):
+            if t0 == t1:
+                raise ValueError(f"{meter} 时刻 {t0} 有多条有效读数")
+            # 真实增量属于 0..999，所以取模后的余数是唯一可能的增量。
+            ticks += (b - a) % PERIOD
+        liters[meter] = ticks * rates[meter]
+
+    if not liters:
+        raise ValueError("没有有效读数")
+    total = sum(liters.values())
+    if total.denominator != 1:
+        raise ValueError("总升数不是整数，请核对倍率和题面口径")
+    return {
+        "value": int(total),
+        "choice": min(liters, key=lambda meter: (-liters[meter], meter)),
+        "n": sum(volume >= THRESHOLD for volume in liters.values()),
+    }
+
+
+if __name__ == "__main__":
+    result = calculate()
+    (OUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

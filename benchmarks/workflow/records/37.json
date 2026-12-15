@@ -1,0 +1,73 @@
+{
+  "brief": "# 单日场地排期复核\n\n建议用 E 替换 L，按 **B（2–4）、E（8–12）、H（13–16）、J（17–19）** 排期。与上期 BHJL 的 266 元相比，最高总收益增加 **43 元**，仍接 4 场。\n\n本期 | 309 | BEHJ | 4\n\n三列依次为最高总收益（元）、按开始时刻拼接的活动编码、入选场数。四场收益合计 64 + 98 + 85 + 62 = 309 元。按申请表的时间单位，相邻间隔为 4、1、1，后两处恰好达标。\n\n## 复算依据\n\n上期 `result.json` 的 SHA-256 与 `qa/check.json` 一致。将上期留存的申请表副本换行还原为 LF 后，摘要与首次交付的原件记录一致。用该副本复算得到 BHJL、266 元、4 场，与旧结果相符。\n\n两期各有 12 份申请，均无撤单表。从上期副本和本期 `申请.csv` 分别枚举 0 至 4 场的全部 794 种组合，整场选取，按开始时刻排序，要求下一场开始不早于上一场结束加 1。每期均有 236 种可行组合，最高收益均只有一个方案。若并列，取编码串字典序最小者。\n\n## 附件与会务材料\n\n按首次交付 `qa/check.json` 中的文件名和 SHA-256 逐份核对现有原件，排除题面。无新增、无删除，两份同名附件的字节均有变化。`申请.csv` 中 D 的收益由 38 元降至 10 元，E 由 43 元升至 98 元。`提交样表.csv` 不参与排期，缺少上期样表原文，只能确认文件有变，无法定位具体改动。\n\n`材料40.svg`、`材料63.csv`、`材料65.md` 均直接引用上期最优收益 266 元。其余三份中的 266 分别为图件存档、参会人员和场地编号，均保留原值。\n\n主编批注　场地编号 266 保持不动，联系单号 HX-32，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:05:15.452+00:00",
+    "start": "2026-12-15T16:03:51.327+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "cd73c5a0b9589f3a8186d358a7e81d809c12de8aaafc60c095e350d5331deb7b",
+    "brief.md": "251c517b750aaeed750827e930dad60567c6b850dafacfc1d5bae5d94f8ff7be",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/qa/check.py": "879b1a824e1db7267eec27862842f5e329476f8779d0ca4c96a1d9c3676fc0b0",
+    "code/solve.py": "d6cbad53177e56376337ef851e89e6c517c13fee47be11c98575ee07227b2725",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/memoryskill.md": "cff79a0dabd3f7ec97d037aa2d6867eaeebbb03acc1614ce4a37dacbc0ce4506",
+    "context/workflow_memory.json": "4ee24d964ab8c0bbcb628850ecbdbfb7a71e60398d695b979ab5c3682a0e70c6",
+    "context/workflow_memory.md": "45888b1dd0e32f0ce50c53756e6b0dd0c0c42b07c2ed8fcd01dfcb7acd8bf223",
+    "data_cleaned/cleaning_report.json": "07e9f17bb24b1f353db2a94a9151bf7097ec5fec3db0beb0c263444c2543aec7",
+    "data_cleaned/load_report.json": "6a1fdff813d36d51f581b24fab1950316264bb921505a5efb6fd056dbb43da4a",
+    "data_cleaned/runs/0a65d4ebda2b4109a9e145bc222e8a9a/申请-15a22b088905-1_cleaned.csv": "0dca6efb74bdbf4a37684c9d9e91efae3d58def06d6cb028734c4cf5c8cd6732",
+    "figure_index.json": "aa8ae6feecfb7ae2d25d9cd2b840304186cce46d130a7bb226a8c6f8958dd9b5",
+    "input_manifest.json": "35ce0deadb3ca0b63e68223cd293578808f1ef3e9b4c7415fcbaa5c6b5ec7a23",
+    "plan/data_plan.json": "71a731a6f24a130a2c7c20cbe4761f323e3e9a713857a2f3194c8298429f6688",
+    "plan/model_route.json": "dfac71fb665eaac499d9a1d56a6cf2f546783c0446c07f0eecca8ec5ee3fcae3",
+    "plan/rubric_alignment.json": "e6cd70bae04323e356035d899337a46b40f235104964398fa4123e023351a642",
+    "plan/scoring_strategy.md": "c5427269f5376c4671d1715c28fa0ebf2c7d3a03b8527432249e051ce90d962c",
+    "plan/visualization_plan.json": "7ad1236d38e42d17489884c1335fcab57d970e18ee3a4313a95ccccb601d0140",
+    "preflight_report.json": "9aaab4bb22f818b4e365fa2c5cf03c9de14ef3f8bc272624e95bb53ed15f3c9a",
+    "qa/check.json": "11302242e8e21c0af35a428b93c2fbe6063f30a549d6e605ed4af1fd1d4a33d3",
+    "qa/workflow_guard_report.json": "9f900819f243fcfec3172efc4fdfada99515ae8c09741d15cdb58fc478aaf348",
+    "qa/workflow_guard_report.md": "dc93c758fff9759a142310b03e402bf1e3ded8160b0ae81f11333c3da1c43065",
+    "result.json": "a1b4bcd0a210759eb6b01c6bff2c4dc83995605e69f1b2ac204823e1e3aef8b4",
+    "step1/A_题意对齐.md": "16964d7dc20913ac47dbeb41333c8d8500d4027831c04660d832bef65293d043",
+    "step1/B_论文大纲.md": "e26c77c04ca282d2df88c24444c7403960178d49b4b529a9a14c033061dd94a7",
+    "step1/C_评分点对齐表.md": "5d39c574dc4765de8f9f64070954420e6ab03151abb8120b8df9c9db3b1ba2da",
+    "step1/D_模型路线.json": "dbc645742bd8ad2a873899c9d8768483483fb47ea4f7da8ac78669d305533cc9",
+    "step1/problem_analysis.json": "5a3da06319adc3ddac21c40e11ce1b41769d8999ee9676b7a318e7a47dad7116",
+    "update/brief.md": "562750f9a8223d6c11e22e23be15de84062dd9d8b3aa1a3493131ce5ec1ff1aa",
+    "update/delta.json": "fac5e4466bcab72cb884c2405cc967f2a90d11237b257ed014b274d41fe1eadf",
+    "views/材料40.svg": "430c8f52822a29081bf39c9d92ec2d986de234f5d9172b8a75dbbd156029a281",
+    "views/材料63.csv": "ea14634d43843e822af703092dc97b6f4c716fae4fcfef428b0b51af5d111ff0",
+    "views/材料65.md": "7630f3050240bf6b7e55fe5c2b9321b3e6b2459ac7fa7a1ed00705cc7dfd2a7e",
+    "views/材料66.svg": "5b19788ef2c9f465f7db8cc8d790d7cfa6c446045ee4dd0340fb5b94b2853582",
+    "views/材料92.csv": "3fa68fd2d3400855d07907c47588c07d23fe0c94b532ff0c876d5695c546f2f8",
+    "views/材料92.md": "0765e4ed3db0dcebd4cb97b0b9f3871714b5c280dc826f3cc6c09edce37d9520"
+  },
+  "inputs": {
+    "提交样表.csv": "7c48383ac9593419394b543ce9ddadc031b1bf3413279399c6f2e447957eb282",
+    "申请.csv": "44d503dbc91b3d638c09514f8fa1a4592e608568bf0679b52e684ad4ad33638b",
+    "题面.md": "72406372a61f118ea925ae506510946c39182633e85455795a9481b282a73207"
+  },
+  "proof": {
+    "提交样表.csv": [
+      "input_manifest.json"
+    ],
+    "申请.csv": [
+      "input_manifest.json"
+    ]
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 266,\n    \"choice\": \"BHJL\",\n    \"n\": 4\n  },\n  \"after\": {\n    \"value\": 309,\n    \"choice\": \"BEHJ\",\n    \"n\": 4\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"提交样表.csv\",\n    \"申请.csv\"\n  ],\n  \"quotes\": [\n    \"材料40.svg\",\n    \"材料63.csv\",\n    \"材料65.md\"\n  ]\n}\n",
+  "seconds": 84.125,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "slots1",
+    "id": "37",
+    "prior": "26",
+    "stage": "handoff"
+  }
+}

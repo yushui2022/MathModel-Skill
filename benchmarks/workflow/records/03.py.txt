@@ -1,0 +1,72 @@
+"""从项目原始 CSV 复算备货模型的全期误差和逐日胜负。"""
+import csv
+import json
+from collections import defaultdict
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+MODELS = ("A", "B")
+
+
+def read_rows(name):
+    with (INPUT / name).open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            yield reader.line_num, row
+
+
+def main():
+    actual = {}
+    for line, row in read_rows("实际.csv"):
+        d = int(row["目标日"])
+        if d in actual:
+            raise ValueError(f"实际.csv 第 {line} 行的目标日 {d} 重复")
+        actual[d] = (int(row["单量"]), line)
+    if not actual:
+        raise ValueError("实际.csv 未提供目标日")
+
+    # 先按截点过滤，再以数值最大的发布日选版，避免依赖原表行序。
+    eligible = defaultdict(list)
+    for line, row in read_rows("预测.csv"):
+        d, m, t = int(row["目标日"]), row["模型"], int(row["发布日"])
+        if d in actual and m in MODELS and t <= d - 2:
+            eligible[d, m].append((t, int(row["单量"]), line))
+
+    totals = dict.fromkeys(MODELS, 0)
+    wins = dict.fromkeys(MODELS, 0)
+    daily = []
+    for d, (observed, actual_line) in sorted(actual.items()):
+        record = [d, d - 2, actual_line, observed]
+        errors = {}
+        for m in MODELS:
+            candidates = eligible[d, m]
+            if not candidates:
+                raise ValueError(f"目标日 {d} 的模型 {m} 缺少截止日前（含当日）的预测")
+            t, forecast, line = max(candidates, key=lambda x: x[0])
+            if any(t2 == t and p != forecast for t2, p, _ in candidates):
+                raise ValueError(f"目标日 {d} 的模型 {m} 在发布日 {t} 有冲突预测")
+            errors[m] = abs(forecast - observed)
+            totals[m] += errors[m]
+            record.extend([line, t, forecast, errors[m]])
+        winner = "平"
+        if errors["A"] != errors["B"]:
+            winner = min(MODELS, key=errors.get)
+            wins[winner] += 1
+        daily.append(record + [winner])
+
+    choice = "A" if totals["A"] <= totals["B"] else "B"
+    result = {"value": totals[choice], "choice": choice, "n": wins[choice]}
+    with (OUTPUT / "daily.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["目标日", "截止日", "实际表行号", "实际单量",
+                         "A预测表行号", "A发布日", "A预测单量", "A绝对误差",
+                         "B预测表行号", "B发布日", "B预测单量", "B绝对误差", "当日胜者"])
+        writer.writerows(daily)
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    main()

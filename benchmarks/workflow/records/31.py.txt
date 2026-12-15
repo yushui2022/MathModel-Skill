@@ -1,0 +1,64 @@
+"""按客群加权比较试用方案。只需 Python 标准库。"""
+
+import csv
+import json
+from fractions import Fraction
+from pathlib import Path
+
+
+def rows(path):
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        yield from csv.DictReader(source)
+
+
+def solve(folder):
+    returns = [p for p in folder.glob("回收-*.csv") if p.is_file()]
+    if len(returns) != 1:
+        raise ValueError(f"应有唯一一份回收-*.csv，实际有 {len(returns)} 份")
+
+    weights = {}
+    for row in rows(folder / "客群.csv"):
+        group = row["组别"].strip()
+        weight = Fraction(row["权重百分数"]) / 100
+        if not group or group in weights or weight < 0:
+            raise ValueError(f"组别或权重无效：{group}")
+        weights[group] = weight
+    if sum(weights.values()) != 1:
+        raise ValueError("客群权重合计应为 100%")
+
+    # 同一方案同一客群如分批回收，先汇总票数再求比率。
+    votes = {}
+    for row in rows(returns[0]):
+        plan, group = row["方案"].strip(), row["客群"].strip()
+        valid, yes = int(row["有效票"]), int(row["赞同票"])
+        if not plan or group not in weights or not 0 <= yes <= valid:
+            raise ValueError(f"方案、客群或票数无效：{row}")
+        groups = votes.setdefault(plan, {})
+        total, agreed = groups.get(group, (0, 0))
+        groups[group] = total + valid, agreed + yes
+    if not votes:
+        raise ValueError("回收表为空")
+
+    rates = {}
+    for plan, groups in votes.items():
+        rate = Fraction(0)
+        for group, weight in weights.items():
+            total, agreed = groups.get(group, (0, 0))
+            if total == 0:
+                raise ValueError(f"{plan} 的{group}组缺少有效票")
+            rate += weight * Fraction(agreed, total)
+        rates[plan] = rate
+
+    # 精确分数降序、方案名字母升序；仅对胜出方案换算基点并四舍五入。
+    choice = min(rates, key=lambda name: (-rates[name], name))
+    value = int(rates[choice] * 10000 + Fraction(1, 2))
+    n = sum(total for total, _ in votes[choice].values())
+    return {"value": value, "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    output = Path(__file__).resolve().parents[1]
+    result = solve(output.parent / "problem_files")
+    (output / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

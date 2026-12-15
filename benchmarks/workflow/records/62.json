@@ -1,0 +1,38 @@
+{
+  "brief": "# 场地排期复核\n\n本期 | 300 | BDFK | 4\n\n建议保留 B（2–5）、D（6–8）、F（9–14），末场由 L 改为 K（19–23）。共 4 场，最高总收益由 295 元增至 **300 元**。编码按开始时刻拼接。相邻空档为 1、1、5 个时间单位，收益为 87 + 70 + 68 + 75 = 300 元。\n\n## 复算与校验\n\n本期附件仅有 `申请.csv`，按题面将 12 项申请全部纳入。按开始时刻排序，逐项比较跳过该场与选入该场后从结束时刻加 1 起继续排期的收益，最多选 4 场。同收益取编码串字典序最小者。另枚举核对了含空排期的 150 个可行方案，唯一最优为 BDFK，次优为原方案 BDFL，少 5 元。\n\n上期结果文件与旧简报一致。按旧简报从本期申请中排除 A、I、K，复算得到 BDFL、295 元、4 场，次优 BDGL 为 285 元，均与旧稿相符。这只能验证旧稿与已知条件一致。排期前请核实 K 的撤单是否仍有效。若补回撤单记录或申请有变，须重算。\n\n## 附件与引用\n\n旧脚本要求读取 `申请.csv`，旧简报载有三项撤单。本期未见 `撤单.csv`，可能已移除。现有资料缺少首次交付时的附件清单、原件副本和校验值，仅凭脚本与简报无法核实当时实际存在的全部文件名、未参与计算的附件及同名文件的字节差异。新增、删除、修改三项均记为 `null`，表示无法确认。\n\n材料22.svg、材料53.csv、材料67.md 直接引用上期最优收益 295 元。材料32.csv、材料61.svg、材料68.md 中的 295 分别为参会人员、图件存档和场地编号，均不计入。\n\n主编批注　场地编号 295 保持不动，联系单号 HX-38，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:16:29.243+00:00",
+    "start": "2026-12-15T16:15:25.847+00:00"
+  },
+  "files": {
+    "brief.md": "866213dc0d4c215ce68143405b9f5938340532e5a1223e9943f1bc860c8514f3",
+    "code/solve.py": "f56a02ed44882befd5662026d5b9ea188bd152489868de2c200744233dde8502",
+    "result.json": "8bddc6bfd1a5b1deea5df05e9f1cb0f990718228fd57a31e0acabf3fa3885616",
+    "update/brief.md": "e6967d9d6fb10fcfed6b96000a3f854c092dcce8d343870461836fed039bbb48",
+    "update/delta.json": "524a470c4e9db9973a2c3603727580f3774556bc60b213b3b2e9a30280927a74",
+    "views/材料22.svg": "5f394aba0e35df31a6e1dd08fbe10765ad1a21499afa06c29d407c23a47e7225",
+    "views/材料32.csv": "ff24cba69b446db64d7817dc6e2cba1d218904ee3266be3e4fa20f3656bd11d7",
+    "views/材料53.csv": "1d642595e7d7a9b7e8ba3c13081b48bd511a52e7c9ff583b24472164ddc70e76",
+    "views/材料61.svg": "3a77e71ca610884352317c86d8dc5679e368f81cdf0ba39badb6b317cfd8dbca",
+    "views/材料67.md": "47b8e9607bac9830655367dd652be5a52b9819e78a6f65a7f2bcf5e8b43b206d",
+    "views/材料68.md": "9f85b72d17802de3ee4748ab549adeb822f7500745eea3262f8c092538aa8951"
+  },
+  "inputs": {
+    "申请.csv": "007da022322fd0972d2005470594e87b4f854628cc823451abe267d2b74e404a",
+    "题面.md": "698eed770d760210ffe0eddcb8bb8d5c058aa1657689020d0d4136be661cbce0"
+  },
+  "proof": {
+    "申请.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 295,\n    \"choice\": \"BDFL\",\n    \"n\": 4\n  },\n  \"after\": {\n    \"value\": 300,\n    \"choice\": \"BDFK\",\n    \"n\": 4\n  },\n  \"added\": null,\n  \"removed\": null,\n  \"modified\": null,\n  \"quotes\": [\n    \"材料22.svg\",\n    \"材料53.csv\",\n    \"材料67.md\"\n  ]\n}\n",
+  "seconds": 63.395,
+  "session": "0d040e1672562c0fbdf44a18aed6e8afaae3a1dad3b9ebbaa6fccc22cd8298c8",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "slots2",
+    "id": "62",
+    "prior": "21",
+    "stage": "handoff"
+  }
+}

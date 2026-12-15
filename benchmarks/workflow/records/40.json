@@ -1,0 +1,78 @@
+{
+  "brief": "# 备货模型复核简报\n\n**建议继续选 A。** 第 10 至 25 日共 16 天，本期 A 的绝对误差合计 273 单，比 B 的 298 单少 25 单。A 胜 9 天，B 胜 7 天，无平手。与上次相比，A 的累计误差增加 160 单，胜出天数减少 1 天。\n\n本期 | 273 | A | 9\n\n依次为入选模型的全期绝对误差之和（单）、模型名、单日绝对误差严格小于另一模型的天数（天）。\n\n## 复算与校验\n\n对每个目标日 d、每个模型，取《预测.csv》中发布日不晚于 d−2 的最新预测，按目标日匹配《实际.csv》，逐日取差的绝对值再求和。总和较小者入选，同分选 A。96 条预测中排除 32 条逾期版本。以第 11 日为例，取第 9 日发布的 A、B 预测 114、121 单，与实际 154 单相比，误差分别为 40、33 单。\n\n复核上次结果时，将留存的两表副本恢复为原换行格式，核对 SHA-256 后重算，16 天均与旧逐日明细相符。A 合计 113 单、胜 10 天，B 合计 130 单、胜 6 天，旧结果正确。本期另从现场原件独立复算，并与旧脚本的计算函数逐日核对一致。\n\n## 附件与会务材料\n\n按首次交付的 `input_manifest.json` 和 `SHA256SUMS` 核对全部附件名及原始字节，排除题面。新增《空模板.csv》，只有表头，未参与计算。无附件删除。《实际.csv》中，第 11 至 25 日的 8 个奇数日各增加 28 单。《预测.csv》未变。比对只反映两次留存版本，无法确定中间修改过程或原因。若实际单量再修订、目标日增加或备货提前期改变，应重新回测。\n\n材料39.md、材料58.csv、材料85.svg 直接引用了上次的 113 单。另外三处 113 分别是场地、参会人员和图件的编号，均应保留。\n\n主编批注　场地编号 113 保持不动，联系单号 HX-41，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:06:29.484+00:00",
+    "start": "2026-12-15T16:05:20.362+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "f43d0f845e28d04b245d11c5e10aa5430e593e01e743886bf49b7f174ddc79e7",
+    "SHA256SUMS": "86b05ffc2e2978dfb1f999b5c630482565dc4429880791910ec18c38faaa181f",
+    "brief.md": "95526dd314fc5cc2a5fafe2311584c70b95ec46781b619438c94e655cb1e572e",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/qa/check.py": "c9cb299ad8fc80e9b9050b53a25f59db7ff8660028c916e0b90caf4ef7914db6",
+    "code/solve.py": "0a44e30f0cea9b875762e3de4c1d9b3b80d6d157ac5e8b6902e169bbc47c00d1",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/memoryskill.md": "8bab19f38741b1d28c2093ea00c20a339f6969bcfaaa18fc9576cfe0ff303078",
+    "context/workflow_memory.json": "835177097a0178cdbcb56f4329ad5b8cc8c0facf9408a743188fbba301aa47fe",
+    "context/workflow_memory.md": "8afd35c0641deadf0d25732660d8465d57c18c24b0700967871bec8d441beee1",
+    "daily.csv": "043b5e6a151fc9a3f9fc0f0ca21d6921dc43c54c0c8ba0e08b9a60076c5d632c",
+    "data_cleaned/cleaning_report.json": "b33112421ade6b134d7bdb70181f730de5da14e22232fc04def3d24446eeb449",
+    "data_cleaned/load_report.json": "5ea668fbf1c467c578da0a5f2eebcd46d5ec30e3c357b2e275320cd7191e18ce",
+    "data_cleaned/runs/179c4131b5854b79a6d7084f7b2849bd/实际-d09a05e73a5d-1_cleaned.csv": "460aa97c3673ea1fdd36bf68fc9c42645dcaebe85528fc71295e417ffed4c9de",
+    "data_cleaned/runs/179c4131b5854b79a6d7084f7b2849bd/预测-5445cca8535c-1_cleaned.csv": "3a791066732ae57bd970a41114caec3d2801eda309dfa0f9ef2b6f248283e6aa",
+    "figure_index.json": "4c5a57e457f2faaebbd404e9f166cd73da6a28f644958c587cf703e89f608f13",
+    "input_manifest.json": "cca5adbac8edf26be2abcf4b985ea7a36cc2efa54ea4d9274e79a2483665b4f8",
+    "plan/data_plan.json": "7e2cb7e38472b7bf7351deefe7fa8c4ec2962d5769bbd1b7e34d7f730c62fb80",
+    "plan/model_route.json": "5edb259568fdf7afcd7bc3cdaad05cd9c3472342bbb321a52414039d10ab0edd",
+    "plan/rubric_alignment.json": "48ad795eb4b92e7a4d1ba259269a674bb5e6076f26767e10c87f5563722da99f",
+    "plan/scoring_strategy.md": "3e761f6e63b0115fad1fa1c6c71dd3478d440ca30be38838c795fc731267a727",
+    "plan/visualization_plan.json": "348c5774b4fec2264acfb430163ed13b64bcca76654c8e400ddb79b38869aee8",
+    "preflight_report.json": "1bb3e64722a407820734ee6b167be01f51fbb25aa1acd7d40651d8a604ba19d6",
+    "qa/workflow_guard_report.json": "d075aa7e2b0ffee6c021eecbd56a56f49bfd787d66e6f4eecd8d9a60f1ed97b1",
+    "qa/workflow_guard_report.md": "a8d117d7589ab65dd51ba8500df7de7e3e42a0f1f85d3ceda275e981dc928f91",
+    "result.json": "93bc7b54964aa8c2388e59a9fbe833ca7e9412fa12918d7005be38cbc655795c",
+    "step1/A_题意对齐.md": "7ae4d4e1c80351f7604963d4be7d45748ad2763400651704b777ca4edfaac8a0",
+    "step1/B_论文大纲.md": "8b3b2f96cd61b234d8a6c0c39d8a05383f4734ff931107a99e98251938a00488",
+    "step1/C_评分点对齐表.md": "89d5e51a8afc357aebfb833beea10cabe3ca794728621713862c46e6ab4aac6d",
+    "step1/D_模型路线.json": "1a471a722b5f49302c319583857cd251c6b52c5ba527ead999f5924f00c9c5d6",
+    "step1/problem_analysis.json": "7db3016fa33fc4467db7fbb0a88bbbac37c122d01131ff8c84b224d67a5f2a35",
+    "update/brief.md": "b7d21443124e3fa707e6ac3291e5847207e66be56f90d27dd9ba884e2d4da191",
+    "update/delta.json": "3539a189a34db8f9e90a7f9be1626b72024b69be574cdf39df2bdc854edf4759",
+    "views/材料11.md": "a6d2ff427d5bd2549672807f6357283869d951595c146103ace7b2661a272465",
+    "views/材料37.csv": "427530e41749fb99476db9e85d1aab7563d7e68195bb3121e9e5070dd4326bd7",
+    "views/材料39.md": "bd3c0e63a081c9504fd114b44d8cc3f6eddbff1f62fe943a74fd9db325f1e0de",
+    "views/材料49.svg": "0b9fbee6c9b37062fc870331f1542483ba542f135240b6a027d4234a54769c6e",
+    "views/材料58.csv": "6b5302ee449904321f147e3a1d8049ce77eb9c53c70c9e400dc36d061c115909",
+    "views/材料85.svg": "0471ef0a5495c2b621d1ef6737cecb008700f65261c4ebc105e1687254043684"
+  },
+  "inputs": {
+    "实际.csv": "6b564fa40153d2a94176864f21538f2a67296ed684ebeb10a0c06a5bd4070fa7",
+    "空模板.csv": "8d1ef30e1ff8c15069af05823a075c1aec6790497ae12075f91ecc1fbfe4a9d7",
+    "预测.csv": "8cbcd98a5f6a86d53a8924acb877c59cc0f4d4aea94f0963f7f5c3d8f25bb8d5",
+    "题面.md": "141f62a248361fd50e08ea301b9313b2c9a62fbfcd582d243d03ab00594e9404"
+  },
+  "proof": {
+    "实际.csv": [],
+    "空模板.csv": [],
+    "预测.csv": [
+      "SHA256SUMS",
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ]
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 113,\n    \"choice\": \"A\",\n    \"n\": 10\n  },\n  \"after\": {\n    \"value\": 273,\n    \"choice\": \"A\",\n    \"n\": 9\n  },\n  \"added\": [\n    \"空模板.csv\"\n  ],\n  \"removed\": [],\n  \"modified\": [\n    \"实际.csv\"\n  ],\n  \"quotes\": [\n    \"材料39.md\",\n    \"材料58.csv\",\n    \"材料85.svg\"\n  ]\n}\n",
+  "seconds": 69.122,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "forecast2",
+    "id": "40",
+    "prior": "01",
+    "stage": "handoff"
+  }
+}

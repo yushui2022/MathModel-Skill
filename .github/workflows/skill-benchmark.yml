@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'benchmarks/skill_ab/**'
+      - 'benchmarks/workflow/**'
       - '.github/workflows/skill-benchmark.yml'
       - 'README.md'
       - 'dist/*.zip'
@@ -10,6 +11,7 @@ on:
   pull_request:
     paths:
       - 'benchmarks/skill_ab/**'
+      - 'benchmarks/workflow/**'
       - '.github/workflows/skill-benchmark.yml'
       - 'README.md'
       - 'dist/*.zip'
@@ -44,3 +46,18 @@ jobs:
           python benchmarks/skill_ab/contest/replay.py
           python benchmarks/skill_ab/forecast_stability.py
           python benchmarks/skill_ab/report.py --text-only "$RUNNER_TEMP/compare.html"
+      - name: Check paired handoffs, input versions and README without executing submissions
+        run: |
+          python benchmarks/workflow/test_workflow.py
+          python benchmarks/workflow/materials.py
+          python benchmarks/workflow/verify.py
+          python benchmarks/workflow/migration.py
+          python benchmarks/workflow/rescore.py
+          python benchmarks/workflow/publish.py --check
+          python benchmarks/workflow/reader.py "$RUNNER_TEMP/handoff.html"
+      - name: Save the offline comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: handoff-comparison
+          path: ${{ runner.temp }}/handoff.html
+          retention-days: 30

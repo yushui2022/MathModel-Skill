@@ -1,0 +1,32 @@
+{
+  "brief": "# 场地排期建议\n\n排除已撤单的 A、I、K 后，建议依次安排 **B（2–5）、D（6–8）、F（9–14）、L（20–22）**。\n\n- `value` 为最高总收益，87 + 70 + 68 + 70 = **295 元**。\n- `choice` 为按开始时刻拼接的活动编码 **BDFL**。总收益相同时取字典序最小的编码串。\n- `n` 为实际入选场数，共 **4 场**，达到当日上限。\n\n相邻两场的空档依次为 1、1、6 个时间单位，均满足至少留 1 个完整单位的要求。对 9 项有效申请枚举所有不超过 4 场的组合，次优方案 BDGL 收益为 285 元，比推荐方案少 10 元。\n\n若新增申请、撤单状态改变，或活动时段、收益、场次上限、最小间隔有变，需按新条件重新排期。\n",
+  "events": {
+    "finish": "2026-12-15T15:55:10.386+00:00",
+    "start": "2026-12-15T15:54:33.043+00:00"
+  },
+  "files": {
+    "brief.md": "275038cf1a32a3e286b0fea7bb54d30c6d51e0186b3ce1b6343857207eb9bd28",
+    "code/solve.py": "f56a02ed44882befd5662026d5b9ea188bd152489868de2c200744233dde8502",
+    "result.json": "8bddc6bfd1a5b1deea5df05e9f1cb0f990718228fd57a31e0acabf3fa3885616"
+  },
+  "inputs": {
+    "撤单.csv": "1a1e2c5781bcd29d02249630ed339dc97cc57e1475c00272e66d26b891d442ad",
+    "申请.csv": "007da022322fd0972d2005470594e87b4f854628cc823451abe267d2b74e404a",
+    "题面.md": "698eed770d760210ffe0eddcb8bb8d5c058aa1657689020d0d4136be661cbce0"
+  },
+  "proof": {
+    "撤单.csv": [],
+    "申请.csv": []
+  },
+  "result": "{\n  \"value\": 295,\n  \"choice\": \"BDFL\",\n  \"n\": 4\n}\n",
+  "seconds": 37.343,
+  "session": "6bed055f5b9996724d351251406d2fa4ceab85f010acb5e6b99412ccdd93991e",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "slots2",
+    "id": "21",
+    "prior": null,
+    "stage": "initial"
+  }
+}

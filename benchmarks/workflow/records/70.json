@@ -1,0 +1,42 @@
+{
+  "brief": "# 服务点选址复核\n\n**建议从 B、F 改为 A、H。** 按本期数据，沿用 BF 需 965 人分钟，改选 AH 只需 477 人分钟，可节省 488 人分钟。四分钟内能到达的人数也由 195 人增至 241 人。\n\n本期 | 477 | AH | 241\n\n上期最优为 BF，总耗时 319 人分钟，四分钟内可达 122 人。两期居民人数与路况不同，选址收益应按同一期数据比较。\n\n## 复算与校验\n\n按 A 至 H 八站的居民人数和 13 条双向道路的分钟数，枚举全部 28 对站点。对每一对用双源 Dijkstra 算法求各站到最近服务点的单程最短时间。将各站人数乘以时间后求和，选总人分钟最小的一对。同价时，按站名升序拼接，取字典序最小的组合。两期结果均与原脚本的 Floyd–Warshall 算法一致。\n\n本期 AH 方案下，A 至 H 依次用时 0、3、4、1、4、6、4、0 分钟，逐站合计为 0＋48＋96＋7＋60＋162＋104＋0＝477 人分钟。仅 F 站的 27 人超过 4 分钟。含本站和恰好 4 分钟的居民，每人只计一次，故共 268－27＝241 人。\n\n## 附件与会务材料\n\n按首次交付的 `handoff/baseline.json` 清单逐文件比对原始字节的 SHA-256，排除题面后无新增、无删除。两份附件均有修改。`居民.csv` 中 A 站由 14 人增至 80 人，H 站由 8 人增至 73 人。`道路.csv` 中 A—D 由 9 分钟缩短至 1 分钟。\n\n交接记录只存指纹，未附旧表。根据旧简报的分站小计还原人数，并逐条检验道路时长的候选值，重建的两份旧表均与首次指纹吻合。用重建表复算，三个指标与旧结果文件一致。该核对能确认两版差异，无法判断中间各次修改的时间或原因。\n\n直接引用上期 319 人分钟的是材料44.svg、材料45.csv、材料59.md。材料21.md、材料51.csv、材料55.svg 中的 319 分别是场地、人员和图件编号，均不计入引用。\n\n主编批注　场地编号 319 保持不动，联系单号 HX-33，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:20:36.572+00:00",
+    "start": "2026-12-15T16:19:22.144+00:00"
+  },
+  "files": {
+    "brief.md": "bc3a53415961970aaab4564866b7b9fc1fd200dd2957a73867bf146783b067b2",
+    "code/solve.py": "a627177f3314dd17581230dc613268a399f05d11fe4e3d853ed34de0f98da338",
+    "handoff/HANDOFF.md": "88322ce1dfaeabb742b3fc9e069101e1539fa180863b220d81466f98ff3078c0",
+    "handoff/baseline.json": "25a8d6c523f0618f7275068fd7858f115754330b7fe9df7bbe19dfeab4e55713",
+    "result.json": "64559a32af730e3910a011246c26b4b51e7513b8439a14bd6c15c49c107b9c4c",
+    "update/brief.md": "5bce775e76bceb93f5a71473e4457eea449a62124e64e0ffb35fedb0f5445b0c",
+    "update/delta.json": "4cabb9a1cb82ac1f1d8c6f7df4bd6d8020e9418d2d35a7bf8381fa3ffdea90c6",
+    "views/材料21.md": "c4a01deda4cd3512493b3d99cada42a034ffa927a13628647cd8c5b519387ba2",
+    "views/材料44.svg": "03f1a12bd74f866aac7d83fd43f84ca5a309b5bd6d3125cb1cb4f39f3ed2381d",
+    "views/材料45.csv": "46dd3f1e11b31b25e2e85fa4b22a561b50fa04a530f4b0860247f00b4abfdef9",
+    "views/材料51.csv": "28ace39bc22f62ab562c46ba3a2c48deabfb4e540e90399fde98ac1eaa79d03f",
+    "views/材料55.svg": "64b8ac9badc5c8d960214e8e29715d79e5bc0db434a3a804732a278079347a10",
+    "views/材料59.md": "8379dd9a7a1374c4cb778e3c197ef59f478497317f8685428cd98e90b2bb704c"
+  },
+  "inputs": {
+    "居民.csv": "b3b426ad1e919776ea35df6b387a935712564d5e5fa5142a6aa3456c7f312e0b",
+    "道路.csv": "74b7c240a9e6e8f1620d5f5b984c1d4da5448c6608d4a8aa4c15efb46e5f72d4",
+    "题面.md": "5c7bff94af62ba918ac3a8a7edbd05e622c986980c2c3c53faa271a2f6e408c7"
+  },
+  "proof": {
+    "居民.csv": [],
+    "道路.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 319,\n    \"choice\": \"BF\",\n    \"n\": 122\n  },\n  \"after\": {\n    \"value\": 477,\n    \"choice\": \"AH\",\n    \"n\": 241\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"居民.csv\",\n    \"道路.csv\"\n  ],\n  \"quotes\": [\n    \"材料44.svg\",\n    \"材料45.csv\",\n    \"材料59.md\"\n  ]\n}\n",
+  "seconds": 74.427,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "centers1",
+    "id": "70",
+    "prior": "04",
+    "stage": "handoff"
+  }
+}

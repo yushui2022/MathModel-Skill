@@ -1,0 +1,55 @@
+"""按设备汇总有效抄表间隔的用水量，单位为升。"""
+import csv
+import json
+from collections import defaultdict
+from pathlib import Path
+
+
+def calculate(folder):
+    rates = {}
+    with (folder / "倍率.tsv").open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            device = row["设备"]
+            if not device or device in rates:
+                raise ValueError(f"倍率表的设备编号缺失或重复：{device!r}")
+            rates[device] = int(row["每格升数"])
+
+    readings = defaultdict(list)
+    with (folder / "抄表.csv").open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["采用"].strip() != "1":
+                continue
+            device = row["设备"]
+            if device not in rates:
+                raise ValueError(f"设备 {device!r} 缺少倍率")
+            tick = int(row["读数"])
+            if not 0 <= tick < 1000:
+                raise ValueError(f"设备 {device} 读数超出表盘范围")
+            readings[device].append((int(row["时刻"]), tick))
+
+    litres = {}
+    for device, series in readings.items():
+        series.sort()
+        ticks = 0
+        for (t0, a), (t1, b) in zip(series, series[1:]):
+            if t0 == t1:
+                raise ValueError(f"设备 {device} 在时刻 {t0} 有多条有效读数")
+            # 每段增量小于一整圈，差值模 1000 即为真实增量。
+            ticks += (b - a) % 1000
+        litres[device] = ticks * rates[device]
+
+    if not litres:
+        raise ValueError("无有效读数，无法选出用水最多的设备")
+    return {
+        "value": sum(litres.values()),
+        "choice": min(litres, key=lambda d: (-litres[d], d)),
+        "n": sum(total >= 400 for total in litres.values()),
+    }
+
+
+if __name__ == "__main__":
+    output = Path(__file__).resolve().parents[1]
+    result = calculate(output.parent / "problem_files")
+    (output / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

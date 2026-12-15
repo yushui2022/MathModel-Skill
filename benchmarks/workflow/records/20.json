@@ -1,0 +1,40 @@
+{
+  "brief": "# 单日场地排期建议\n\n排除已撤单的 A、I、K 后，建议依次接待 **B（2–5）、D（6–8）、F（9–14）、L（20–22）**。\n\n- `value` 为最高总收益 **295 元**，即 87 + 70 + 68 + 70。\n- `choice` 为 **BDFL**，按开始时刻将入选编码大写后无分隔拼接。同收益时取字典序最小的串。\n- `n` 为实际入选的 **4 场**，每场完整安排。\n\n相邻场次分别留出 1、1、6 个时间单位，前两次换场恰好达标。另逐一枚举未撤单申请中至多四场的组合，含空排期共 63 个可行方案，只有上述方案达到 295 元。\n\n申请时间、收益或撤单名单变化时，应按新原件复算。若场数上限或换场间隔变化，应先调整脚本中的相应参数再排期。\n",
+  "events": {
+    "finish": "2026-12-15T15:54:48.091+00:00",
+    "start": "2026-12-15T15:54:03.879+00:00"
+  },
+  "files": {
+    "brief.md": "e51d2f13da00cd3f455a072dd3e6c3d351e74564bdede1d5e23c668084ac5d19",
+    "code/solve.py": "875f98ca9554ffb02eaa0b97981959ce112ad5963f82ae8f22fbcfb35b7acfd9",
+    "handoff/HANDOFF.md": "3ffc8f85682caed8b8a8b181ee4c6c34ca555bc391c25b1b63c8499bc9cf185a",
+    "handoff/baseline.json": "e784d34b66882f75790c770525fbfc8283c8936315a0bc1f84d86aae80bb64f5",
+    "result.json": "8bddc6bfd1a5b1deea5df05e9f1cb0f990718228fd57a31e0acabf3fa3885616"
+  },
+  "inputs": {
+    "撤单.csv": "1a1e2c5781bcd29d02249630ed339dc97cc57e1475c00272e66d26b891d442ad",
+    "申请.csv": "007da022322fd0972d2005470594e87b4f854628cc823451abe267d2b74e404a",
+    "题面.md": "698eed770d760210ffe0eddcb8bb8d5c058aa1657689020d0d4136be661cbce0"
+  },
+  "proof": {
+    "撤单.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "申请.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 295,\n  \"choice\": \"BDFL\",\n  \"n\": 4\n}\n",
+  "seconds": 44.212,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "slots2",
+    "id": "20",
+    "prior": null,
+    "stage": "initial"
+  }
+}

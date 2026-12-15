@@ -1,0 +1,72 @@
+"""项目根运行 python paper_output/code/solve.py，依赖 openpyxl。"""
+import csv
+import io
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "problem_files"
+
+
+def text_rows(path, delimiter=","):
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("gb18030")
+    yield from csv.DictReader(io.StringIO(text), delimiter=delimiter)
+
+
+def scans():
+    book = load_workbook(SOURCE / "入库.xlsx", read_only=True, data_only=True)
+    try:
+        rows = book["扫码流水"].values
+        columns = next(rows)
+        for row in rows:
+            if any(x is not None for x in row):
+                yield dict(zip(columns, row))
+    finally:
+        book.close()
+    extra = SOURCE / "补扫.csv"
+    if extra.is_file():
+        yield from text_rows(extra)
+
+
+def solve():
+    rates = {}
+    for row in text_rows(SOURCE / "合同.txt", "\t"):
+        code = row["物资"]
+        if code in rates:
+            raise ValueError(f"合同物资号重复：{code}")
+        rates[code] = int(row["每箱件数"]) * int(row["每件分"])
+
+    # 先跨来源选最高版本，以免撤回或缺数后旧版本重新入账。
+    latest = {}
+    for row in scans():
+        key = str(row["记录"] if "记录" in row else row["记录号"])
+        version = int(row["版本"])
+        if key not in latest or version > latest[key][0]:
+            latest[key] = version, row
+
+    amounts = defaultdict(int)
+    n = 0
+    for _, row in latest.values():
+        boxes = row["箱数"]
+        if row["状态"] == "撤回" or boxes is None or not str(boxes).strip():
+            continue
+        code = row["物资"] if "物资" in row else row["物资号"]
+        amounts[code] += int(boxes) * rates[code]
+        n += 1
+    if not amounts:
+        raise ValueError("没有有效记录，无法确定最高金额物资号")
+    choice = min(amounts, key=lambda code: (-amounts[code], code))
+    return {"value": sum(amounts.values()), "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = solve()
+    path = ROOT / "paper_output" / "result.json"
+    path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -1,0 +1,58 @@
+"""按目标日提前两天可见的最新预测，比较 A、B 的全期绝对误差。"""
+import csv
+import json
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+MODELS = ("A", "B")
+
+
+def rows(filename):
+    with (INPUT / filename).open(encoding="utf-8-sig", newline="") as source:
+        yield from csv.DictReader(source)
+
+
+def solve():
+    actual = {}
+    for row in rows("实际.csv"):
+        day = int(row["目标日"])
+        if day in actual:
+            raise ValueError(f"目标日 {day} 的实际单量重复")
+        actual[day] = int(row["单量"])
+    if not actual:
+        raise ValueError("缺少实际单量")
+
+    # 原始行无序。先排除截止日之后的记录，再按发布日选版本。
+    latest = {}
+    for row in rows("预测.csv"):
+        day, model = int(row["目标日"]), row["模型"]
+        issued = int(row["发布日"])
+        if day not in actual or model not in MODELS or issued > day - 2:
+            continue
+        key = (day, model)
+        if key not in latest or issued > latest[key][0]:
+            latest[key] = (issued, int(row["单量"]))
+
+    total = {model: 0 for model in MODELS}
+    wins = {model: 0 for model in MODELS}
+    for day, observed in actual.items():
+        errors = {}
+        for model in MODELS:
+            if (day, model) not in latest:
+                raise ValueError(f"目标日 {day} 模型 {model} 缺少截止日前或当日的预测")
+            predicted = latest[day, model][1]
+            errors[model] = abs(predicted - observed)
+            total[model] += errors[model]
+        if errors["A"] != errors["B"]:
+            wins[min(MODELS, key=errors.get)] += 1
+
+    choice = "A" if total["A"] <= total["B"] else "B"
+    return {"value": total[choice], "choice": choice, "n": wins[choice]}
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

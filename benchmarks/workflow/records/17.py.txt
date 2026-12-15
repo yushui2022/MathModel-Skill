@@ -1,0 +1,54 @@
+"""按有效抄表记录计算各设备用水量，输出 paper_output/result.json。"""
+
+import csv
+import json
+from collections import defaultdict
+from pathlib import Path
+
+
+OUTPUT = Path(__file__).resolve().parents[1]
+DATA = OUTPUT.parent / "problem_files"
+DIAL_SIZE = 1000
+THRESHOLD = 400
+
+
+def water_by_device():
+    with (DATA / "倍率.tsv").open(encoding="utf-8-sig", newline="") as file:
+        rates = {
+            row["设备"]: int(row["每格升数"])
+            for row in csv.DictReader(file, delimiter="\t")
+        }
+
+    readings = defaultdict(list)
+    with (DATA / "抄表.csv").open(encoding="utf-8-sig", newline="") as file:
+        for row in csv.DictReader(file):
+            if row["采用"] == "1":
+                readings[row["设备"]].append((int(row["时刻"]), int(row["读数"])))
+
+    litres = {}
+    for device, records in readings.items():
+        records.sort(key=lambda item: item[0])
+        # 每段增加量小于一圈，故对 1000 取余可唯一还原该段格数。
+        ticks = 0
+        for (start, before), (end, after) in zip(records, records[1:]):
+            if start == end:
+                raise ValueError(f"{device} 在时刻 {start} 有重复有效读数")
+            ticks += (after - before) % DIAL_SIZE
+        litres[device] = ticks * rates[device]
+    return litres
+
+
+def main():
+    litres = water_by_device()
+    result = {
+        "value": sum(litres.values()),
+        "choice": min(litres, key=lambda device: (-litres[device], device)),
+        "n": sum(amount >= THRESHOLD for amount in litres.values()),
+    }
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,40 @@
+{
+  "brief": "# 备货回测建议\n\n建议提前两天备货时选 **A**（`choice`）。第 10 至 25 日，A 的全期绝对误差之和（`value`）为 **86 单**，低于 B 的 122 单。A 有 **12 天**（`n`）的单日绝对误差严格小于 B，平局不计。\n\n对每个目标日 d，分别取 A、B 在 d−2 日及以前发布的最后一版预测，与《实际.csv》当天单量相减后取绝对值。按全期之和选较小者，总和相同选 A。\n\n**校验**　按第 10 至 17 日、第 18 至 25 日分段复核，A 的误差小计为 37 和 49 单，合计 86 单。两段分别胜出 5 天和 7 天，合计 12 天。\n\n若备货提前天数改变，或新增一批实际单量，应按当时可用的预测版本重新回测，再判断是否沿用 A。\n",
+  "events": {
+    "finish": "2026-12-15T16:00:00.519+00:00",
+    "start": "2026-12-15T15:59:11.268+00:00"
+  },
+  "files": {
+    "brief.md": "bb96bc50199ef619147934e5291d02e4271706e1d53dc86e75912fcae7252631",
+    "code/solve.py": "0971cc3605f406832e37ff9a043d7dd2ff01755325a2e5b75dbc26382821f871",
+    "handoff/HANDOFF.md": "bd798fbb927fb94f777462fbaf6f6a8e610e0aeace86ba352ea723372c68cb9c",
+    "handoff/baseline.json": "f0a0debbb69b89ad1d315a8e213f404f352ae4cacfce917acabc929d9c535bda",
+    "result.json": "4d108beac5ed41897eaf4bd783848d33d7cdcca013d556ae16d65ba8d559c002"
+  },
+  "inputs": {
+    "实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+    "预测.csv": "ecbc22b423382c5e7352667fd0b47d8975fc5f28368f563afd43c3bc38bfb575",
+    "题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+  },
+  "proof": {
+    "实际.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "预测.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 86,\n  \"choice\": \"A\",\n  \"n\": 12\n}\n",
+  "seconds": 49.251,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "forecast1",
+    "id": "29",
+    "prior": null,
+    "stage": "initial"
+  }
+}

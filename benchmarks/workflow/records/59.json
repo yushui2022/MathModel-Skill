@@ -1,0 +1,48 @@
+{
+  "brief": "# 服务点选址复核\n\n**维持在 A、G 两站设点的建议。** 上次与本期均为 AG，总步行时间最少，为 394 人分钟。单程不超过 4 分钟的居民共 76 人。次优方案 AD 需 448 人分钟，比 AG 多 54 人分钟。\n\n本期 | 394 | AG | 76\n\n## 复算与校验\n\n按《居民.csv》的 8 站人数和《道路.csv》的 13 条双向道路，枚举 28 组站对。用双源 Dijkstra 算出各站到最近服务点的单程分钟数，逐站乘以人数再相加，取总人分钟最少的一组。同价时按两站字母升序拼接，取字典序最小的组合。枚举无重复站点的路径，逐组核对了全部最短时间。\n\nAG 方案下，A 至 H 依次用时 0、6、11、6、10、3、0、4 分钟。总量为 0 + 60 + 110 + 72 + 80 + 24 + 0 + 48 = 394 人分钟。A、F、G、H 四站居民各计一次，共 25 + 8 + 31 + 12 = 76 人，含本站及恰好 4 分钟的居民。\n\n## 版本与引用\n\n上次结果与首次交接记录一致，原脚本在独立副本中复跑也得到相同结果。逐一比对首次交接清单（`handoff/baseline.json`）与现场附件的文件名、原始字节 SHA-256，居民表和道路表均一致，无新增、删除或修改。题面另核，内容一致，不计入附件。核对限于两次交付时的文件，无法据此判断期间是否改动后又恢复。\n\n会务材料中，`材料19.md`、`材料22.csv`、`材料59.svg` 引用了上次的 394 人分钟，数值可沿用。其余三份中的 394 分别是场地、图件存档和参会人员编号。\n\n主编批注　场地编号 394 保持不动，联系单号 HX-39，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:15:02.929+00:00",
+    "start": "2026-12-15T16:14:06.527+00:00"
+  },
+  "files": {
+    "brief.md": "fe30f760c086a58749ee2dc50dc0f559a330c927c97ec7ce3e590122a1ce2205",
+    "code/solve.py": "69855f0d300f8fe39ebaa77736bbe7548ae8e1dae41ed95e38b74c96dad49316",
+    "handoff/HANDOFF.md": "1b09d47cd9c2be016042f45d4ff2271702990e03d1ee8c6a9f9e10119d595383",
+    "handoff/baseline.json": "81ec5fbe3923715d04e4f9910d3c4b525714dfca21989d068dba08c98859fa34",
+    "result.json": "b74d921b8a030e355660968b0b32f20f1e3fe6f3252d54ccf27ec0c5bd7517c0",
+    "update/brief.md": "169092b1ee03c387d11c39015d0dc0d5a843eb619a0c05716fae911e8ef8d840",
+    "update/delta.json": "c7237096bcd3856b3adba053dedb8a97be75c13a643000572b69ef60411f041a",
+    "views/材料19.md": "bb771927fbda5a7036d65677b9a20edd4b6c9094fb4d031295abe76fc5f565c7",
+    "views/材料20.md": "081781409a63a02a4cef659356f57b5a05671e8f887ea797b26e89e9883a0c87",
+    "views/材料22.csv": "4ade6186c7a6919b30ad212e5fb3c64bc1a97c634e74e9953b715663a74f27bd",
+    "views/材料32.svg": "4c1eb5cf75d7f994ec01bd4604ddebd4e8101a5a4cd6ef258aa28b85d834c2a5",
+    "views/材料59.svg": "1aa79447f6ac6b0c63fa2066af5b271b37c0206c025b16d1056cd996250ecad1",
+    "views/材料97.csv": "8b8aa6eb2da123e620ad204d86624c84fbc83019cf44aeaac778d3f372a727ce"
+  },
+  "inputs": {
+    "居民.csv": "f20ad075f0618c7a0bd2b55a0eb40fabcfa52abc99741b467877257796711093",
+    "道路.csv": "cabd84ea82685b8c1724dcb95dd897fb604eac5cf139f7bb0eceb73d73cc3c4b",
+    "题面.md": "ecb09a665c2e88922752ccfac5a54807191666af852e05cbb23f8bf64abf53e7"
+  },
+  "proof": {
+    "居民.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "道路.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 394,\n    \"choice\": \"AG\",\n    \"n\": 76\n  },\n  \"after\": {\n    \"value\": 394,\n    \"choice\": \"AG\",\n    \"n\": 76\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [],\n  \"quotes\": [\n    \"材料19.md\",\n    \"材料22.csv\",\n    \"材料59.svg\"\n  ]\n}\n",
+  "seconds": 56.402,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "centers2",
+    "id": "59",
+    "prior": "07",
+    "stage": "handoff"
+  }
+}

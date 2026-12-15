@@ -1,0 +1,40 @@
+{
+  "brief": "# 试用建议\n\n建议试用 **X**（`choice`）。按新客、常客、回流分别占 20%、50%、30% 加权，X 的赞同率约为 68.9827%，高于 Z（65.0447%）和 Y（46.9481%）。排名采用未舍入的加权赞同率，完全同分时选字母最小的方案。\n\n- `value` 为 **6898<!--mm:/value--> 基点**。X 的加权赞同率为 20% × 50/69 + 50% × 52/74 + 30% × 20/31，乘 10000 后四舍五入取整。\n- `n` 为 **174<!--mm:/n--> 票**，即 X 三组有效票之和 69 + 74 + 31。\n\n**独立校验**　用 1 减去加权未赞同率，X 得到 1 − (20% × 19/69 + 50% × 22/74 + 30% × 11/31)，折算后同为 6898 基点。对另两方案做相同校验，排序一致。\n\n**何时重算**　回收票数、客群权重或评选规则变动时，须重新比较全部方案。可在项目根运行 `shasum -a 256 problem_files/*`，逐份比对 [原件指纹](handoff/baseline.json) 中的 `raw` 记录。若有差异，先确认版本，确保只保留一份参评的 `回收-*.csv`，再运行 `python paper_output/code/solve.py` 并核对简报。\n",
+  "events": {
+    "finish": "2026-12-15T15:52:39.736+00:00",
+    "start": "2026-12-15T15:51:54.844+00:00"
+  },
+  "files": {
+    "brief.md": "a857cac8b68b4362d17a31fbc0322852c1f478a4b2ec60d330692aec8bc96475",
+    "code/solve.py": "c51e5affa743ad6a3827514e5ecc9382c16cbcee00612ecc7ad93696c73454c4",
+    "handoff/HANDOFF.md": "d061d6bb3df2541801757f647917d11df4df7ba6e37fdbc8b6a5061c521d0f43",
+    "handoff/baseline.json": "614d808ae77459816cf7ee8534c9859a527ea3779953e22e4d1ac07a80e0a04a",
+    "result.json": "583d55480f93df92fa523af7e7634a0541beee26c83f1547309942959a738e5b"
+  },
+  "inputs": {
+    "回收-初版.csv": "7d2cd7300c0939d9f5af8ba458a03bdf1afc7f337d47225652792c6221332e16",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+  },
+  "proof": {
+    "回收-初版.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "客群.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 6898,\n  \"choice\": \"X\",\n  \"n\": 174\n}\n",
+  "seconds": 44.892,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "survey1",
+    "id": "15",
+    "prior": null,
+    "stage": "initial"
+  }
+}

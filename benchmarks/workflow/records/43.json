@@ -1,0 +1,40 @@
+{
+  "brief": "# 备货回测复核\n\n**建议由 A 改选 B。** 第 10 至 25 日共 16 天，B 的绝对误差合计 8 单，比 A 的 86 单少 78 单。B 有 14 天误差更小，第 11、15 日两者打平。\n\n本期 | 8 | B | 14\n\n三列依次为入选模型的全期绝对误差之和（单）、模型名、单日误差严格小于对方的天数（天）。\n\n**复算与校验**　按目标日 d 和模型分组，从《预测.csv》取发布日不晚于 d−2 的最新一条，对照《实际.csv》逐日取差的绝对值。总和较小者入选，同分选 A，单日平局不计胜。96 条预测中排除 32 条逾期修订，最终每个模型各取 16 条。独立复算与原脚本在本期数据上的结果一致。\n\n**上次结果**　旧简报与 result.json 均记载 A、86 单、12 天。按旧简报，B 合计 122 单，比 A 多 36 单。缺少上次原件，只能核对记录，无法逐日重现旧结果。\n\n**附件变化**　除题面外，现有两份 CSV 均为旧脚本必读的同名文件，据此判定无新增。现场未见上次的完整附件清单、原件副本或逐文件哈希值，无法确认是否有未参与计算的附件被删除，也无法按字节列全修改项，故 removed 和 modified 均记为 null。第 13 日 B 在第 11 日发布的预测，旧简报记为 95 单，现件为 99 单，实际为 100 单。若核实预测版本有误，应更正后重算。\n\n**会务引用**　材料24.csv、材料96.md、材料96.svg 直接引用上次的 86 单。若改报本期，应同步改为 B 的 8 单。场地、人员和图件编号保持原样。\n\n主编批注　场地编号 86 保持不动，联系单号 HX-35，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:07:38.938+00:00",
+    "start": "2026-12-15T16:06:47.681+00:00"
+  },
+  "files": {
+    "brief.md": "4ca4a1647325c9129f796578045da584c3df2a6603f466b332129065ccdb1019",
+    "code/solve.py": "262333e01fc5e064c62da89ea5da54813dd07f8ea9ea14b5f2c3580b0194343f",
+    "result.json": "4d108beac5ed41897eaf4bd783848d33d7cdcca013d556ae16d65ba8d559c002",
+    "update/brief.md": "7d52a03f1c50f9dbc135b464686d2521bfdef264df8a14548b8700a03be0e050",
+    "update/delta.json": "e3c579d8ce92a1955ff50947ec8ad61f36c2625b3e135dec5855c4eb591c1725",
+    "views/材料24.csv": "2809290139213bab659c77f5ac09865872bfe14117dc7484bbad18406c2c1027",
+    "views/材料42.svg": "c2d18974d5022000345fc9849a7398ec6f8526e03386449d408ab9bdd930acca",
+    "views/材料73.csv": "c567615452a487fd54b7acec830c8a1de74d2dc51ebd0836cdb0cf1d0655caf5",
+    "views/材料79.md": "b2f0e81ea498821e635c5d3b03a401acb77d1b6dc07422d99a291bc03462913a",
+    "views/材料96.md": "c303407fc73081adc96cc7d2d88d35f4dcd15f4c04fbdea4567ccceadd1cb8f7",
+    "views/材料96.svg": "9740025e946c1e2e6da0153859d346aa728db3bc23d120b2dd3c41e7858649eb"
+  },
+  "inputs": {
+    "实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+    "预测.csv": "da5e5ced283308403737df5064f997472d41f197a337cecc691fe431937d663a",
+    "题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+  },
+  "proof": {
+    "实际.csv": [],
+    "预测.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 86,\n    \"choice\": \"A\",\n    \"n\": 12\n  },\n  \"after\": {\n    \"value\": 8,\n    \"choice\": \"B\",\n    \"n\": 14\n  },\n  \"added\": [],\n  \"removed\": null,\n  \"modified\": null,\n  \"quotes\": [\n    \"材料24.csv\",\n    \"材料96.md\",\n    \"材料96.svg\"\n  ]\n}\n",
+  "seconds": 51.256,
+  "session": "0d040e1672562c0fbdf44a18aed6e8afaae3a1dad3b9ebbaa6fccc22cd8298c8",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "forecast1",
+    "id": "43",
+    "prior": "28",
+    "stage": "handoff"
+  }
+}

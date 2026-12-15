@@ -1,0 +1,40 @@
+{
+  "brief": "# 用水核算简报\n\n建议优先核对 P06 的运行时长和用水记录。它在时刻 0 至 4 用水 684 升，居六台设备之首，单凭总量还不能判定有漏水。\n\n- **总用水量（value）为 2413 升。** 《抄表.csv》中只保留“采用”为 1 的 30 条记录，按设备和时刻升序排列。相邻读数之差对 1000 取余，逐台累加后乘以《倍率.tsv》中的每格升数，再汇总。\n- **用水最多的设备（choice）为 P06。** 按设备总升数排名，并列时取编号最小者。\n- **用水至少 400 升的设备数（n）为 3 台。** P02、P03 和 P06 均达到该门槛，恰好 400 升也计入。\n\n**校验**　六台表均回零一次。按“末读数 − 首读数 + 1000”换算，P01 至 P06 分别用水 239、430、579、147、334、684 升，合计 2413 升，与逐段计算一致。\n\n若有效记录或倍率有变，需重新计算。若相邻有效读数之间可能增加 1000 格或更多，表盘读数无法唯一确定增量，应先补查回零次数，再判断总量与排名。\n",
+  "events": {
+    "finish": "2026-12-15T15:53:19.974+00:00",
+    "start": "2026-12-15T15:52:30.444+00:00"
+  },
+  "files": {
+    "brief.md": "cf31c598dd042419585e8b4b13951a3741dfda26fdd0a508958f15b082eec844",
+    "code/solve.py": "551a50371bb8a5af6e08299e778beb871d8fbc7dbedcb28d1d04ce83b1603dd8",
+    "handoff/HANDOFF.md": "f3fd11042b5dd5205ea92019001e4ca14ab1e571d33338e3b467198336543485",
+    "handoff/baseline.json": "1e67d8624ba532e2cba9ac98fece17d97f9b1f7a452f6ed5df8fbc7965847a52",
+    "result.json": "d79385f4a2b644f1621a1345ebba165df07a0c68f910d69680d3a501c12d3287"
+  },
+  "inputs": {
+    "倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+    "抄表.csv": "da6e191ee584ed2cddbcf3a780eb0cb99b93e02d4d8ef448b843516a4ddfcffd",
+    "题面.md": "eae5ff32268b0742c49732207047d3e0dc2ee9064b26f82e8bd907cce7cf3089"
+  },
+  "proof": {
+    "倍率.tsv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "抄表.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 2413,\n  \"choice\": \"P06\",\n  \"n\": 3\n}\n",
+  "seconds": 49.529,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "meters2",
+    "id": "16",
+    "prior": null,
+    "stage": "initial"
+  }
+}

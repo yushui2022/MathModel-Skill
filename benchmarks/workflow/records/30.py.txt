@@ -1,0 +1,62 @@
+"""从项目根目录执行 python paper_output/code/solve.py，重算备货回测。"""
+
+import csv
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "problem_files"
+
+
+def read_rows(filename):
+    with (DATA / filename).open(encoding="utf-8-sig", newline="") as source:
+        yield from csv.DictReader(source)
+
+
+def solve():
+    actual = {}
+    for row in read_rows("实际.csv"):
+        day = int(row["目标日"])
+        if day in actual:
+            raise ValueError(f"目标日 {day} 的实际单量重复")
+        actual[day] = int(row["单量"])
+    if not actual:
+        raise ValueError("实际单量为空")
+
+    # 原表未按时间排序。仅在截止日及以前的版本中找最大发布日。
+    versions = {}
+    for row in read_rows("预测.csv"):
+        day, model = int(row["目标日"]), row["模型"]
+        issued = int(row["发布日"])
+        if issued > day - 2 or day not in actual or model not in ("A", "B"):
+            continue
+        history = versions.setdefault((day, model), {})
+        history.setdefault(issued, set()).add(int(row["单量"]))
+
+    totals = {"A": 0, "B": 0}
+    wins = {"A": 0, "B": 0}
+    for day, observed in actual.items():
+        errors = {}
+        for model in totals:
+            history = versions.get((day, model))
+            if not history:
+                raise ValueError(f"目标日 {day} 的模型 {model} 缺少截止前预测")
+            issued = max(history)
+            if len(history[issued]) != 1:
+                raise ValueError(f"目标日 {day} 的模型 {model} 在发布日 {issued} 的预测不唯一")
+            forecast, = history[issued]
+            errors[model] = abs(forecast - observed)
+            totals[model] += errors[model]
+        if errors["A"] < errors["B"]:
+            wins["A"] += 1
+        elif errors["B"] < errors["A"]:
+            wins["B"] += 1
+
+    choice = "A" if totals["A"] <= totals["B"] else "B"
+    return {"value": totals[choice], "choice": choice, "n": wins[choice]}
+
+
+if __name__ == "__main__":
+    result = solve()
+    target = ROOT / "paper_output" / "result.json"
+    target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

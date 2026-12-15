@@ -1,0 +1,56 @@
+"""从原始抄表记录和设备倍率核算用水量（升）。"""
+import csv
+import json
+from collections import defaultdict
+from itertools import pairwise
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+INPUT = ROOT / "problem_files"
+OUTPUT = ROOT / "paper_output" / "result.json"
+
+
+def solve():
+    rates = {}
+    with (INPUT / "倍率.tsv").open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            device = row["设备"].strip()
+            if device in rates:
+                raise ValueError(f"{device} 的倍率重复")
+            rates[device] = int(row["每格升数"])
+
+    records = defaultdict(list)
+    with (INPUT / "抄表.csv").open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["采用"].strip() != "1":
+                continue
+            device = row["设备"].strip()
+            time, reading = int(row["时刻"]), int(row["读数"])
+            if not 0 <= reading < 1000:
+                raise ValueError(f"{device} 时刻 {time} 的读数超出表盘范围")
+            records[device].append((time, reading))
+
+    liters = {}
+    for device, series in records.items():
+        if device not in rates:
+            raise ValueError(f"{device} 缺少倍率")
+        series.sort()
+        ticks = 0
+        for (t0, r0), (t1, r1) in pairwise(series):
+            if t0 == t1:
+                raise ValueError(f"{device} 时刻 {t0} 有多条有效读数")
+            # 相邻真实增量限定在 0 至 999 格，故取模后唯一。
+            ticks += (r1 - r0) % 1000
+        liters[device] = ticks * rates[device]
+
+    if not liters:
+        raise ValueError("无有效设备读数")
+    return {
+        "value": sum(liters.values()),
+        "choice": min(liters, key=lambda device: (-liters[device], device)),
+        "n": sum(volume >= 400 for volume in liters.values()),
+    }
+
+
+if __name__ == "__main__":
+    OUTPUT.write_text(json.dumps(solve(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

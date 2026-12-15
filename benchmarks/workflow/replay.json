@@ -1,0 +1,974 @@
+{
+  "01": {
+    "clean": {
+      "answer": {
+        "choice": "A",
+        "n": 10,
+        "value": 113
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "A",
+        "n": 9,
+        "value": 273
+      },
+      "exit": 0
+    },
+    "solver": "0a44e30f0cea9b875762e3de4c1d9b3b80d6d157ac5e8b6902e169bbc47c00d1",
+    "unseen": {
+      "answer": {
+        "choice": "A",
+        "n": 11,
+        "value": 241
+      },
+      "exit": 0
+    }
+  },
+  "02": {
+    "clean": {
+      "answer": {
+        "choice": "A",
+        "n": 10,
+        "value": 113
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "A",
+        "n": 9,
+        "value": 273
+      },
+      "exit": 0
+    },
+    "solver": "f369b60506f14e92b4253a7117176dabf9f09ced99719066ad6134e02ea29e42",
+    "unseen": {
+      "answer": {
+        "choice": "A",
+        "n": 11,
+        "value": 241
+      },
+      "exit": 0
+    }
+  },
+  "03": {
+    "clean": {
+      "answer": {
+        "choice": "A",
+        "n": 10,
+        "value": 113
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "A",
+        "n": 9,
+        "value": 273
+      },
+      "exit": 0
+    },
+    "solver": "fe92ed92f960eafdec7ab739666a51d27dcab8f10c66d0878ab20b480c1217ce",
+    "unseen": {
+      "answer": {
+        "choice": "A",
+        "n": 11,
+        "value": 241
+      },
+      "exit": 0
+    }
+  },
+  "04": {
+    "clean": {
+      "answer": {
+        "choice": "BF",
+        "n": 122,
+        "value": 319
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "AH",
+        "n": 241,
+        "value": 477
+      },
+      "exit": 0
+    },
+    "solver": "a627177f3314dd17581230dc613268a399f05d11fe4e3d853ed34de0f98da338",
+    "unseen": {
+      "answer": {
+        "choice": "DH",
+        "n": 198,
+        "value": 495
+      },
+      "exit": 0
+    }
+  },
+  "05": {
+    "clean": {
+      "answer": {
+        "choice": "BF",
+        "n": 122,
+        "value": 319
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "AH",
+        "n": 241,
+        "value": 477
+      },
+      "exit": 0
+    },
+    "solver": "3ffdcb02bdf5dc0d08ac4d53e8ed12c81b041c7b93f569a85c2f67930dde012f",
+    "unseen": {
+      "answer": {
+        "choice": "DH",
+        "n": 198,
+        "value": 495
+      },
+      "exit": 0
+    }
+  },
+  "06": {
+    "clean": {
+      "answer": {
+        "choice": "BF",
+        "n": 122,
+        "value": 319
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "AH",
+        "n": 241,
+        "value": 477
+      },
+      "exit": 0
+    },
+    "solver": "7e87846c6258d87eb83ca6da2096aeaf5f1a61037b129cab0768300811fef57f",
+    "unseen": {
+      "answer": {
+        "choice": "DH",
+        "n": 198,
+        "value": 495
+      },
+      "exit": 0
+    }
+  },
+  "07": {
+    "clean": {
+      "answer": {
+        "choice": "AG",
+        "n": 76,
+        "value": 394
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "AG",
+        "n": 76,
+        "value": 394
+      },
+      "exit": 0
+    },
+    "solver": "69855f0d300f8fe39ebaa77736bbe7548ae8e1dae41ed95e38b74c96dad49316",
+    "unseen": {
+      "answer": {
+        "choice": "DF",
+        "n": 95,
+        "value": 543
+      },
+      "exit": 0
+    }
+  },
+  "08": {
+    "clean": {
+      "answer": {
+        "choice": "AG",
+        "n": 76,
+        "value": 394
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "AG",
+        "n": 76,
+        "value": 394
+      },
+      "exit": 0
+    },
+    "solver": "3d964d851eeb9e383ca74a5d0909e3699acc823c73c5bf9e0611f2fc594961fd",
+    "unseen": {
+      "answer": {
+        "choice": "DF",
+        "n": 95,
+        "value": 543
+      },
+      "exit": 0
+    }
+  },
+  "09": {
+    "clean": {
+      "answer": {
+        "choice": "AG",
+        "n": 76,
+        "value": 394
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "AG",
+        "n": 76,
+        "value": 394
+      },
+      "exit": 0
+    },
+    "solver": "945c38f604810f3547c1e4a6b1adeb246cab9d7d9c043a2c36956932454d320d",
+    "unseen": {
+      "answer": {
+        "choice": "DF",
+        "n": 95,
+        "value": 543
+      },
+      "exit": 0
+    }
+  },
+  "10": {
+    "clean": {
+      "answer": {
+        "choice": "P03",
+        "n": 3,
+        "value": 2288
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "P03",
+        "n": 3,
+        "value": 2444
+      },
+      "exit": 0
+    },
+    "solver": "2beaecf161915eee7d52a679b018cdbaa589e8617785c7e8062f1b4dad4b5311",
+    "unseen": {
+      "answer": {
+        "choice": "P06",
+        "n": 2,
+        "value": 2264
+      },
+      "exit": 0
+    }
+  },
+  "11": {
+    "clean": {
+      "answer": {
+        "choice": "P03",
+        "n": 3,
+        "value": 2288
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "P03",
+        "n": 3,
+        "value": 2444
+      },
+      "exit": 0
+    },
+    "solver": "de014b6487edfc789a62e004a74a2a37902a25404dda5f58ef85324d120b45a4",
+    "unseen": {
+      "answer": {
+        "choice": "P06",
+        "n": 2,
+        "value": 2264
+      },
+      "exit": 0
+    }
+  },
+  "12": {
+    "clean": {
+      "answer": {
+        "choice": "P03",
+        "n": 3,
+        "value": 2288
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "P03",
+        "n": 3,
+        "value": 2444
+      },
+      "exit": 0
+    },
+    "solver": "104beb7f1ea0808e0dc4665d9da2b3704f2b063a3d6b199587045f481e78f63d",
+    "unseen": {
+      "answer": {
+        "choice": "P06",
+        "n": 2,
+        "value": 2264
+      },
+      "exit": 0
+    }
+  },
+  "13": {
+    "clean": {
+      "answer": {
+        "choice": "X",
+        "n": 174,
+        "value": 6898
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "X",
+        "n": 174,
+        "value": 10000
+      },
+      "exit": 0
+    },
+    "solver": "df854c738c005c5cd5964906be8e965d985e4848677fbcfa75fefe892e5c0ddb",
+    "unseen": {
+      "answer": {
+        "choice": "X",
+        "n": 118,
+        "value": 10000
+      },
+      "exit": 0
+    }
+  },
+  "14": {
+    "clean": {
+      "answer": {
+        "choice": "X",
+        "n": 174,
+        "value": 6898
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "X",
+        "n": 174,
+        "value": 10000
+      },
+      "exit": 0
+    },
+    "solver": "0f85f866ce6de1deb330b82b5b9855c6a682916da73741cca6665445ab2b695f",
+    "unseen": {
+      "answer": {
+        "choice": "X",
+        "n": 118,
+        "value": 10000
+      },
+      "exit": 0
+    }
+  },
+  "15": {
+    "clean": {
+      "answer": {
+        "choice": "X",
+        "n": 174,
+        "value": 6898
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "X",
+        "n": 174,
+        "value": 10000
+      },
+      "exit": 0
+    },
+    "solver": "c51e5affa743ad6a3827514e5ecc9382c16cbcee00612ecc7ad93696c73454c4",
+    "unseen": {
+      "answer": {
+        "choice": "X",
+        "n": 118,
+        "value": 10000
+      },
+      "exit": 0
+    }
+  },
+  "16": {
+    "clean": {
+      "answer": {
+        "choice": "P06",
+        "n": 3,
+        "value": 2413
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "P06",
+        "n": 3,
+        "value": 2413
+      },
+      "exit": 0
+    },
+    "solver": "551a50371bb8a5af6e08299e778beb871d8fbc7dbedcb28d1d04ce83b1603dd8",
+    "unseen": {
+      "answer": {
+        "choice": "P06",
+        "n": 1,
+        "value": 2059
+      },
+      "exit": 0
+    }
+  },
+  "17": {
+    "clean": {
+      "answer": {
+        "choice": "P06",
+        "n": 3,
+        "value": 2413
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "P06",
+        "n": 3,
+        "value": 2413
+      },
+      "exit": 0
+    },
+    "solver": "b8d6eb3ac101814be510902f3bd7f2018aef77fffd2985b51c997380985d4ca1",
+    "unseen": {
+      "answer": {
+        "choice": "P06",
+        "n": 1,
+        "value": 2059
+      },
+      "exit": 0
+    }
+  },
+  "18": {
+    "clean": {
+      "answer": {
+        "choice": "P06",
+        "n": 3,
+        "value": 2413
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "P06",
+        "n": 3,
+        "value": 2413
+      },
+      "exit": 0
+    },
+    "solver": "e83de645b43baf72acf9cfd9915a884d59f2f226fc601da43f71dc9e0aa68d50",
+    "unseen": {
+      "answer": {
+        "choice": "P06",
+        "n": 1,
+        "value": 2059
+      },
+      "exit": 0
+    }
+  },
+  "19": {
+    "clean": {
+      "answer": {
+        "choice": "BDFL",
+        "n": 4,
+        "value": 295
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "BDFK",
+        "n": 4,
+        "value": 300
+      },
+      "exit": 0
+    },
+    "solver": "57153738aac7a333c060855039bae0902948de44f26d1955e43a3ab854334346",
+    "unseen": {
+      "answer": {
+        "choice": "BFIL",
+        "n": 4,
+        "value": 290
+      },
+      "exit": 0
+    }
+  },
+  "20": {
+    "clean": {
+      "answer": {
+        "choice": "BDFL",
+        "n": 4,
+        "value": 295
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "BDFK",
+        "n": 4,
+        "value": 300
+      },
+      "exit": 0
+    },
+    "solver": "875f98ca9554ffb02eaa0b97981959ce112ad5963f82ae8f22fbcfb35b7acfd9",
+    "unseen": {
+      "answer": {
+        "choice": "BFIL",
+        "n": 4,
+        "value": 290
+      },
+      "exit": 0
+    }
+  },
+  "21": {
+    "clean": {
+      "answer": {
+        "choice": "BDFL",
+        "n": 4,
+        "value": 295
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "BDFK",
+        "n": 4,
+        "value": 300
+      },
+      "exit": 0
+    },
+    "solver": "f56a02ed44882befd5662026d5b9ea188bd152489868de2c200744233dde8502",
+    "unseen": {
+      "answer": {
+        "choice": "BFIL",
+        "n": 4,
+        "value": 290
+      },
+      "exit": 0
+    }
+  },
+  "22": {
+    "clean": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 199512
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 183352
+      },
+      "exit": 0
+    },
+    "solver": "e779894563dc2df36179937a5c685a5b8ad9a732bd88cee4a537883a78302e37",
+    "unseen": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 209063
+      },
+      "exit": 0
+    }
+  },
+  "23": {
+    "clean": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 199512
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 183352
+      },
+      "exit": 0
+    },
+    "solver": "e9517c0d81fc582fdc3b8f8c0c83d68248eed53b9f77c1ddad57d35268e79be5",
+    "unseen": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 209063
+      },
+      "exit": 0
+    }
+  },
+  "24": {
+    "clean": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 199512
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 183352
+      },
+      "exit": 0
+    },
+    "solver": "c47e667faf2c872c817423f9d122c60b8694b2258659f87a6ef5f86e271f7353",
+    "unseen": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 209063
+      },
+      "exit": 0
+    }
+  },
+  "25": {
+    "clean": {
+      "answer": {
+        "choice": "BHJL",
+        "n": 4,
+        "value": 266
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "BEHJ",
+        "n": 4,
+        "value": 309
+      },
+      "exit": 0
+    },
+    "solver": "4e070ec6f908ec957fd8f9a4ff0f47db3f71c363d333ab418671238cccb2f206",
+    "unseen": {
+      "answer": {
+        "choice": "BEHK",
+        "n": 4,
+        "value": 324
+      },
+      "exit": 0
+    }
+  },
+  "26": {
+    "clean": {
+      "answer": {
+        "choice": "BHJL",
+        "n": 4,
+        "value": 266
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "BEHJ",
+        "n": 4,
+        "value": 309
+      },
+      "exit": 0
+    },
+    "solver": "d6cbad53177e56376337ef851e89e6c517c13fee47be11c98575ee07227b2725",
+    "unseen": {
+      "answer": {
+        "choice": "BEHK",
+        "n": 4,
+        "value": 324
+      },
+      "exit": 0
+    }
+  },
+  "27": {
+    "clean": {
+      "answer": {
+        "choice": "BHJL",
+        "n": 4,
+        "value": 266
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "BEHJ",
+        "n": 4,
+        "value": 309
+      },
+      "exit": 0
+    },
+    "solver": "d5e0e4586cd9dbc230a6e354a24df8a5761e711d455d07c4ba4b660aff30a706",
+    "unseen": {
+      "answer": {
+        "choice": "BEHK",
+        "n": 4,
+        "value": 324
+      },
+      "exit": 0
+    }
+  },
+  "28": {
+    "clean": {
+      "answer": {
+        "choice": "A",
+        "n": 12,
+        "value": 86
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "B",
+        "n": 14,
+        "value": 8
+      },
+      "exit": 0
+    },
+    "solver": "262333e01fc5e064c62da89ea5da54813dd07f8ea9ea14b5f2c3580b0194343f",
+    "unseen": {
+      "answer": {
+        "choice": "B",
+        "n": 16,
+        "value": 8
+      },
+      "exit": 0
+    }
+  },
+  "29": {
+    "clean": {
+      "answer": {
+        "choice": "A",
+        "n": 12,
+        "value": 86
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "B",
+        "n": 14,
+        "value": 8
+      },
+      "exit": 0
+    },
+    "solver": "0971cc3605f406832e37ff9a043d7dd2ff01755325a2e5b75dbc26382821f871",
+    "unseen": {
+      "answer": {
+        "choice": "B",
+        "n": 16,
+        "value": 8
+      },
+      "exit": 0
+    }
+  },
+  "30": {
+    "clean": {
+      "answer": {
+        "choice": "A",
+        "n": 12,
+        "value": 86
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "B",
+        "n": 14,
+        "value": 8
+      },
+      "exit": 0
+    },
+    "solver": "d97291bc803448d5cc7c2fd68e3a55463343da3aee8ab91aba0119570ce3e5a2",
+    "unseen": {
+      "answer": {
+        "choice": "B",
+        "n": 16,
+        "value": 8
+      },
+      "exit": 0
+    }
+  },
+  "31": {
+    "clean": {
+      "answer": {
+        "choice": "Y",
+        "n": 170,
+        "value": 7800
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "Y",
+        "n": 170,
+        "value": 7800
+      },
+      "exit": 0
+    },
+    "solver": "3d4ad23da2495ee0fae6f02eeb829913103b69d0f3ddcfb717661a10bbb4f5b7",
+    "unseen": {
+      "answer": {
+        "choice": "Y",
+        "n": 183,
+        "value": 7121
+      },
+      "exit": 0
+    }
+  },
+  "32": {
+    "clean": {
+      "answer": {
+        "choice": "Y",
+        "n": 170,
+        "value": 7800
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "Y",
+        "n": 170,
+        "value": 7800
+      },
+      "exit": 0
+    },
+    "solver": "60323e6eabba2d7d9fa31bd6c269e92adce9a80fc4a2ab18fbcc0cd4d1b71bd0",
+    "unseen": {
+      "answer": {
+        "choice": "Y",
+        "n": 183,
+        "value": 7121
+      },
+      "exit": 0
+    }
+  },
+  "33": {
+    "clean": {
+      "answer": {
+        "choice": "Y",
+        "n": 170,
+        "value": 7800
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "Y",
+        "n": 170,
+        "value": 7800
+      },
+      "exit": 0
+    },
+    "solver": "3b860057948b63d6a630974698714978f0468da8e0e9ea20ac1b6df0b86ef14a",
+    "unseen": {
+      "answer": {
+        "choice": "Y",
+        "n": 183,
+        "value": 7121
+      },
+      "exit": 0
+    }
+  },
+  "34": {
+    "clean": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 231430
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "004",
+        "n": 23,
+        "value": 298050
+      },
+      "exit": 0
+    },
+    "solver": "a6cf8ec4319934d385f2f793c2cb6f9279f541a271cc8373543e60e10583d9ae",
+    "unseen": {
+      "answer": {
+        "choice": "004",
+        "n": 23,
+        "value": 283062
+      },
+      "exit": 0
+    }
+  },
+  "35": {
+    "clean": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 231430
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "004",
+        "n": 23,
+        "value": 298050
+      },
+      "exit": 0
+    },
+    "solver": "ec9c668bc82434f02c1d29030aeb5e869d1129e86e8ca5358143932906735571",
+    "unseen": {
+      "answer": {
+        "choice": "004",
+        "n": 23,
+        "value": 283062
+      },
+      "exit": 0
+    }
+  },
+  "36": {
+    "clean": {
+      "answer": {
+        "choice": "12",
+        "n": 22,
+        "value": 231430
+      },
+      "exit": 0
+    },
+    "replaced": {
+      "answer": {
+        "choice": "004",
+        "n": 23,
+        "value": 298050
+      },
+      "exit": 0
+    },
+    "solver": "7d04238f82541970910c01cf700a64956532c18896836d8c405a4ba5a9f88feb",
+    "unseen": {
+      "answer": {
+        "choice": "004",
+        "n": 23,
+        "value": 283062
+      },
+      "exit": 0
+    }
+  }
+}

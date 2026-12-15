@@ -1,0 +1,45 @@
+{
+  "brief": "# 入库结算复核\n\n建议将本批结算金额从 199512 分下调至 **183352 分（1833.52 元）**，减少 16160 分。金额最高的物资仍为 `12`（77080 分），有效记录仍为 22 条。\n\n本期 | 183352 | 12 | 22\n\n**复算口径**　以上三项依次为全批金额（分）、金额最高的物资号和有效记录数（条）。本期无《补扫.csv》。只取《入库.xlsx》“扫码流水”中的 28 条，按记录号保留最大版本后剩 24 条。剔除已撤回的 M01 和缺箱数的 M04，保留零箱的 M05。按物资号原字符串匹配制表符分隔的合同，区分 `004` 与 `04`，22 条均匹配。逐条以箱数 × 每箱件数 × 每件分计价，再按物资求和。金额并列时取字符串升序首项。\n\n**核对结果**　改用先汇总箱数再计价的算法，`004`、`04`、`031`、`12` 分别为 37312、21920、47040、77080 分，合计与逐条复跑一致。差额全部来自 `04`，共 32 箱，每箱 5 件，每件由 238 分降至 137 分，减少 32 × 5 × 101 = 16160 分。\n\n**附件依据与局限**　按首次交付的 `handoff/baseline.json` 核对全部附件文件名及原始字节的 SHA-256，排除题面。无新增或删除，《入库.xlsx》未变，仅《合同.txt》有修改。旧结果文件与首次交付指纹一致。未留存旧合同原件，按旧简报中 `04` 的 38080 分反推单价为 238 分，仅在内存中还原该单价后，合同指纹与首次记录一致，复算也吻合旧结果的三项数值。若收到补扫或合同再次调整，需重算后再结算。\n\n**会务引用**　`材料14.md`、`材料67.csv`、`材料87.svg` 直接引用上轮入库金额 199512 分。场地、参会人员和图件存档编号虽同值，均不属于结算金额。\n\n主编批注　场地编号 199512 保持不动，联系单号 HX-31，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:18:57.922+00:00",
+    "start": "2026-12-15T16:17:54.349+00:00"
+  },
+  "files": {
+    "brief.md": "7f1619cf093eef2b2cfae9824faa1a370e90f7a25f32cc0a7810b397cb6f8773",
+    "code/solve.py": "e9517c0d81fc582fdc3b8f8c0c83d68248eed53b9f77c1ddad57d35268e79be5",
+    "handoff/HANDOFF.md": "f8661d27d05169e54d28424793461fc9f5fef6aa2309723c53fea380c8072dbd",
+    "handoff/baseline.json": "e366032866802ed995041adf011f523df8a60c749c8fd8dcc7ec5665206d2934",
+    "result.json": "0360686c18558ac4b8d75694ddd36f3e9fec0407cbc1dadb61e172f8781be890",
+    "update/brief.md": "6d45d8724226b913cc75285ae35a35a37e9e0442a87cf922363aac79f096e663",
+    "update/delta.json": "98624076ee0ba1037d9d296ce58ae8db4e90f125c551c03cba07e64ffe444873",
+    "views/材料11.md": "96cb93e6171f59306ad54399ac17d4689d796d5dd42acef974ecfa450bce1c97",
+    "views/材料14.md": "a49fb95c3a1e0d0cef35e6bf18fc1ea3b53c8af94003b5a46e7595236cdbb471",
+    "views/材料45.svg": "3ba2bacef320c994392d9841c505a21d520ffc2b450f4bd5d70e1226b2ceb65e",
+    "views/材料67.csv": "cbd075bbbd37e7d8f5e40556612164a9d5226d9b178767b673b5fe154731c87a",
+    "views/材料87.csv": "ab6a977645419fdc8633d0f30af2ae7f16a34879f7fe73271396c2d30d211dbf",
+    "views/材料87.svg": "449a938618d7f6cea2f57a1e2a6283ab27d82992435b4e25935b7c3d977c9f1a"
+  },
+  "inputs": {
+    "入库.xlsx": "e3c4bc6afba69967fecf0c33ad639b05be66b644f861ceb6a6b5c289fcf4a40b",
+    "合同.txt": "33646e0159fbf49207c26cd364049a6096199710e0243804e9a8a9163072a82f",
+    "题面.md": "995d3b6d8110f941b8102105de39099535f14b326fe829d9600bd998ea0fcc09"
+  },
+  "proof": {
+    "入库.xlsx": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "合同.txt": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 199512,\n    \"choice\": \"12\",\n    \"n\": 22\n  },\n  \"after\": {\n    \"value\": 183352,\n    \"choice\": \"12\",\n    \"n\": 22\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"合同.txt\"\n  ],\n  \"quotes\": [\n    \"材料14.md\",\n    \"材料67.csv\",\n    \"材料87.svg\"\n  ]\n}\n",
+  "seconds": 63.572,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "supply1",
+    "id": "66",
+    "prior": "23",
+    "stage": "handoff"
+  }
+}

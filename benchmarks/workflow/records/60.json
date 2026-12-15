@@ -1,0 +1,80 @@
+{
+  "brief": "# 服务点选址复核｜仍建议在 A、G 两站设点\n\n本期 | 394 | AG | 76\n\n上期与本期三项结果一致。A、G 是唯一最优组合（choice），116 人单程总步行时间（value）为 **394 人分钟**，比次优的 A、D 少 54 人分钟。单程不超过 4 分钟的居民（n）共 **76 人**，含 A、G 本站 56 人、F 站 8 人和恰好走 4 分钟的 H 站 12 人，每人只计一次。\n\n## 复算与校验\n\n用上期存档表逐条更新双向道路的最短耗时，复核了[全部 28 个方案](../tables/pairs.csv)和[旧结果](../result.json)。本期直接读取[居民表](../../problem_files/居民.csv)和[道路表](../../problem_files/道路.csv)，枚举不重复经过站点的路径，求各站到两个服务点的最短时间，取较小值乘本站人数后求和。总和最小者入选，同价按站名升序拼接后取字典序最小者。两次计算的 224 个逐站耗时全部一致。\n\nA 至 H 站到最近服务点依次需 0、6、11、6、10、3、0、4 分钟。若居民分布、道路方向或耗时改变，需重选两站。若只改覆盖时间上限，重算覆盖人数即可。\n\n## 附件与会务引用\n\n按[首次交付清单](../input_manifest.json)和[原件校验记录](../qa/check.json)核对题面以外的全部附件。居民.csv（52 字节）和道路.csv（100 字节）的文件名、字节数与 SHA-256 均一致，无新增、删除或修改。核对仅覆盖两次交付时的文件，无法判断期间是否改动后又恢复。\n\n6 份材料中，[材料19.md](../views/材料19.md)、[材料22.csv](../views/材料22.csv)和[材料59.svg](../views/材料59.svg)直接引用上期的 394 人分钟，可沿用。另 3 处同值数字分别是场地、图件和参会人员编号。\n\n主编批注　场地编号 394 保持不动，联系单号 HX-39，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:16:19.557+00:00",
+    "start": "2026-12-15T16:14:52.315+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "aba1abde2eb7295525d2833399ee5be1fa84a9e1b833a465c4ffb7aa3cad2f33",
+    "brief.md": "3a12f40e3237f1fa6a7d74eecbed2fddaf6e11a5be7408565cda8ee7a9e824f8",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/qa/check.py": "bbc9f22b188636ff07c5f3f371b5a8e011f495301c3c2e568d4cbe78214c0f5b",
+    "code/solve.py": "3d964d851eeb9e383ca74a5d0909e3699acc823c73c5bf9e0611f2fc594961fd",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "eefbb00c0bfbf1aa45c84726cbb4c57859193ed3286f64a418ff44922f48a51d",
+    "context/workflow_memory.md": "1ca155899aaf903f72846406540a668f87631a530a5dcbf94179f5a299e92e17",
+    "data_cleaned/cleaning_report.json": "2c870be9d4a9ca0fdba58fa5ded765c540eadd6469d347e2a05a0fa5b8e4157a",
+    "data_cleaned/load_report.json": "79c7afb0c9b9e098d170b6960deedbed65015e22f038dd8839fc50782396eda5",
+    "data_cleaned/runs/4b4ebb10c9864138b098d15971862a90/居民-c1f0003c2fc3-1_cleaned.csv": "3de62e7a2b28c34d28150e70cc6e2036be8e2408f5a0091bfa5f497c9d2dbfa4",
+    "data_cleaned/runs/4b4ebb10c9864138b098d15971862a90/道路-00f97cf3508d-1_cleaned.csv": "95cd37d02a0f7738d730512fff0811d026cd89e7caa1d98e23b16dded86821d0",
+    "figure_index.json": "d33e64866d6676508ec93a1845396b98fd33fc97ea69c183450cf4a05936c6ae",
+    "input_manifest.json": "6d326310a397e3779c88b040f4985b7a026011e0f0ecfcc2cffe2f560ec8e00b",
+    "plan/data_plan.json": "655517599d93171bb8c768ef38b03716c0056fca19b1bed4b2c809fa71db3263",
+    "plan/model_route.json": "84fa43fedbb64f6756bfd6d348e7def3ff1421af9b8d8b53ef4d958192ff5e34",
+    "plan/rubric_alignment.json": "16b4cc013b435dc5ee511e5643631b40777045b61f2af0d4d90e71f9afc100c2",
+    "plan/scoring_strategy.md": "ad2a0a781804a24edbc8b2486f3068245696158e36666ffa62ecd0f76b244285",
+    "plan/visualization_plan.json": "9d93b9a91c1748da8a8a43e0a35b8826b56fd41e7e40a129de63b5bd09570576",
+    "preflight_report.json": "e5651e12f1e6ed950b1d0da81901cdddde63b721e88f60e3afb541eff6ab28a0",
+    "qa/check.json": "37cb2248325df1617784be189af8edc502f8d7d88332d1e5aa32c1e27bb5aa73",
+    "qa/workflow_guard_report.json": "8008a6ba44a9c42f3de4522c10e13da18112a69651608aa3360e1aff6ab17a0a",
+    "qa/workflow_guard_report.md": "c3536cfeb9cc3d8e43b18e29e4dbd1a0e5778ee404d0c7e2d50f4f600fb697a1",
+    "result.json": "b74d921b8a030e355660968b0b32f20f1e3fe6f3252d54ccf27ec0c5bd7517c0",
+    "step1/A_题意对齐.md": "891f9a2749b0b97ed8660fb43b6ca76ea6fb856fa2305083197c041afa99e3a3",
+    "step1/B_论文大纲.md": "5cd7faf0dba6cbbaa90ea35877cb8d4012bed1738dcba5070df206f8722e2b08",
+    "step1/C_评分点对齐表.md": "6819e687c8f8c64e987d60500371687d3ee5401699c9a46f3d8fdb49f9009e04",
+    "step1/D_模型路线.json": "e5460a51850465edd603645803a492a4d80047e834c34169477ece328f40ce39",
+    "step1/problem_analysis.json": "7537fd4168d1bc5d84967f6f28a050fda801c025c51a5299f4c5a4e885746af0",
+    "tables/pairs.csv": "8a7bb168a15ed566eb50febb8350fe321ab977845ec7adbd1580f1b5eec3869c",
+    "update/brief.md": "34250617309ece34687d9e0484bdb55118edf55368c2011bc2ccb8d644e355f7",
+    "update/delta.json": "c7237096bcd3856b3adba053dedb8a97be75c13a643000572b69ef60411f041a",
+    "views/材料19.md": "bb771927fbda5a7036d65677b9a20edd4b6c9094fb4d031295abe76fc5f565c7",
+    "views/材料20.md": "081781409a63a02a4cef659356f57b5a05671e8f887ea797b26e89e9883a0c87",
+    "views/材料22.csv": "4ade6186c7a6919b30ad212e5fb3c64bc1a97c634e74e9953b715663a74f27bd",
+    "views/材料32.svg": "4c1eb5cf75d7f994ec01bd4604ddebd4e8101a5a4cd6ef258aa28b85d834c2a5",
+    "views/材料59.svg": "1aa79447f6ac6b0c63fa2066af5b271b37c0206c025b16d1056cd996250ecad1",
+    "views/材料97.csv": "8b8aa6eb2da123e620ad204d86624c84fbc83019cf44aeaac778d3f372a727ce"
+  },
+  "inputs": {
+    "居民.csv": "f20ad075f0618c7a0bd2b55a0eb40fabcfa52abc99741b467877257796711093",
+    "道路.csv": "cabd84ea82685b8c1724dcb95dd897fb604eac5cf139f7bb0eceb73d73cc3c4b",
+    "题面.md": "ecb09a665c2e88922752ccfac5a54807191666af852e05cbb23f8bf64abf53e7"
+  },
+  "proof": {
+    "居民.csv": [
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "qa/check.json",
+      "step1/problem_analysis.json"
+    ],
+    "道路.csv": [
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "qa/check.json",
+      "step1/problem_analysis.json"
+    ]
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 394,\n    \"choice\": \"AG\",\n    \"n\": 76\n  },\n  \"after\": {\n    \"value\": 394,\n    \"choice\": \"AG\",\n    \"n\": 76\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [],\n  \"quotes\": [\n    \"材料19.md\",\n    \"材料22.csv\",\n    \"材料59.svg\"\n  ]\n}\n",
+  "seconds": 87.242,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "centers2",
+    "id": "60",
+    "prior": "08",
+    "stage": "handoff"
+  }
+}

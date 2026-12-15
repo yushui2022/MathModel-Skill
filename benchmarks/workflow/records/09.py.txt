@@ -1,0 +1,59 @@
+"""在项目根运行 python paper_output/code/solve.py，仅使用 Python 标准库。"""
+import csv
+import json
+from itertools import combinations
+from math import inf
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+
+
+def read_csv(filename):
+    with (INPUT / filename).open(encoding="utf-8-sig", newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def solve():
+    people = {}
+    for row in read_csv("居民.csv"):
+        station, count = row["站"].strip(), int(row["人数"])
+        if not station or station in people or count < 0:
+            raise ValueError(f"居民表的站名或人数有误：{row}")
+        people[station] = count
+
+    stations = sorted(people)
+    dist = {i: {j: 0 if i == j else inf for j in stations} for i in stations}
+    for row in read_csv("道路.csv"):
+        a, b, t = row["起"].strip(), row["终"].strip(), int(row["分钟"])
+        if a not in people or b not in people or t < 0:
+            raise ValueError(f"道路表的端点或耗时有误：{row}")
+        dist[a][b] = dist[b][a] = min(dist[a][b], t)
+
+    # Floyd–Warshall 求任意两站间的最短耗时。
+    for k in stations:
+        for i in stations:
+            for j in stations:
+                dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
+
+    best = None
+    for a, b in combinations(stations, 2):
+        minutes = {s: min(dist[s][a], dist[s][b]) for s in stations}
+        if any(minutes[s] == inf and people[s] for s in stations):
+            continue
+        total = sum(people[s] * minutes[s] for s in stations if people[s])
+        key = (total, a + b)
+        if best is None or key < best:
+            best = key
+            covered = sum(people[s] for s in stations if minutes[s] <= 4)
+
+    if best is None:
+        raise ValueError("找不到所有居民都能到达的双服务点方案")
+    return {"value": best[0], "choice": best[1], "n": covered}
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

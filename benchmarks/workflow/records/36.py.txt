@@ -1,0 +1,83 @@
+"""在项目根运行 python paper_output/code/solve.py，依赖 openpyxl。"""
+
+import csv
+import io
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+
+ROOT = Path(__file__).resolve().parents[2]
+INPUT = ROOT / "problem_files"
+
+
+def text_rows(path, delimiter):
+    data = path.read_bytes()
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("gb18030")
+    yield from csv.DictReader(io.StringIO(text, newline=""), delimiter=delimiter)
+
+
+def scans():
+    book = load_workbook(INPUT / "入库.xlsx", read_only=True, data_only=True)
+    try:
+        rows = book["扫码流水"].values
+        fields = next(rows)
+        for row in rows:
+            if any(value is not None for value in row):
+                yield dict(zip(fields, row))
+    finally:
+        book.close()
+
+    extra = INPUT / "补扫.csv"
+    if extra.is_file():
+        yield from text_rows(extra, ",")
+
+
+def compute():
+    # 同一记录只使用最高版。作废或空白时不回退到旧版。
+    latest = {}
+    for row in scans():
+        key, version = row["记录"], int(row["版本"])
+        boxes = row["箱数"]
+        count = None if boxes is None or not str(boxes).strip() else int(str(boxes))
+        item = (row["物资"], count, row["状态"])
+        if key not in latest or version > latest[key][0]:
+            latest[key] = (version, {item})
+        elif version == latest[key][0]:
+            latest[key][1].add(item)
+
+    price = {}
+    for row in text_rows(INPUT / "合同.txt", "\t"):
+        code = row["物资"]  # 保留前导零，004 与 04 是两种物资。
+        if code in price:
+            raise ValueError(f"合同物资号重复，需复核：{code}")
+        price[code] = int(row["每箱件数"]) * int(row["每件分"])
+
+    totals = defaultdict(int)
+    n = 0
+    for key, (_, items) in latest.items():
+        if len(items) != 1:
+            raise ValueError(f"记录 {key} 的最高版本存在冲突")
+        code, boxes, status = next(iter(items))
+        if status == "撤回" or boxes is None:
+            continue
+        if code not in price:
+            raise ValueError(f"记录 {key} 无对应合同物资号：{code!r}")
+        totals[code] += boxes * price[code]
+        n += 1
+
+    if not totals:
+        raise ValueError("无有效记录，无法判定最高金额物资号")
+    choice = min(totals, key=lambda code: (-totals[code], code))
+    return {"value": sum(totals.values()), "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = compute()
+    output = ROOT / "paper_output" / "result.json"
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

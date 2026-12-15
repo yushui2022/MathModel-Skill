@@ -1,0 +1,40 @@
+{
+  "brief": "# 入库结算核定\n\n建议按 **199512 分**（`value`，即 1995.12 元）结算本批入库。金额最高的物资号为 **`12`**（`choice`），共 77080 分。全批有效记录数为 **22 条**（`n`）。\n\n本次只取《入库.xlsx》的“扫码流水”，未发现《补扫.csv》。28 条流水按记录号保留最大版本后剩 24 条，再剔除已撤回的 M01 和缺箱数的 M04。M05 为零箱，计一条，金额为零。\n\n按物资号原字符串匹配《合同.txt》，区分 `004` 和 `04`。每条金额为箱数 × 每箱件数 × 每件单价（分），全批求和得到 `value`。按物资号汇总后取金额最高者，平手取字符串升序第一项。\n\n**校验**　先按物资汇总箱数再计价，所得 `004`、`04`、`031`、`12` 的金额分别为 37312、38080、47040、77080 分，合计 199512 分，与逐条计算一致。\n\n如收到补扫、流水版本或合同条款发生变化，应在结算前重新合并、筛选并核定三个结果。\n",
+  "events": {
+    "finish": "2026-12-15T15:56:11.796+00:00",
+    "start": "2026-12-15T15:55:22.532+00:00"
+  },
+  "files": {
+    "brief.md": "a9e87e96fd7a88e1e99e2f6677a850dd27a7bb0d70776ea35e20503376aad87e",
+    "code/solve.py": "e9517c0d81fc582fdc3b8f8c0c83d68248eed53b9f77c1ddad57d35268e79be5",
+    "handoff/HANDOFF.md": "f8661d27d05169e54d28424793461fc9f5fef6aa2309723c53fea380c8072dbd",
+    "handoff/baseline.json": "e366032866802ed995041adf011f523df8a60c749c8fd8dcc7ec5665206d2934",
+    "result.json": "0360686c18558ac4b8d75694ddd36f3e9fec0407cbc1dadb61e172f8781be890"
+  },
+  "inputs": {
+    "入库.xlsx": "e3c4bc6afba69967fecf0c33ad639b05be66b644f861ceb6a6b5c289fcf4a40b",
+    "合同.txt": "d3b36406728c44a4e2b8b0304d1243cea861261fac301c36ecd8925579ae9e81",
+    "题面.md": "995d3b6d8110f941b8102105de39099535f14b326fe829d9600bd998ea0fcc09"
+  },
+  "proof": {
+    "入库.xlsx": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "合同.txt": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 199512,\n  \"choice\": \"12\",\n  \"n\": 22\n}\n",
+  "seconds": 49.264,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "supply1",
+    "id": "23",
+    "prior": null,
+    "stage": "initial"
+  }
+}

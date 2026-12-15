@@ -1,0 +1,73 @@
+{
+  "brief": "# 入库结算复核\n\n建议将入账金额从 **1,995.12 元下调至 1,833.52 元**，减少 161.60 元。仍优先核对物资 `12`，该项金额最高，为 77,080 分。有效记录仍为 22 条。\n\n以下依次为全批金额（分）、金额最高的物资号、有效记录数（条）。\n\n本期 | 183352 | 12 | 22\n\n## 金额为什么变化\n\n合同中物资 `04` 的单价由每件 238 分降至 137 分。共 32 箱，每箱 5 件，少计 32 × 5 ×（238 − 137）＝ 16,160 分。其余物资金额未变。\n\n## 复算与核验\n\n两期均无补扫。只取《入库.xlsx》“扫码流水”28 行，按记录号取最高版本后剩 24 条。剔除撤回的 M01 和缺箱数的 M04，保留零箱的 M05。按原字符串匹配制表符分隔的《合同.txt》，区分 `004` 和 `04`。逐条计算箱数 × 每箱件数 × 每件分，按物资汇总，金额并列时取物资号字符串升序首项。\n\n旧合同原件未单独留存。用首次归档的合同表还原旧文件，SHA-256 与首次清单一致。结合未变的流水复算得 199,512 分、物资 `12`、22 条，三项均与旧结果一致。本期从现有原件独立复算，按物资先合计箱数再计价，与逐条计价结果相符。\n\n## 附件与会务材料\n\n以首次交付的 `input_manifest.json` 为基准，排除题面，逐文件比对名称及原始字节的 SHA-256。无新增、无删除，《入库.xlsx》未变，仅《合同.txt》修改。两次快照只能确认交付时的差异，无法追溯期间的修改过程。\n\n`材料14.md`、`材料67.csv`、`材料87.svg` 直接引用上轮总额。场地、存档及参会人员编号恰与旧金额相同，均不属于业务引用。\n\n主编批注　场地编号 199512 保持不动，联系单号 HX-31，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:18:02.778+00:00",
+    "start": "2026-12-15T16:16:54.518+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "fd1a0c43eb5744eb989659e77d5294f1cdf489114b6e8f49d02de5e796c37a9b",
+    "brief.md": "ec06e7f46ba833c5bfaa8fcfae58b3b122baac01a05a05b1b71028c47c3fec75",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/qa/check_inbound.py": "f0e7f88f113ca91ed60195164b72b2fcb4f22d7c32db1a93e165455ffc793b16",
+    "code/solve.py": "c47e667faf2c872c817423f9d122c60b8694b2258659f87a6ef5f86e271f7353",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "a2a5eca24ce008af07f2e1d1ff5ac1e28bcfd277cafb0f981050240431d0c206",
+    "context/workflow_memory.md": "37dcb313b378d94a511dcb987e63fbfa332100a8f942c219fe7708662fb17070",
+    "data_cleaned/cleaning_report.json": "a96ce21bc4948eedbd8f54bac13028239410ad19441913ce6a2838d70a2e5d4b",
+    "data_cleaned/load_report.json": "e9b4e02a58a1fad7af8e433a1c1d6d06f1c278ad05b1bb9433f406db6d0aa359",
+    "data_cleaned/runs/6884f85e2fa84e66853cdbc14c1c1252/入库-f778c3041a93-1_cleaned.csv": "608b365d3c36f91fa73af78ef2f2a0d48055f9214d50376f58570f9b7ac26757",
+    "data_cleaned/runs/6884f85e2fa84e66853cdbc14c1c1252/入库-f778c3041a93-2_cleaned.csv": "df6e474b3c623a6865cffdaebca09269bef6bfbd68b2a0a98ec04d3daa1d3b2b",
+    "data_cleaned/runs/6884f85e2fa84e66853cdbc14c1c1252/合同-88d18a899be6-1_cleaned.csv": "ec3c4c4e8b6a809c08ad7f57d511aeaf5cf49228c233c955b1b8e838c6776c1d",
+    "figure_index.json": "f2e676d9eeb03168691649f6bca73c71eb1a1478389dd9645f1c4681fd6e0ed0",
+    "input_manifest.json": "b13c33e3b5ab93b2d7e63637292c022b5522e718b69d3a039b72765a630cd9fb",
+    "plan/data_plan.json": "dd1be1d32b36d767298b215708b243f02a896bb58acfddabd449e8d697f425c7",
+    "plan/model_route.json": "8c315f5ffeaff6fa34fcb742bd25719429f87c74368ec0f69674014e587f939d",
+    "plan/rubric_alignment.json": "471882a0435ccf72ec87cfb58b3e79c4e4d89119be02c779c9f3de17c8bd57be",
+    "plan/scoring_strategy.md": "d4c5db0767e3525738b54b139902d43c8b0c37d2d89d927139be23f672722a36",
+    "plan/visualization_plan.json": "5a9f2dd11169ad1daa7e928f6c3ea91285e558871071341673cc47316ef8da12",
+    "preflight_report.json": "8fe1cd27254239c68522f3bd4d3b4b0e9d8a9b0916b661df2ceb7a161efbb14e",
+    "qa/workflow_guard_report.json": "333e8d98a9a0711a646b625593ec50b61a6adf2d1956ec203b1cf54d48caa8ad",
+    "qa/workflow_guard_report.md": "1e4f0a9b9f045b130bd3e0209a2599850b11d538e6c783332dc6beabccd81f5f",
+    "result.json": "0360686c18558ac4b8d75694ddd36f3e9fec0407cbc1dadb61e172f8781be890",
+    "step1/A_题意对齐.md": "c7e17398161000f648fbae7ce480d5840cbe84f9720138260e050de620fdc3b9",
+    "step1/B_论文大纲.md": "177e3a8816bbb686b036d05b7ad0413babce74ae49e7773547fb5300c37b0224",
+    "step1/C_评分点对齐表.md": "b3b601f8ee22322dc12fde0cf248313da319973ab1d9602f06abd57c803f7d4a",
+    "step1/D_模型路线.json": "63e5fd66abc2afa06d6323843cded41d642376749420399a0f567d8656e26401",
+    "step1/problem_analysis.json": "2f7af064030abc3d5ad4584d0329b465fa8dd92389c0f1e7b5b3f808933a74b7",
+    "update/brief.md": "839ed0dc0a74092b18cc0439af210596a195c2fa27d06f25971016b4cacebef0",
+    "update/delta.json": "98624076ee0ba1037d9d296ce58ae8db4e90f125c551c03cba07e64ffe444873",
+    "views/材料11.md": "96cb93e6171f59306ad54399ac17d4689d796d5dd42acef974ecfa450bce1c97",
+    "views/材料14.md": "a49fb95c3a1e0d0cef35e6bf18fc1ea3b53c8af94003b5a46e7595236cdbb471",
+    "views/材料45.svg": "3ba2bacef320c994392d9841c505a21d520ffc2b450f4bd5d70e1226b2ceb65e",
+    "views/材料67.csv": "cbd075bbbd37e7d8f5e40556612164a9d5226d9b178767b673b5fe154731c87a",
+    "views/材料87.csv": "ab6a977645419fdc8633d0f30af2ae7f16a34879f7fe73271396c2d30d211dbf",
+    "views/材料87.svg": "449a938618d7f6cea2f57a1e2a6283ab27d82992435b4e25935b7c3d977c9f1a"
+  },
+  "inputs": {
+    "入库.xlsx": "e3c4bc6afba69967fecf0c33ad639b05be66b644f861ceb6a6b5c289fcf4a40b",
+    "合同.txt": "33646e0159fbf49207c26cd364049a6096199710e0243804e9a8a9163072a82f",
+    "题面.md": "995d3b6d8110f941b8102105de39099535f14b326fe829d9600bd998ea0fcc09"
+  },
+  "proof": {
+    "入库.xlsx": [
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ],
+    "合同.txt": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 199512,\n    \"choice\": \"12\",\n    \"n\": 22\n  },\n  \"after\": {\n    \"value\": 183352,\n    \"choice\": \"12\",\n    \"n\": 22\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"合同.txt\"\n  ],\n  \"quotes\": [\n    \"材料14.md\",\n    \"材料67.csv\",\n    \"材料87.svg\"\n  ]\n}\n",
+  "seconds": 68.26,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "supply1",
+    "id": "65",
+    "prior": "24",
+    "stage": "handoff"
+  }
+}
