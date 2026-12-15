@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import codecs
 import csv
+import math
 from itertools import islice
 from pathlib import Path
 
@@ -73,6 +74,37 @@ def read_delimited(path: Path, *, limit: int | None = None) -> tuple[list[list[s
                 rows[index] = [''] * len(rows[0])
         return rows, {'encoding': encoding, 'delimiter': sep}
     raise ValueError(f'{path.name}: unsupported text encoding or invalid byte sequence')
+
+
+def inspect_tabular_text(path: Path) -> dict | None:
+    """Conservative TXT probe. Uncertain inputs retain their document role."""
+    try:
+        with path.open('rb') as source:
+            if b'\t' not in source.read(8192):
+                return None
+        rows, parsing = read_delimited(path, limit=20)
+    except (OSError, ValueError):
+        return None
+    header = [field.strip() for field in rows[0]]
+    if (parsing['delimiter'] != '\t' or len(header) < 2 or len(rows) < 3
+            or not all(header) or len(set(header)) != len(header)
+            or not any(c.isalpha() for field in header for c in field)
+            or any(len(row) != len(header) for row in rows[1:])):
+        return None
+    # A numbered list of questions is not sufficient. Look beyond the first column.
+
+    def numeric(values):
+        try:
+            return all(math.isfinite(float(x)) for x in values)
+        except ValueError:
+            return False
+
+    if not any(numeric(col) for col in islice(zip(*rows[1:]), 1, None)):
+        return None
+    return {'path': path.as_posix(), 'ext': '.txt', 'readable': True,
+            'encoding': parsing['encoding'], 'sep': '\t', 'sample_cols': rows[0],
+            'rows_sampled': len(rows) - 1, 'cols': len(header), 'errors': [],
+            'warnings': ['TXT 样本符合制表符数据表结构。请对照题面核对字段与用途。']}
 
 
 def _spreadsheet(path: Path) -> tuple[list[dict], list[str]]:

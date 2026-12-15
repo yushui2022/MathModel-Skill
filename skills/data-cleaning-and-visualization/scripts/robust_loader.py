@@ -200,7 +200,7 @@ def evaluate(input_dirs: list[str], use_manifest: bool = True) -> dict[str, Any]
 
     readable_data = [item for item in data_files if item.get("readable")]
     if not data_files:
-        warnings.append("未发现 xlsx/xls/csv/tsv/json 数据文件；若数据在 PDF 中，请先人工核对并转为 CSV/XLSX。")
+        warnings.append("未发现 xlsx/xls/csv/tsv/表格型 TXT/json 数据文件；若数据在 PDF 中，请先人工核对并转为 CSV/XLSX。")
     elif not readable_data:
         errors.append("发现数据文件但没有任何文件可读。")
 

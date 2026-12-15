@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from installation import InstallError, installation_errors, scan_installations
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'data-cleaning-and-visualization/scripts'))
-from tabular_inputs import inspect_table
+from tabular_inputs import inspect_table, inspect_tabular_text
 
 DOC_EXTS = {".pdf", ".docx", ".md", ".txt"}
 LEGACY_DOC_EXTS = {".doc"}
@@ -244,6 +244,7 @@ def classify_and_inspect(files: list[Path]) -> tuple[list[dict], list[dict], lis
     doc_candidates: list[dict] = []
     data_candidates: list[dict] = []
     suspicious: list[str] = []
+    text_tables = []
     for p in files:
         ext = p.suffix.lower()
         if is_suspicious_name(p.name) and ext in DATA_EXTS:
@@ -253,13 +254,28 @@ def classify_and_inspect(files: list[Path]) -> tuple[list[dict], list[dict], lis
         elif ext == ".docx":
             doc_candidates.append(inspect_docx(p))
         elif ext in {".md", ".txt"}:
-            doc_candidates.append(inspect_text_file(p))
+            candidate = inspect_tabular_text(p) if ext == ".txt" else None
+            if candidate is None:
+                doc_candidates.append(inspect_text_file(p))
+            elif is_suspicious_name(p.name):
+                suspicious.append(p.as_posix())
+                data_candidates.append(candidate)
+            else:
+                text_tables.append(candidate)
         elif ext in LEGACY_DOC_EXTS:
             doc_candidates.append(inspect_legacy_doc(p))
         elif ext in {".xlsx", ".xls", ".csv", ".tsv"}:
             data_candidates.append(inspect_table(p))
         elif ext == ".json":
             data_candidates.append(inspect_json(p))
+    # Do not reinterpret a lone TXT problem statement as a dataset.
+    if any(doc.get("extractable") for doc in doc_candidates):
+        data_candidates.extend(text_tables)
+    else:
+        for table in text_tables:
+            doc = inspect_text_file(Path(table["path"]))
+            doc["warnings"].append("TXT 可能是表格，未发现独立题面。请核实用途。")
+            doc_candidates.append(doc)
     return doc_candidates, data_candidates, suspicious
 
 
@@ -300,7 +316,7 @@ def build_input_manifest(
             role = "result_template"
             confidence = 0.95
             warnings.append("文件名疑似结果提交模板，不可当作原始建模数据。")
-        elif ext in {".pdf", ".docx", ".md", ".txt"}:
+        elif resolved in doc_by_path and ext in DOC_EXTS:
             role = "problem_statement" if info.get("extractable") else "problem_statement_unreadable"
             confidence = 0.85 if info.get("extractable") else 0.55
             requires_user_confirmation = not bool(info.get("extractable"))
@@ -308,7 +324,7 @@ def build_input_manifest(
             role = "problem_statement_unreadable"
             confidence = 0.75
             requires_user_confirmation = True
-        elif ext in DATA_EXTS:
+        elif resolved in data_by_path:
             role = "raw_data" if info.get("readable") else "raw_data_unreadable"
             confidence = 0.8 if info.get("readable") else 0.45
             usable_for_modeling = bool(info.get("readable"))
@@ -380,7 +396,7 @@ def collect_dep_status(doc_candidates: list[dict], data_candidates: list[dict]) 
             needed.add("openpyxl")
         elif ext == ".xls":
             needed.add("xlrd")
-        elif ext in {".csv", ".tsv"}:
+        elif ext in {".csv", ".tsv", ".txt"}:
             needed.add("pandas")
     missing: list[str] = []
     present: list[str] = []

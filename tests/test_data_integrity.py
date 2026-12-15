@@ -54,6 +54,63 @@ class DataIntegrityTests(unittest.TestCase):
         with (self.root / dataset['cleaned_output']).open(encoding='utf-8-sig', newline='') as handle:
             return list(csv.reader(handle))
 
+    def preflight_assets(self):
+        old_path = sys.path[:]
+        self.addCleanup(setattr, sys, 'path', old_path)
+        sys.path.insert(0, str(REPO / 'skills/paper-workflow-orchestrator/scripts'))
+        import preflight_check as pf
+        files = pf.list_problem_files(self.root)
+        docs, data, blocked = pf.classify_and_inspect(files)
+        manifest = pf.build_input_manifest(self.root, files, docs, data, blocked)
+        (self.root / 'paper_output/input_manifest.json').write_text(
+            json.dumps(manifest, ensure_ascii=False), encoding='utf-8')
+        return {Path(e['path']).name: e for e in manifest['entries']}
+
+    def test_tabular_text_original_reaches_cleaner(self):
+        self.source('题面.md', '求各线路每天的客流。')
+        src = self.root / 'problem_files' / '站点.TXT'
+        src.write_bytes('线路\t客流\n0005\t12\n0011\t27\n'.encode('gb18030'))
+        entries = self.preflight_assets()
+        item = entries[src.name]
+        self.assertEqual(entries['题面.md']['role'], 'problem_statement')
+        self.assertEqual((item['role'], item['sep'], item['encoding']), ('raw_data', '\t', 'gb18030'))
+        self.assertEqual(item['sample_cols'], ['线路', '客流'])
+        self.assertEqual(item['sha256'], hashlib.sha256(src.read_bytes()).hexdigest())
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        dataset, = self.report()['datasets']
+        self.assertEqual(self.imported_rows(dataset), [['线路', '客流'], ['0005', '12'], ['0011', '27']])
+        src.write_bytes(b'route\tcount\n01\t80\n02\t45\n')
+        self.assertNotEqual(self.run_script().returncode, 0)
+
+    def test_ambiguous_text_is_not_silently_admitted(self):
+        self.source('题面.txt', '问题一\t比较两条路线\n问题二\t选择方案\n')
+        fixtures = {
+            'questions.txt': '序号\t任务\n1\t预测总量\n2\t讨论偏差\n',
+            'story.txt': '方案 A, 方案 B\n各有优缺点, 请讨论\n',
+            'only-header.txt': 'id\tvalue\n',
+            'short.txt': 'id\tvalue\n01\t12\n',
+            'bad-width.txt': 'id\tvalue\n01\t12\n02\t13\t14\n',
+            'duplicate.txt': 'id\tid\n01\t12\n02\t14\n',
+            'plain.txt': '请核对附件，不使用外部数据。\n',
+            'no-header.txt': '01\t10\n02\t15\n03\t20\n',
+        }
+        for name, raw in fixtures.items():
+            self.source(name, raw)
+        self.source('提交模板.txt', 'id\tvalue\n01\t0\n02\t0\n')
+        entries = self.preflight_assets()
+        for name in ('题面.txt', *fixtures):
+            self.assertEqual(entries[name]['role'], 'problem_statement', name)
+            self.assertFalse(entries[name]['usable_for_modeling'], name)
+        self.assertEqual(entries['提交模板.txt']['role'], 'result_template')
+        self.assertFalse(entries['提交模板.txt']['usable_for_modeling'])
+
+    def test_tabular_text_requires_a_separate_statement(self):
+        self.source('description.txt', 'item\tweight\nA\t20\nB\t80\n')
+        self.assertEqual(self.preflight_assets()['description.txt']['role'], 'problem_statement')
+        self.source('instructions.txt', '用给定的权重计算平均值。')
+        self.assertEqual(self.preflight_assets()['description.txt']['role'], 'raw_data')
+
     def test_templates_and_unlisted_files_never_imported(self):
         data = self.source()
         excluded = self.source('answer.csv', 'result\n999\n')
