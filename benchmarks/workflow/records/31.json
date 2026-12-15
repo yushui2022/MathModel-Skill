@@ -1,0 +1,40 @@
+{
+  "brief": "# 建议试用 Y 方案\n\nY 的客群加权赞同率为 **78.00%**，在三个方案中最高，因此 `choice` 为 **Y**。比较时保留各方案的精确值，只有完全同分时才取字母最小的方案。\n\n- `value` 为 **7800<!--mm:/value--> 基点**。各客群以赞同票除以本组有效票，按《客群.csv》的权重加总，再将获选方案的加权赞同率乘以 10000，四舍五入到整数。\n- `n` 为 **170<!--mm:/n--> 票**，即《回收-初版.csv》中 Y 的新客、常客、回流三组有效票之和（80 + 50 + 40），票数不加权。\n\n按原表逐组复核，Y 的加权赞同率为 20% × (31/80) + 50% × (44/50) + 30% × (35/40) = 78.00%，与结果一致。\n\n若回收票数有增补或更正，或目标客群权重改变，应重新计算所有方案的加权赞同率并比较排名。\n",
+  "events": {
+    "finish": "2026-12-15T16:00:58.187+00:00",
+    "start": "2026-12-15T16:00:12.518+00:00"
+  },
+  "files": {
+    "brief.md": "e3ff7ae0f81798d594abbacf0218c6fcf525d31bd5b5853e4f589da86a99b725",
+    "code/solve.py": "3d4ad23da2495ee0fae6f02eeb829913103b69d0f3ddcfb717661a10bbb4f5b7",
+    "handoff/HANDOFF.md": "941485f5d67cba43608a4ac5e5c7e22f10c43694a3c6a50441b8e672e0d1cb5d",
+    "handoff/baseline.json": "61c903116fe6daac93f71ca74df45fb987a3bf0a2d5c0c33428e60677b52d780",
+    "result.json": "40edf3de258421d04413c61f5c92acff25c97a4ace0ddd4162d6be8416d55a67"
+  },
+  "inputs": {
+    "回收-初版.csv": "3e0c1e801737355e96a100232ea7ce7c7ecdbbf2cfdd5295c2c2b9cf5f1c5993",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "c5adaaabe18fa9546f18304d914bd1e134ab694c3dc1f03c7be504560f070078"
+  },
+  "proof": {
+    "回收-初版.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "客群.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 7800,\n  \"choice\": \"Y\",\n  \"n\": 170\n}\n",
+  "seconds": 45.669,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "survey2",
+    "id": "31",
+    "prior": null,
+    "stage": "initial"
+  }
+}

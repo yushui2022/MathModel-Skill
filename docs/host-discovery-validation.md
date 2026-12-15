@@ -1,5 +1,13 @@
 # Standard 宿主发现验收
 
+## dev.8 的本地检查
+
+2026 年 12 月 15 日在 macOS arm64 下，分别将[通用包和商店包](https://github.com/yushui2022/MathModel-Skill/tree/9ee95fb5cbcc5dc1b5d5a7584c495065f74e2c9d/dist)安装到独立项目。用 Codex CLI `0.165.0` 的 `app-server` 读取 `skills/list`。限定项目实际安装目录，核对 `scope=repo`、`enabled=true` 和名称集合。两个项目均为 10/10，无发现错误。[记录](host-discovery-dev8.json)含两份 ZIP 的 SHA-256 和发现的名称。本次只检查发现，不发送模型任务。
+
+另在临时项目分别按 Codex、Claude Code、Trae 三种位置，从 dev.7 升级到 dev.8。两种包的 6 个组合均通过安装检查。本轮没有验证 Claude Code 或 Trae 的实际宿主发现。
+
+## 早期 Windows 验收
+
 验收日期：2026-10-19。范围仅为 Standard 通用包的安装与宿主发现，不增加建模功能，不测试付费模型，不自动升级用户的工具。
 
 最终复测的 `MathModel-Skill-Standard.zip` SHA-256：`fbf7df39c7a665e64374eead036d4e013d6b9603b274c4251af839230e7e75cc`。该包已包含本次兼容性说明；Codex 与 Claude Code 均从该 ZIP 重新安装后复测，不只复用旧项目结果。

@@ -12,6 +12,10 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'quality-assurance-auditor/scripts'))
 from evidence_policy import accepted_status, policy_errors
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from delivery_scope import PAPERS, STOPS, TARGETS, read_goal
+from installation import no_links
+
 
 BASE_DIR = Path.cwd().resolve()
 OUTPUT_DIR = BASE_DIR / "paper_output"
@@ -504,6 +508,9 @@ def check_s8() -> dict[str, Any]:
         try:
             mode = checked_scope(plan)["mode"]
             scope = acceptance_label(mode)
+            goal = read_goal(BASE_DIR)
+            if goal in PAPERS and PAPERS[goal] != scope:
+                failures.append(f"指定交付 {goal} 与写作计划 {mode} 不符，请按用户要求核对范围。")
             if str(report.get("status") or "").upper() == "PASS" and (
                 report.get("delivery_mode") != mode or report.get("acceptance_scope") != scope
             ):
@@ -599,12 +606,13 @@ def evaluate_skill(skill_name: str) -> dict[str, Any]:
     return report
 
 
-def evaluate_status() -> dict[str, Any]:
+def staged_status(goal: str) -> dict[str, Any]:
+    through = TARGETS.get(goal, "S8")
     deepest_passed = ""
     first_blocked = ""
     # One fresh pass per invocation. Never rehash all earlier stages for each prefix.
     steps = []
-    for step in STEP_ORDER:
+    for step in STEP_ORDER[:STEP_ORDER.index(through) + 1]:
         report = CHECKERS[step]()
         steps.append(report)
         if report["status"] == "PASS":
@@ -614,18 +622,20 @@ def evaluate_status() -> dict[str, Any]:
         break
 
     if not first_blocked:
+        label = steps[-1].get("acceptance_scope", "UNKNOWN")
+        acceptance, action = STOPS.get(goal, (label, f"S0-S8 检查完成，适用范围 {label}。请按此范围复核。"))
         return {
             "schema_version": "1.0",
             "generated_by": "paper-workflow-orchestrator/scripts/workflow_guard.py",
             "generated_at": datetime.now().isoformat(timespec="seconds"),
             "mode": "status",
-            "target_step": "S8",
-            "status": "COMPLETE",
-            "current_step": "S8",
+            "target_step": through,
+            "status": "SCOPE_COMPLETE" if goal in STOPS else "COMPLETE",
+            "current_step": through,
             "next_step": "",
             "recommended_skill": "",
-            "next_action": f"S0-S8 检查完成，适用范围 {steps[-1].get('acceptance_scope', 'UNKNOWN')}。请按此范围复核。",
-            "acceptance_scope": steps[-1].get("acceptance_scope", "UNKNOWN"),
+            "next_action": action,
+            "acceptance_scope": acceptance,
             "steps": steps,
             "failures": [],
         }
@@ -647,7 +657,45 @@ def evaluate_status() -> dict[str, Any]:
     }
 
 
+def evaluate_status(full: bool = False) -> dict[str, Any]:
+    from handoff import get_baseline, on_status
+    saved = read_goal(BASE_DIR)
+    baseline = get_baseline(BASE_DIR)
+    quick = baseline and baseline["kind"] == "quick" and not saved and not full
+    goal = "" if full else saved
+    if quick:
+        report = {
+            "schema_version": "1.0", "generated_by": "paper-workflow-orchestrator/scripts/workflow_guard.py",
+            "generated_at": datetime.now().isoformat(timespec="seconds"), "mode": "status",
+            "status": "SCOPE_COMPLETE", "target_step": "QUICK", "current_step": "QUICK",
+            "next_step": "", "recommended_skill": "", "steps": [], "failures": [],
+            "acceptance_scope": "QUICK_REPLAY_ONLY",
+            "next_action": "独立入口已复跑。核对口径与单位后交付，不代表 S6 或论文验收。",
+        }
+    else:
+        report = staged_status(goal)
+    report["delivery_scope"] = "quick" if quick else goal or "all-stages"
+    report["stop_after"] = "QUICK" if quick else TARGETS.get(goal, "S8")
+    if goal == "short-report" and report["next_step"] == "S7":
+        report["next_action"] += " 使用 --delivery short-report 并注明用户的范围理由。"
+    review = on_status(BASE_DIR, report, baseline, capture=bool(goal) and not full)
+    if review:
+        report["handoff_review"] = review
+        if review["status"] != "CURRENT":
+            report["next_action"] = review["message"] + " " + report["next_action"]
+            if quick or (goal and goal != "review" and not report["next_step"]):
+                report.update(status="REVIEW_REQUIRED", next_step="HANDOFF",
+                              recommended_skill="paper-workflow-orchestrator",
+                              next_action=review["message"], acceptance_scope="NOT_ACCEPTED",
+                              failures=[review["message"]])
+                if quick:
+                    report["current_step"] = ""
+    return report
+
+
 def write_reports(report: dict[str, Any]) -> None:
+    no_links(REPORT_JSON)
+    no_links(REPORT_MD)
     REPORT_JSON.parent.mkdir(parents=True, exist_ok=True)
     REPORT_JSON.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = [
@@ -669,6 +717,7 @@ def write_reports(report: dict[str, Any]) -> None:
     if report.get("mode") == "status":
         lines.extend(
             [
+                f"- Scope: `{report.get('delivery_scope')}` through `{report.get('stop_after')}`",
                 f"- Current step: `{report.get('current_step', '')}`",
                 f"- Next step: `{report.get('next_step', '')}`",
                 f"- Recommended skill: `{report.get('recommended_skill', '')}`",
@@ -692,18 +741,25 @@ def main() -> int:
     target.add_argument("--step", choices=STEP_ORDER, help="Check all workflow requirements up to this step.")
     target.add_argument("--skill", choices=sorted(SKILL_REQUIREMENTS), help="Check whether this skill may start in the current workflow state.")
     target.add_argument("--status", action="store_true", help="Recover current workflow stage and recommend the next skill/action.")
+    parser.add_argument("--full", action="store_true", help="Inspect all stages without changing the saved stopping point.")
     args = parser.parse_args()
-    if args.status:
-        report = evaluate_status()
-    elif args.skill:
-        report = evaluate_skill(args.skill)
-    else:
-        report = evaluate(args.step)
-    write_reports(report)
+    if args.full and not args.status:
+        parser.error("--full requires --status")
+    try:
+        if args.status:
+            report = evaluate_status(args.full)
+        elif args.skill:
+            report = evaluate_skill(args.skill)
+        else:
+            report = evaluate(args.step)
+        write_reports(report)
+    except (OSError, ValueError) as exc:
+        print(f"[WORKFLOW FAIL] {exc}")
+        return 1
     print(f"workflow guard report: {rel(REPORT_JSON)}")
     label = "status" if args.status else (args.skill or args.step)
     if args.status:
-        print(f"[WORKFLOW STATUS] current={report.get('current_step') or 'NONE'} next={report.get('next_step') or 'DONE'} skill={report.get('recommended_skill') or '-'}")
+        print(f"[WORKFLOW STATUS] {report['status']} scope={report['delivery_scope']} through={report['stop_after']} current={report.get('current_step') or 'NONE'} next={report.get('next_step') or 'DONE'} skill={report.get('recommended_skill') or '-'}")
         print(f" - {report.get('next_action', '')}")
         return 0
     if report["status"] == "PASS":

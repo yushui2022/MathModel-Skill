@@ -1,7 +1,8 @@
 ---
 name: "quality-assurance-auditor"
 description: "审计建模证据链与论文质量，检查指标与声明是否绑定、图表是否可读取并对应真实运行、结论是否有证据支撑，产出可追踪的审计报告。当运行证据需要放行判定、章节或全文需要质量复核、或用户要求验收与查漏洞时使用。"
-compatibility: "Requires Python 3.11-3.12 with Pillow for figure checks and pypdf for PDF extraction; LibreOffice not required."
+metadata:
+  compatibility: "Requires Python 3.11-3.12 with Pillow for figure checks and pypdf for PDF extraction; LibreOffice not required."
 ---
 
 # S6 证据审计与论文复核

@@ -1,0 +1,54 @@
+"""从两份抄表原件核算用水量。在项目根运行 python paper_output/code/solve.py。"""
+
+import csv
+import json
+from collections import defaultdict
+from itertools import pairwise
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "problem_files"
+
+
+def calculate(source: Path) -> dict:
+    factors = {}
+    with (source / "倍率.tsv").open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            device = row["设备"]
+            if device in factors:
+                raise ValueError(f"{device} 的倍率重复")
+            factors[device] = int(row["每格升数"])
+
+    readings = defaultdict(list)
+    with (source / "抄表.csv").open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["采用"] != "1":
+                continue
+            device = row["设备"]
+            time, reading = int(row["时刻"]), int(row["读数"])
+            if not 0 <= reading < 1000:
+                raise ValueError(f"{device} 时刻 {time} 的读数超出表盘范围")
+            readings[device].append((time, reading))
+
+    litres = {}
+    for device, records in readings.items():
+        records.sort(key=lambda record: record[0])
+        ticks = 0
+        for (t0, previous), (t1, current) in pairwise(records):
+            if t0 == t1:
+                raise ValueError(f"{device} 时刻 {t0} 有重复有效读数")
+            # 增量至多为 999 格，故模 1000 后得到唯一的实际增量。
+            ticks += (current - previous) % 1000
+        litres[device] = ticks * factors[device]
+
+    return {
+        "value": sum(litres.values()),
+        "choice": min(litres, key=lambda device: (-litres[device], device)),
+        "n": sum(amount >= 400 for amount in litres.values()),
+    }
+
+
+if __name__ == "__main__":
+    result = calculate(SOURCE)
+    target = ROOT / "paper_output" / "result.json"
+    target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

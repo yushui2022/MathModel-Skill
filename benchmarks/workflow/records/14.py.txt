@@ -1,0 +1,74 @@
+"""从项目根目录运行 python paper_output/code/solve.py，仅依赖 Python 标准库。"""
+import csv
+import hashlib
+import io
+import json
+from collections import defaultdict
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "problem_files"
+OUT = ROOT / "paper_output"
+
+
+def records(data):
+    return csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""))
+
+
+def write_json(filename, content):
+    text = json.dumps(content, ensure_ascii=False, indent=2) + "\n"
+    (OUT / filename).write_text(text, encoding="utf-8")
+
+
+def main():
+    surveys = sorted(p for p in SOURCE.glob("回收-*.csv") if p.is_file())
+    if len(surveys) != 1:
+        raise ValueError(f"需要唯一一份回收-*.csv，实际找到 {len(surveys)} 份")
+    survey, customers = surveys[0], SOURCE / "客群.csv"
+    # 计算和版本记录使用同一份原始字节，包含文件头及换行符。
+    inputs = {p: p.read_bytes() for p in (survey, customers, SOURCE / "题面.md") if p.is_file()}
+    weights = {}
+    for row in records(inputs[customers]):
+        group = row["组别"].strip()
+        weight = Fraction(row["权重百分数"]) / 100
+        if not group or group in weights or weight < 0:
+            raise ValueError(f"客群或权重有误：{group}")
+        weights[group] = weight
+    if sum(weights.values()) != 1:
+        raise ValueError("权重合计必须为 100%")
+
+    votes = defaultdict(lambda: defaultdict(int))
+    yes = defaultdict(lambda: defaultdict(int))
+    for row in records(inputs[survey]):
+        name, group = row["方案"].strip(), row["客群"].strip()
+        total, agree = int(row["有效票"]), int(row["赞同票"])
+        if not name or group not in weights or not 0 <= agree <= total:
+            raise ValueError(f"方案、客群或票数有误：{row}")
+        votes[name][group] += total
+        yes[name][group] += agree
+
+    scores = {}
+    for name, totals in votes.items():
+        if any(totals.get(g, 0) <= 0 for g in weights):
+            raise ValueError(f"{name} 存在缺失客群或有效票为零的客群")
+        scores[name] = sum(w * yes[name][g] / totals[g] for g, w in weights.items())
+    if not scores:
+        raise ValueError("回收表中没有方案")
+
+    # 全程按分数比较。仅在选定方案后，对非负基点值加 1/2 再向下取整。
+    choice = min(scores, key=lambda k: (-scores[k], k))
+    value = int(scores[choice] * 10000 + Fraction(1, 2))
+    result = {"value": value, "choice": choice, "n": sum(votes[choice].values())}
+    manifest = {"files": [
+        {"path": p.relative_to(ROOT).as_posix(), "size_bytes": len(data),
+         "sha256": hashlib.sha256(data).hexdigest()}
+        for p, data in inputs.items()
+    ]}
+    OUT.mkdir(exist_ok=True)
+    write_json("result.json", result)
+    write_json("input_manifest.json", manifest)
+
+
+if __name__ == "__main__":
+    main()

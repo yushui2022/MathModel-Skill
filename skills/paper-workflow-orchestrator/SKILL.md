@@ -1,84 +1,54 @@
 ---
 name: paper-workflow-orchestrator
-description: "编排完整的数学建模工作流，从赛题与附件出发依次完成输入预检、题意分析、模型路线、数据与图表、代码与真实运行、证据门禁、正式写作与 Word/PDF 检查。当用户要做完整篇数学建模论文、需要从零跑通或从中断处续跑整个流程时使用。"
-compatibility: "Requires Python 3.11-3.12 with requirements.txt installed; LibreOffice required for final PDF render QA; scipy optional for optimization."
+description: "数学建模项目总入口。按交付目标处理一次计算、队内分析、换附件后复算与文稿复核，或从赛题与附件一路完成 Word/PDF、真实运行和证据检查。当用户要做完整篇数学建模论文、从零跑通、从中断处续跑整个流程或让队友接手时使用。"
+metadata:
+  compatibility: "Python 3.11-3.12. Standalone replay uses the standard library plus solver dependencies. Staged workflow needs requirements.txt. Final PDF checks need LibreOffice."
 ---
 
 # MathModel Standard 工作流
 
-从赛题项目根目录运行命令。将 `<SKILL_ROOT>` 替换为当前 Skill 文件夹的父目录绝对路径，保留引号。安装文件保持只读，赛题产物放在 `paper_output/`。
+从赛题项目根目录运行命令。将 `<SKILL_ROOT>` 替换为当前 Skill 文件夹的父目录绝对路径，保留引号。安装文件只读，原件在 `problem_files/`，交付放在 `paper_output/`。
 
-用户要求完整论文时，按 S0–S8 执行。若只要审题、核对附件或某个局部结果，在约定范围停下，给出已验证结果、产物位置和未完成项。只读取当前阶段相关的 Skill 与参考资料。
+## 先看这次要交什么
 
-## 启动与续跑
+按用户明确的用途选最短路径。文件名和交付限制以用户为准。只读当前步骤需要的资料。只有歧义会改变结果或交付要求时才询问。
+
+| 需求 | 选择 | 停止条件 |
+|---|---|---|
+| 只问思路或手算核对 | 直接回答 | 口径、结果与校验，不建目录 |
+| 一项具体计算、纠错或方案比较，只需结果、可复算脚本或简报 | 下方独立复算 | 原件复跑、独立校验和用户要求的文件即可 |
+| 只审题、清点原件 | `review` | S1。交逐问来源、单位和疑点 |
+| 团队需要完整实验、逐问证据链 | `analysis` | S6。交结果、可复算入口和交接索引 |
+| 明确要求短篇 Word/PDF | `short-report` | S8。按受众和要求检查篇幅与版面 |
+| 完整竞赛论文 | `competition` | S8。核对比赛规则与完整渲染 |
+
+**换附件或接手已有项目**先看 `paper_output/handoff/`。已有记录先用 `handoff.py check`。按[换数复核](references/handoff.md)保护手工稿，报告旧值、新值、来源和未复核项。原稿、旧数字、历史检查不能直接作为新结果。
+
+## 独立复算
+
+直接读原件，核对表、字段、约束和单位。写一个只依赖原件的 Python 入口，生成稳定的 JSON。实际运行并用另一种算法、小计或边界条件核对。按需另写简报，指出限制。文稿引用的总量和比例也应在结果里有对应字段。交付前运行一次下列命令，路径按本题替换。
 
 ```bash
-python "<SKILL_ROOT>/paper-workflow-orchestrator/scripts/preflight_check.py"
+python "<SKILL_ROOT>/paper-workflow-orchestrator/scripts/handoff.py" run --entry paper_output/code/solve.py --result paper_output/result.json
+```
+
+只运行已审阅的可信代码。临时副本里只放原件和入口。`run` 可首次生成缺失的结果，已有文件不覆盖。简报中的重要数值可紧跟字段标记，如 `12.5<!--mm:/mean-->`，便于换数时生成建议稿。只要一次计算就到此结束，跳过下面的阶段、脚手架和记忆文件。复跑不代表模型正确或通过 S6。用户明确不允许额外文件时仅按其要求交付。
+
+## 分阶段启动与续跑
+
+下例用于队内分析。首次指定或更换范围时把 `analysis` 换成表中的英文选项。沿用现有范围时省去范围参数。旧项目未指定范围时按 S0–S8 诊断。
+
+```bash
+python "<SKILL_ROOT>/paper-workflow-orchestrator/scripts/preflight_check.py" --scope analysis
 python "<SKILL_ROOT>/paper-workflow-orchestrator/scripts/workflow_guard.py" --status
 ```
 
-查看 `paper_output/qa/workflow_guard_report.json` 的 `current_step`、`next_step`、`failures`、`recommended_skill` 和 `next_action`。`--status` 是诊断命令，退出码 0 也可能表示项目未完成。处理首个失败阶段，保留仍有效的上游产物。每次交接后重新查状态，再运行
+按[分阶段操作](references/stages.md)执行到本次停止点。预检会在刷新清单前比较新旧原件。看 `paper_output/qa/workflow_guard_report.json` 的 `stop_after`、`next_step`、`failures` 和 `next_action`。`--status` 是诊断命令，退出码 0 也可能未完成。处理首个失败阶段，保留有效产物。`SCOPE_COMPLETE` 表示达到约定停止点，勿继续下游。若 `REVIEW_REQUIRED`，先核对换数清单。需要诊断整个项目用 `--status --full`。明确要求中途某一步可直接用 `--step S3` 等检查到该阶段。
+
+分阶段交接后重新查状态，再运行
 
 ```bash
 python "<SKILL_ROOT>/context-memory-keeper/scripts/update_workflow_memory.py"
 ```
 
-中断后参考 `paper_output/context/workflow_memory.json`，以当前文件的哈希和检查报告为准。多次预检相同输入会保留原清单。不要为恢复进度反复执行清洗或生成脚手架。
-
-## 从题面到可计算的问题
-
-| 阶段 | 使用的 Skill 和核心判断 | 检查的产物（相对 `paper_output/`） |
-| --- | --- | --- |
-| S0 准入 | 检查 `problem_files/`、依赖和版本。只安装一套 Standard。区分题面、原始数据、提交模板、不可读和未分类附件。首次建立目录时运行下方布局脚本。 | `preflight_report.json`、`input_manifest.json`、`OUTPUT_LAYOUT.md` |
-| S1 审题 | `problem-doc-model-selector` 对照原件核实每问的目标、单位、约束与附件。提取不完整时按该 Skill 复核。 | `step1/problem_analysis.json` 和 A/B/C/D |
-| S2 路线 | `modeling-paper-rubric-and-model-selector` 逐问指定来源文件、工作表、字段、基线和验证方法。仅在确实需要外部资料时用 `authoritative-data-harvester`，记录来源。 | `plan/model_route.json`、`plan/rubric_alignment.json`、`plan/scoring_strategy.md` |
-| S3 导入 | `data-cleaning-and-visualization` 对照原表抽查值、空值、编号和单位。多表题明确主表、辅助表和关联条件。用户只需计划时用 `--plan-only`。 | `data_cleaned/load_report.json`、`data_cleaned/cleaning_report.json`、`plan/data_plan.json`、`plan/visualization_plan.json`、`figure_index.json` |
-
-```bash
-python "<SKILL_ROOT>/paper-workflow-orchestrator/scripts/prepare_output_layout.py"
-```
-
-不要从表序猜数据用途。`needs_binding` 时修复 `model_route.json`，重建计划即可。需要先核对数字时，将独立复算代码放在 `code/qa/`，区分核对结果和正式实验。
-
-## 从模型到证据
-
-- **S4** 使用 `model-code-and-result-generator` 在 `code/modeling/` 生成脚手架并改写每问的代码。对照题意检查目标、约束、划分和数据可用时点。多表连接须检查键、匹配数和行数变化。
-- **S5** 实际执行统一入口，核对 `results/run_manifest.json`、`model_results.json`、`metrics.json`、`conclusions.json`、表格和图。数据画像、探索图和占位结果不能当实验。保留失败记录，禁止虚构数值、来源、引文或通过状态。
-- **S6** 使用 `quality-assurance-auditor` 执行正式检查。只有 `qa/evidence_gate_report.json` 为当前策略的 PASS 且输入未变时才进入写作。
-
-```bash
-python paper_output/code/modeling/run_modeling.py
-python "<SKILL_ROOT>/quality-assurance-auditor/scripts/evidence_gate.py" --mode official
-```
-
-## S7 正式写作
-
-由 `paper-formal-writer` 统一主笔，按其说明先核对比赛篇幅和格式要求。默认按完整章节写作，允许多轮。短报告需用户明确要求并给出范围理由。
-
-```bash
-python "<SKILL_ROOT>/paper-formal-writer/scripts/build_paper_outline.py"
-python "<SKILL_ROOT>/paper-formal-writer/scripts/prepare_authoring.py" --mode auto
-```
-
-按 `plan/writing_plan.json` 和 `context/authoring_state.json` 写作并用 `validate_authoring.py --section` 逐章审计。关键数值用 `.claims.json` 关联证据。检查每张图表的来源、引用和解释。正文不写工程流程。
-
-全局稿同类问题连续两次失败转为章节写作。只有 `qa/repair_queue.json` 排入 `micro-repair` 时才用 `paper-micro-unit-generator` 修补指定位置。第三次同类失败按主笔规则报告阻塞，不自动切换版本。
-
-全部通过后合并章节并检查组装稿。
-
-```bash
-python "<SKILL_ROOT>/paper-formal-writer/scripts/assemble_sections.py"
-python "<SKILL_ROOT>/paper-formal-writer/scripts/validate_authoring.py" --assembled
-```
-
-通读 `drafts/assembled_draft.md`，统一推导、符号、叙述和结论，改写为 `final_paper_source.md` 并同步数值绑定。不能原样复制或用 quickstart、legacy 草稿替代。
-
-## S8 交付
-
-```bash
-python "<SKILL_ROOT>/paper-formal-writer/scripts/validate_authoring.py" --final
-python "<SKILL_ROOT>/paper-formal-writer/scripts/format_formal_docx.py"
-python "<SKILL_ROOT>/paper-formal-writer/scripts/check_paper_format.py" --render required
-```
-
-核对 `final_paper.docx` 的可编辑 OMML 公式、`qa/rendered/final_paper.pdf` 的实际排版及 `format_check_report.json`。仅在正式渲染和最新全流程状态通过后交付终稿。上游输入、代码或证据变化后，重新计算或审计受影响的阶段，禁止手改通过报告。
+中断后参考 `paper_output/context/workflow_memory.json`，以当前文件哈希和检查报告为准。不要为恢复进度反复清洗或重建脚手架。

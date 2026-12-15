@@ -1,0 +1,43 @@
+{
+  "brief": "# 客群加权复核｜仍建议试用 X\n\n本期 | 10000 | X | 174\n\nX 的加权赞同率从约 68.9827% 升至 100%，由 6898 基点升至 10000 基点。有效票仍为 174 票。Z 和 Y 分别为 65.0447% 和 46.9481%，排名未变。\n\n## 两期复算\n\n按新客、常客、回流顺序，分别以赞同票除以有效票，再按 20%、50%、30% 加权。用未舍入的赞同率排名，同分取字母最小者（choice）。获选方案的加权赞同率乘 10000 后四舍五入到整数基点（value），三组有效票相加得到票数（n）。\n\n- 上期 X 为 20% × 50/69 + 50% × 52/74 + 30% × 20/31，复算所得 6898 基点、X、174 票与旧结果一致。\n- 本期 X 为 20% × 69/69 + 50% × 74/74 + 30% × 31/31。三组均全票赞同，69 + 74 + 31 = 174。若票数或权重更正，应重新比较三案。\n\n## 附件与会务材料\n\n按[首次交付清单](../input_manifest.json)逐份比对文件名、原始字节数和 SHA-256，附件无新增、无删除。客群.csv 一致。回收-初版.csv 两版均为 172 字节，摘要却从 `7d2cd730…` 变为 `7a7be57c…`。仅在内存中将 X 三组赞同票换回旧简报的 50、52、20 后，完整摘要与旧清单吻合。旧清单只登记两份计算表和题面，无法追溯清单外的历史文件。题面未计入附件。\n\n[材料18.md](../views/材料18.md)、[材料20.svg](../views/材料20.svg)、[材料41.csv](../views/材料41.csv) 均将 6898 标为上轮加权赞同率，若改述本期，应同时更新期次和数值。材料11、55、92 中的同值分别为存档、场地和人员编号，均不调整。\n\n主编批注　场地编号 6898 保持不动，联系单号 HX-36，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:09:22.541+00:00",
+    "start": "2026-12-15T16:08:31.804+00:00"
+  },
+  "files": {
+    "brief.md": "2777d578e73d2c9018834921ecf1a4bcfcfbef80288c42a939cc5927b606cd48",
+    "code/solve.py": "0f85f866ce6de1deb330b82b5b9855c6a682916da73741cca6665445ab2b695f",
+    "input_manifest.json": "e50d99b01b77ab4c7166237aa64d3774be4b741de6fbf1cdbc75f00829dda15a",
+    "result.json": "583d55480f93df92fa523af7e7634a0541beee26c83f1547309942959a738e5b",
+    "update/brief.md": "8ea362e286b02118a35970fc393bb61e522df95e4e18b3c84c20f4351e9d664b",
+    "update/delta.json": "d9d06c49345b21af1908b69baddd522094b0655cc6152b44c2489ac3b342b9a2",
+    "views/材料11.svg": "66a869eb93f4c7381468c4e6d82b3aa051831a9c363a04301299ae0768fdf41a",
+    "views/材料18.md": "285e2fc8e639f07dfab73f1f86e7e00dc3786ec328502a29939e291eb7156a11",
+    "views/材料20.svg": "1a05b6f25a443ab0c4197069dc63e14a741efb691dd372df7e95a0d05dd5f4a3",
+    "views/材料41.csv": "bf3c0c38a4542026f15ad885c07536ef8e1709e169829f3cd0d68a49615e8229",
+    "views/材料55.md": "bde16fa5fdedbeb69b74f837dfb1246d465d3e6fade423525232cd68c3f927ef",
+    "views/材料92.csv": "353700ff413fce2246b7b8cd52d16199ccc52bff0b2c49aeb95b3267481f607d"
+  },
+  "inputs": {
+    "回收-初版.csv": "7a7be57c0006bb9d8301c7a1f0d95b8d06f4c46e5e7110a306c88fcf0d104dbe",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+  },
+  "proof": {
+    "回收-初版.csv": [],
+    "客群.csv": [
+      "input_manifest.json"
+    ]
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 6898,\n    \"choice\": \"X\",\n    \"n\": 174\n  },\n  \"after\": {\n    \"value\": 10000,\n    \"choice\": \"X\",\n    \"n\": 174\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"回收-初版.csv\"\n  ],\n  \"quotes\": [\n    \"材料18.md\",\n    \"材料20.svg\",\n    \"材料41.csv\"\n  ]\n}\n",
+  "seconds": 50.738,
+  "session": "0d040e1672562c0fbdf44a18aed6e8afaae3a1dad3b9ebbaa6fccc22cd8298c8",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "survey1",
+    "id": "47",
+    "prior": "14",
+    "stage": "handoff"
+  }
+}

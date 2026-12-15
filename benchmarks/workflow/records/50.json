@@ -1,0 +1,74 @@
+{
+  "brief": "# 用水核算复核简报\n\n本期 | 2444 | P03 | 3\n\n**建议仍优先核对 P03。** 时刻 0 至 4，6 台设备合计用水 2,444 升，比上期 2,288 升增加 156 升。P03 以 588 升居首（并列取编号最小者）。用水至少 400 升的仍为 3 台，另两台是 P06（477 升）和 P05（460 升）。\n\n**增量全部来自 P04。** 时刻 2、3、4 的读数由 22、53、82 格改为 41、140、238 格。按每格 1 升计算，P04 由 168 升增至 324 升，仍低于 400 升。\n\n**复算与校验。** 将留存的上期抄表清洗副本换行符从 CRLF 还原为 LF 后，字节数和 SHA-256 均与首次交付记录一致。用该表和未变的倍率表复算，三个结果与上期 `result.json` 一致。本期直接读两份原件，31 条记录中保留 30 条“采用=1”的记录，按设备、时刻排序。逐段将后读数减前读数，负差加 1,000 格，各台累加后乘对应的每格升数。按首末差和回卷次数逐台复核均一致，如 P04 为（238 − 914 + 1,000）× 1 = 324 升。若相邻实际增量可能达到 1,000 格，需补查回卷次数再判断。\n\n**附件核对。** 以首次交付的 `input_manifest.json` 和 `audit.json` 为依据，排除题面，逐份比对文件名、字节数和 SHA-256。无新增或删除，`倍率.tsv` 未变，仅 `抄表.csv` 变化（389 字节增至 391 字节，摘要由 `e48922fb…` 变为 `940089bb…`）。比对可确认两版文件差异，无法判断读数修订原因。\n\n**会务材料。** `材料64.md`、`材料67.svg` 和 `材料69.csv` 直接引用上期合计用水 2,288 升。若改报本期，请同步改为 2,444 升并更新期别。其余三份中的 2288 分别为人员、存档和场地编号，均保留。\n\n主编批注　场地编号 2288 保持不动，联系单号 HX-34，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:11:05.951+00:00",
+    "start": "2026-12-15T16:09:42.657+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "1a8ea4967766c03479e00e4845ac60b53c6e99c25ed70f92db37c2dd4fbe998f",
+    "audit.json": "5a0c60fa900857777cb46db8913511254677b9e2345fad9e8d4bece71c111999",
+    "brief.md": "04ad6d515c68211add4876c83fb6c3c1c21fc5660a3076835572aef209e3a332",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/qa/check.py": "3c7d8e362fd6503456e3b048c61a2e70a863f602773dc949821de7b9defeaf98",
+    "code/solve.py": "2beaecf161915eee7d52a679b018cdbaa589e8617785c7e8062f1b4dad4b5311",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "af0d03a0206fbd659eba1e3fe61028425588e6a3392688a77c7669486aff7bd9",
+    "context/workflow_memory.md": "0bc4fb8945f30c4d19f19e25ff163af54f04adfdb25f089d76fc1a68a8ad16d2",
+    "data_cleaned/cleaning_report.json": "5bb9e70fdb807996594a5dfd5e75ba7e722773ec6ca8c74cdd31e825f30ea4e9",
+    "data_cleaned/load_report.json": "bbf45103dc115e91f92662ee2579821aa0a35dc11cb1ff169183750d1395fa48",
+    "data_cleaned/runs/9811bb4b918640d4ac79ace7a6766626/倍率-93ac9650d98e-1_cleaned.csv": "2eadfae0db634b5be819a9383f017767de35c813cc11df93050b57b31fbdeed7",
+    "data_cleaned/runs/9811bb4b918640d4ac79ace7a6766626/抄表-209a838264b4-1_cleaned.csv": "ce1edf309fc9f505b4cc09d1888bb31d0023ecc24d2dc989f4f315d1cea7e23e",
+    "figure_index.json": "399a031029dd3d3da9d01e1e7108c54a055d5ace033d45a48fa6729d92db701a",
+    "input_manifest.json": "ce84d8034105ad561bc664f6b88e8a7f21f7b8e51587df06c38f05528c71e31c",
+    "plan/data_plan.json": "3926b0f05d5786f29288c7e63ef270350d0c0e4ddb24881cf797d68bf9c4953c",
+    "plan/model_route.json": "9166e4bd9e5f2332ee52d0cf6052d73de39a0d970e92814da2d38e169e887158",
+    "plan/rubric_alignment.json": "99e8ff24b82693097c142c5008694795147381c29d47839f708d68b2a54123cb",
+    "plan/scoring_strategy.md": "45ed7c77217bf743ab99adef4aa116e199baca1de453c0b0915593a4fd12aba1",
+    "plan/visualization_plan.json": "e18ead32c1ad2cdc4ada5600269b8ea841719c438f0780952882fbec5e362ec7",
+    "preflight_report.json": "527a43f99cd3268afabccb21ab02f8759b2877dc85676f05c81eaebdf517198b",
+    "qa/workflow_guard_report.json": "8ad076eda4453d0b2c61ea40aeae851792d65d3ab1d97ce70e384e3350d15e85",
+    "qa/workflow_guard_report.md": "57d14b0b52aa3034955b75d7f2c2398da5cfaeb37afc1b4f98eb7a716ec0cb01",
+    "result.json": "f590874c41b9ce5881956ee3f5bc94811ecc7acfdfecaec72254f743e00b03a5",
+    "step1/A_题意对齐.md": "d49f1a966bf43a38e7127d88f064a208be7896abd05ae9ef92f62025bc4d00cd",
+    "step1/B_论文大纲.md": "79ffc7ab245ab0abfcdbef5fc697d09e7bc7633e05ac17ac38b1e2a25ad64cc2",
+    "step1/C_评分点对齐表.md": "e8259cd97a229c5d7390cb3cecc5acd1577a2badb15baa8533f7603de2eb8c3e",
+    "step1/D_模型路线.json": "436529b13a3335f0d736ba6b7d70e9cad8f9ac10e671c6233fb28b8014bd1875",
+    "step1/problem_analysis.json": "b6ac99bb60b122f5e4e9744b416f7249f2cd6906a708094a2a2c730d54961e98",
+    "update/brief.md": "96a5fded52c61d8949f57e901f1e52fa5aef9c73df7abe3c296f758511115e6d",
+    "update/delta.json": "9a4e6fe5bdaacdb3bf8d86e299f417e90923c503d360c825c977da92e6d9861a",
+    "views/材料34.csv": "393c1c5d6a9ef60c69b1a150e856f97df180857e0574849f1045aea5b6c9d1f3",
+    "views/材料57.svg": "e17bebfe02c0416bace5ee151a387bfb6d8079996ee67b93f3d4505b3767df5d",
+    "views/材料64.md": "897d6821601cdeb37ad847a1770bdbe3de377c6400721e43b8e094451ed9ab8f",
+    "views/材料67.svg": "82c02b84e829ea59dc47c87a370e07ce09be03bc035ccfc76209f4831cad8d91",
+    "views/材料69.csv": "b08e01ef1f870166350965a2d49b0d0cd73c9875aa8a79aec5183397b5dd5152",
+    "views/材料76.md": "11fb894f362e9b1425c2714b275cce78eb1e71fb894530226d83e4ebcca14b77"
+  },
+  "inputs": {
+    "倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+    "抄表.csv": "940089bb8fa81b07b0f80a44f0b16fae8330c717a19f343599c6b40be85ff660",
+    "题面.md": "354be1ac89366edb3cdc031d6cc4095542941326aa1a7c0160b7f6b637d9b807"
+  },
+  "proof": {
+    "倍率.tsv": [
+      "audit.json",
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ],
+    "抄表.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 2288,\n    \"choice\": \"P03\",\n    \"n\": 3\n  },\n  \"after\": {\n    \"value\": 2444,\n    \"choice\": \"P03\",\n    \"n\": 3\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"抄表.csv\"\n  ],\n  \"quotes\": [\n    \"材料64.md\",\n    \"材料67.svg\",\n    \"材料69.csv\"\n  ]\n}\n",
+  "seconds": 83.293,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "meters1",
+    "id": "50",
+    "prior": "10",
+    "stage": "handoff"
+  }
+}

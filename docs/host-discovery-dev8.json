@@ -1,0 +1,33 @@
+{
+  "version": "codex-cli 0.165.0",
+  "MathModel-Skill-Standard-store.zip": {
+    "sha256": "9ede26f6baf18ba4055fa09fe4b0f10f3803baa0a056fdd130fd9d03ee5c4728",
+    "enabled": [
+      "authoritative-data-harvester",
+      "context-memory-keeper",
+      "data-cleaning-and-visualization",
+      "model-code-and-result-generator",
+      "modeling-paper-rubric-and-model-selector",
+      "paper-formal-writer",
+      "paper-micro-unit-generator",
+      "paper-workflow-orchestrator",
+      "problem-doc-model-selector",
+      "quality-assurance-auditor"
+    ]
+  },
+  "MathModel-Skill-Standard.zip": {
+    "sha256": "b1da948896b5651480334c292573961d4f1bcc7925fa364327029e6398f401a8",
+    "enabled": [
+      "authoritative-data-harvester",
+      "context-memory-keeper",
+      "data-cleaning-and-visualization",
+      "model-code-and-result-generator",
+      "modeling-paper-rubric-and-model-selector",
+      "paper-formal-writer",
+      "paper-micro-unit-generator",
+      "paper-workflow-orchestrator",
+      "problem-doc-model-selector",
+      "quality-assurance-auditor"
+    ]
+  }
+}

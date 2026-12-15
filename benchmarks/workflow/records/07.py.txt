@@ -1,0 +1,66 @@
+"""从项目根运行 python paper_output/code/solve.py。仅使用标准库。"""
+import csv
+import json
+from itertools import combinations
+from math import inf
+from pathlib import Path
+
+INPUT = Path("problem_files")
+OUTPUT = Path("paper_output/result.json")
+LIMIT = 4  # 单程分钟，含等号
+
+
+def rows(filename, headers):
+    with (INPUT / filename).open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f)
+        if next(reader, None) != headers:
+            raise ValueError(f"{filename} 列名或顺序变更，请核对表头")
+        for row in reader:
+            if row:
+                yield [v.strip() for v in row]
+
+
+def solve():
+    people = {}
+    for site, count in rows("居民.csv", ["站", "人数"]):
+        if not site or site in people or int(count) < 0:
+            raise ValueError(f"请检查居民表中的站点或人数 {site!r}")
+        people[site] = int(count)
+    sites = sorted(people)
+    if len(sites) != 8:
+        raise ValueError("题面指定八个站点，请核对居民表")
+
+    # 先按双向道路建图，同一站对存在多条道路时保留最短的一条。
+    dist = {a: {b: 0 if a == b else inf for b in sites} for a in sites}
+    for a, b, minutes in rows("道路.csv", ["起", "终", "分钟"]):
+        weight = int(minutes)
+        if a not in people or b not in people or weight < 0:
+            raise ValueError(f"请检查道路端点和步行时间 {a}—{b}")
+        dist[a][b] = dist[b][a] = min(weight, dist[a][b])
+
+    # Floyd–Warshall 算出所有站对间的最短步行时间。
+    for via in sites:
+        for a in sites:
+            for b in sites:
+                dist[a][b] = min(dist[a][b], dist[a][via] + dist[via][b])
+
+    best = None
+    for a, b in combinations(sites, 2):
+        nearest = {s: min(dist[s][a], dist[s][b]) for s in sites if people[s]}
+        if inf in nearest.values():
+            continue  # 有居民无法到达任一服务点
+        cost = sum(people[s] * t for s, t in nearest.items())
+        # n 只在选定方案后统计，不参与同价时的排序。
+        if best is None or (cost, a + b) < best[:2]:
+            best = (cost, a + b, nearest)
+    if best is None:
+        raise ValueError("没有能让所有居民到达服务点的双站方案")
+    value, choice, nearest = best
+    n = sum(people[s] for s, t in nearest.items() if t <= LIMIT)
+    return {"value": value, "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = solve()
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

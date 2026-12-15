@@ -1,0 +1,93 @@
+"""从原始扫码记录和合同核算入库金额。依赖 openpyxl。"""
+import csv
+import io
+import json
+from collections import defaultdict
+from contextlib import closing
+from decimal import Decimal
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+COLUMNS = ("记录", "版本", "物资", "箱数", "状态")
+
+
+def read_text_table(path, delimiter):
+    raw = path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = raw.decode("utf-16")
+    else:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = raw.decode("gb18030")
+    return csv.DictReader(io.StringIO(text, newline=""), delimiter=delimiter)
+
+
+def scans(folder):
+    with closing(load_workbook(folder / "入库.xlsx", read_only=True, data_only=True)) as book:
+        rows = book["扫码流水"].values
+        headers = next(rows)
+        indices = [headers.index(name) for name in COLUMNS]
+        for row in rows:
+            if any(value is not None for value in row):
+                yield tuple(row[i] for i in indices)
+    supplement = folder / "补扫.csv"
+    if supplement.is_file():
+        for row in read_text_table(supplement, ","):
+            yield tuple(row[name] for name in COLUMNS)
+
+
+def integer(value):
+    number = Decimal(str(value))
+    if not number.is_finite() or number != number.to_integral_value():
+        raise ValueError(f"需要整数，实际为 {value!r}")
+    return int(number)
+
+
+def solve(folder):
+    prices = {}
+    for row in read_text_table(folder / "合同.txt", "\t"):
+        code = row["物资"]
+        if not code or code in prices:
+            raise ValueError(f"合同物资号为空或重复：{code!r}")
+        prices[code] = integer(row["每箱件数"]) * integer(row["每件分"])
+
+    # 先在完整流水上取最大版本。撤回或缺箱数时不能回退到旧版本。
+    latest = {}
+    conflicts = set()
+    for key, version, code, boxes, status in scans(folder):
+        if key is None or not str(key).strip():
+            raise ValueError("缺少记录号")
+        key, version = str(key), integer(version)
+        data = (str(code), "" if boxes is None else str(boxes).strip(), status)
+        if key not in latest or version > latest[key][0]:
+            latest[key] = (version, data)
+            conflicts.discard(key)
+        elif version == latest[key][0] and data != latest[key][1]:
+            conflicts.add(key)
+    if conflicts:
+        raise ValueError(f"同一记录的最高版本内容冲突：{sorted(conflicts)}")
+
+    amounts = defaultdict(int)
+    n = 0
+    for _, (code, boxes, status) in latest.values():
+        if status == "撤回" or boxes == "":
+            continue
+        if code not in prices:
+            raise ValueError(f"合同缺少物资号 {code!r}")
+        amounts[code] += integer(boxes) * prices[code]
+        n += 1
+    if not amounts:
+        raise ValueError("无有效记录，无法确定最高金额物资")
+    winner = min(amounts, key=lambda code: (-amounts[code], code))
+    return {"value": sum(amounts.values()), "choice": winner, "n": n}
+
+
+if __name__ == "__main__":
+    result = solve(INPUT)
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

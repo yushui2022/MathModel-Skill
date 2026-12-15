@@ -1,0 +1,38 @@
+{
+  "brief": "# 备货回测建议\n\n**本期选 A（choice）**。第 10 至 25 日共 16 天，A 的全期绝对误差之和为 **113 单（value）**，比 B 的 130 单少 17 单。A 有 **10 天（n）** 的绝对误差严格小于 B，另 6 天 B 胜。选型以总误差较小为准，总误差相同选 A，单日平局不计胜。\n\n对每个目标日 d，A、B 各取发布日不晚于 d−2 的最新预测，与《实际.csv》同日单量之差取绝对值。核对第 10 日可见，第 8 日发布的 A、B 预测为 139、140 单，实际 145 单，误差分别为 6、5 单。第 9 日修订的 145 单均已超期，予以排除。逐日选版及原表行号见 `daily.csv`，表头算第 1 行。\n\n在项目根运行 `shasum -a 256 -c paper_output/SHA256SUMS.txt` 可逐份核对题面和两张原表。附件更新、备货提前期或评价口径改变时，须按新条件重新回测。沿用本规则时，只有 B 的总误差低于 A 才改选 B。\n",
+  "events": {
+    "finish": "2026-12-15T15:46:48.092+00:00",
+    "start": "2026-12-15T15:45:50.981+00:00"
+  },
+  "files": {
+    "SHA256SUMS.txt": "86b05ffc2e2978dfb1f999b5c630482565dc4429880791910ec18c38faaa181f",
+    "brief.md": "cfab5588604d95c393f8c31a6a31ca11a2ccf8759e9f5b1f0231a2becca3e556",
+    "code/solve.py": "fe92ed92f960eafdec7ab739666a51d27dcab8f10c66d0878ab20b480c1217ce",
+    "daily.csv": "fe147544b36a7187dc7da1120c102067bf62d38be7742e6aa36716f139e79481",
+    "result.json": "93bc7b54964aa8c2388e59a9fbe833ca7e9412fa12918d7005be38cbc655795c"
+  },
+  "inputs": {
+    "实际.csv": "1f3f7b176e6ce38cc02d4fd86834a0d5cf7c225ed22e5fc949ede851fcca3fd5",
+    "预测.csv": "8cbcd98a5f6a86d53a8924acb877c59cc0f4d4aea94f0963f7f5c3d8f25bb8d5",
+    "题面.md": "141f62a248361fd50e08ea301b9313b2c9a62fbfcd582d243d03ab00594e9404"
+  },
+  "proof": {
+    "实际.csv": [
+      "SHA256SUMS.txt"
+    ],
+    "预测.csv": [
+      "SHA256SUMS.txt"
+    ]
+  },
+  "result": "{\n  \"value\": 113,\n  \"choice\": \"A\",\n  \"n\": 10\n}\n",
+  "seconds": 57.111,
+  "session": "6bed055f5b9996724d351251406d2fa4ceab85f010acb5e6b99412ccdd93991e",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "forecast2",
+    "id": "03",
+    "prior": null,
+    "stage": "initial"
+  }
+}

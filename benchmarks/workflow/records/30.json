@@ -1,0 +1,32 @@
+{
+  "brief": "# 备货回测\n\n建议在提前两天备货时选 **模型 A**（`choice`）。第 10 至 25 日共 16 天，A 的全期绝对误差之和为 **86 单**（`value`），比 B 的 122 单少 36 单。A 有 **12 天**（`n`）的单日绝对误差严格小于 B，另 4 天 B 更准。\n\n每个目标日 d，对 A、B 分别取发布日不晚于 d−2 的最新预测，与《实际.csv》同日单量相减后取绝对值。按全期总和较小者选型，总和相同选 A。单日平局不计入胜天数。\n\n校验第 10 日时，实际为 165 单。第 8 日发布的 A、B 预测分别为 158、165 单，绝对误差分别为 7、0 单。若误用第 9 日修订，A 的这 7 单误差就会被抹去。\n\n若备货提前期改变，应按新截止日重选预测版本。新增实际单量后，也应更新回测，再判断 A 是否仍占优。\n",
+  "events": {
+    "finish": "2026-12-15T16:00:53.418+00:00",
+    "start": "2026-12-15T15:59:50.863+00:00"
+  },
+  "files": {
+    "brief.md": "53442ceae0c13eaa8395a861b5628fd0054bee3a32dbccfb13bea86f13e24bbb",
+    "code/solve.py": "d97291bc803448d5cc7c2fd68e3a55463343da3aee8ab91aba0119570ce3e5a2",
+    "result.json": "4d108beac5ed41897eaf4bd783848d33d7cdcca013d556ae16d65ba8d559c002"
+  },
+  "inputs": {
+    "实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+    "预测.csv": "ecbc22b423382c5e7352667fd0b47d8975fc5f28368f563afd43c3bc38bfb575",
+    "题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+  },
+  "proof": {
+    "实际.csv": [],
+    "预测.csv": []
+  },
+  "result": "{\n  \"value\": 86,\n  \"choice\": \"A\",\n  \"n\": 12\n}\n",
+  "seconds": 62.555,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "forecast1",
+    "id": "30",
+    "prior": null,
+    "stage": "initial"
+  }
+}

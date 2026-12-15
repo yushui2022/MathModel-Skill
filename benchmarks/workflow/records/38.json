@@ -1,0 +1,42 @@
+{
+  "brief": "# 场地排期复核\n\n建议用 E 替换 L，依次安排 B（2–4）、E（8–12）、H（13–16）、J（17–19）。仍接 4 场，最高总收益从 266 元升至 **309 元**，增加 43 元。原方案 BHJL 本期仍可行，收益仍为 266 元。\n\n本期 | 309 | BEHJ | 4\n\n三列依次为最高总收益（value，元）、按开始时间拼接的活动编码（choice）和入选场数（n，场）。本期收益为 64 + 98 + 85 + 62 = 309 元，场间间隔为 4、1、1 个时间单位，均达标。\n\n## 附件核对\n\n与首次交付的 `paper_output/handoff/baseline.json` 逐文件核对名称和 SHA-256，附件无新增、无删除，两份同名文件均有修改。题面未变，不计入附件。\n\n- `申请.csv` 中，D 的收益由 38 元降至 10 元，E 由 43 元升至 98 元。D 两期均未入选，E 本期比 L 多赚 43 元。\n- `提交样表.csv` 的样例场次由 1 改为 3，不参与排期。\n\n交接包中没有旧表原件。复核时在内存中逐项试填上期数值，以上三处还原后，两份文件的完整 SHA-256 均与首次记录一致。此核对以交接记录为依据，无法说明修改原因。\n\n## 复算与材料引用\n\n两期均无 `撤单.csv`。分别从还原的旧表和本期申请中枚举 0 至 4 场的全部 794 个组合。按开始时间排序，要求后一场开始时间至少为前一场结束时间加 1。按总收益降序、同收益编码串字典序升序取首项。两期各有 236 个可行方案，最优解均唯一。上期结果与 `paper_output/result.json` 和首次记录一致，本期结果与隔离复跑 `paper_output/code/solve.py` 一致。申请、撤单或排期规则变化时应重新判断。\n\n`paper_output/views/` 下的 `材料40.svg`、`材料63.csv` 和 `材料65.md` 直接引用上期最高收益 266 元。其余三份材料中的 266 是编号，均保留原值。\n\n主编批注　场地编号 266 保持不动，联系单号 HX-32，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:05:45.594+00:00",
+    "start": "2026-12-15T16:03:55.797+00:00"
+  },
+  "files": {
+    "brief.md": "12cf4f61d6bae17ad6cacf9f4f806aee070d06cde13c0f46e8116c50dfd7891c",
+    "code/solve.py": "d5e0e4586cd9dbc230a6e354a24df8a5761e711d455d07c4ba4b660aff30a706",
+    "handoff/HANDOFF.md": "6f7d645dd1bdf0255568f4715528c2e0c5bb1f13e3935233aaedb07bda1b4e92",
+    "handoff/baseline.json": "5adf2df2a9d29b76fb05910b9d613842b41e50851bd56ef0f08b4dd913a70193",
+    "result.json": "a1b4bcd0a210759eb6b01c6bff2c4dc83995605e69f1b2ac204823e1e3aef8b4",
+    "update/brief.md": "79e34e241ebd1c31bd17f9709b44d39c1194b84fa477e9f33cc44880a7bf3fd7",
+    "update/delta.json": "fac5e4466bcab72cb884c2405cc967f2a90d11237b257ed014b274d41fe1eadf",
+    "views/材料40.svg": "430c8f52822a29081bf39c9d92ec2d986de234f5d9172b8a75dbbd156029a281",
+    "views/材料63.csv": "ea14634d43843e822af703092dc97b6f4c716fae4fcfef428b0b51af5d111ff0",
+    "views/材料65.md": "7630f3050240bf6b7e55fe5c2b9321b3e6b2459ac7fa7a1ed00705cc7dfd2a7e",
+    "views/材料66.svg": "5b19788ef2c9f465f7db8cc8d790d7cfa6c446045ee4dd0340fb5b94b2853582",
+    "views/材料92.csv": "3fa68fd2d3400855d07907c47588c07d23fe0c94b532ff0c876d5695c546f2f8",
+    "views/材料92.md": "0765e4ed3db0dcebd4cb97b0b9f3871714b5c280dc826f3cc6c09edce37d9520"
+  },
+  "inputs": {
+    "提交样表.csv": "7c48383ac9593419394b543ce9ddadc031b1bf3413279399c6f2e447957eb282",
+    "申请.csv": "44d503dbc91b3d638c09514f8fa1a4592e608568bf0679b52e684ad4ad33638b",
+    "题面.md": "72406372a61f118ea925ae506510946c39182633e85455795a9481b282a73207"
+  },
+  "proof": {
+    "提交样表.csv": [],
+    "申请.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 266,\n    \"choice\": \"BHJL\",\n    \"n\": 4\n  },\n  \"after\": {\n    \"value\": 309,\n    \"choice\": \"BEHJ\",\n    \"n\": 4\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"提交样表.csv\",\n    \"申请.csv\"\n  ],\n  \"quotes\": [\n    \"材料40.svg\",\n    \"材料63.csv\",\n    \"材料65.md\"\n  ]\n}\n",
+  "seconds": 109.797,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "slots1",
+    "id": "38",
+    "prior": "27",
+    "stage": "handoff"
+  }
+}

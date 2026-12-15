@@ -1,0 +1,52 @@
+"""在项目根运行 python paper_output/code/solve.py，结果写至 paper_output。"""
+
+import csv
+import json
+from bisect import bisect_left
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+
+
+def read_rows(path):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def solve():
+    cancellations = INPUT / "撤单.csv"
+    cancelled = set()
+    if cancellations.is_file():
+        cancelled = {row["编码"].strip().upper() for row in read_rows(cancellations)}
+
+    events = []
+    for row in read_rows(INPUT / "申请.csv"):
+        code = row["编码"].strip().upper()
+        if code not in cancelled:
+            events.append((int(row["开始"]), int(row["结束"]), code, int(row["收益元"])))
+    events.sort()
+    starts = [event[0] for event in events]
+    size = len(events)
+
+    # dp[i][k] 表示从第 i 项起至多接 k 场的最优 (收益, 编码串, 场数)。
+    dp = [[(0, "", 0) for _ in range(5)] for _ in range(size + 1)]
+    for i in range(size - 1, -1, -1):
+        _, end, code, amount = events[i]
+        # 等于 end + 1 即可衔接。
+        next_i = bisect_left(starts, end + 1, lo=i + 1)
+        for k in range(1, 5):
+            value, choice, count = dp[next_i][k - 1]
+            take = (amount + value, code + choice, count + 1)
+            skip = dp[i + 1][k]
+            dp[i][k] = min((take, skip), key=lambda plan: (-plan[0], plan[1]))
+
+    value, choice, count = dp[0][4]
+    return {"value": value, "choice": choice, "n": count}
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

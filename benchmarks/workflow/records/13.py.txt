@@ -1,0 +1,85 @@
+"""在项目根运行 python paper_output/code/solve.py。仅使用 Python 标准库。"""
+import csv
+import hashlib
+import io
+import json
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "problem_files"
+OUT = ROOT / "paper_output"
+
+
+def read_csv(data, fields, name):
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
+    header = reader.fieldnames or []
+    if len(set(header)) != len(header) or not set(fields).issubset(header):
+        raise ValueError(f"{name} 表头重复或缺列，需要 {fields}")
+    for row in reader:
+        if None in row or any(not (row[key] or "").strip() for key in fields):
+            raise ValueError(f"{name} 第 {reader.line_num} 行字段不完整")
+        yield tuple(row[key].strip() for key in fields)
+
+
+def solve(weights_data, votes_data):
+    weights = {}
+    for group, pct in read_csv(weights_data, ("组别", "权重百分数"), "客群表"):
+        if group in weights or Fraction(pct) < 0:
+            raise ValueError(f"组别重复或权重为负：{group}")
+        weights[group] = Fraction(pct) / 100
+    if sum(weights.values()) != 1:
+        raise ValueError("权重百分数之和必须为 100")
+
+    votes = {}
+    for plan, group, total, yes in read_csv(votes_data, ("方案", "客群", "有效票", "赞同票"), "回收表"):
+        total, yes = int(total), int(yes)
+        if group not in weights or not 0 <= yes <= total:
+            raise ValueError(f"{plan} 的 {group} 未匹配权重或票数不合法")
+        # 若同方案同客群有多批投票，先合计票数再算组内赞同率。
+        counts = votes.setdefault(plan, {}).setdefault(group, [0, 0])
+        counts[0] += yes
+        counts[1] += total
+    if not votes:
+        raise ValueError("回收表没有数据")
+
+    rates, sizes = {}, {}
+    for plan, groups in votes.items():
+        if groups.keys() != weights.keys() or any(t == 0 for _, t in groups.values()):
+            raise ValueError(f"{plan} 缺少客群或某组没有有效票")
+        rates[plan] = sum(weights[g] * Fraction(y, t) for g, (y, t) in groups.items())
+        sizes[plan] = sum(t for _, t in groups.values())
+
+    order = sorted(rates, key=lambda plan: (-rates[plan], plan))
+    winner = order[0]
+    # 赞同率非负，精确加半后取整实现四舍五入，排名前不舍入。
+    value = int(rates[winner] * 10000 + Fraction(1, 2))
+    result = {"value": value, "choice": winner, "n": sizes[winner]}
+    ranking = [{"choice": p, "rate_fraction": str(rates[p]), "n": sizes[p]} for p in order]
+    return result, ranking
+
+
+def write_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def main():
+    matches = [p for p in SRC.glob("回收-*.csv") if p.is_file()]
+    if len(matches) != 1:
+        raise ValueError(f"要求恰有一份回收-*.csv，实际发现 {len(matches)} 份")
+    weights, votes = SRC / "客群.csv", matches[0]
+    raw = {p: p.read_bytes() for p in (weights, votes)}
+    result, ranking = solve(raw[weights], raw[votes])
+    # 记录与计算使用同一份字节，保留原始 BOM、换行等信息。
+    statement = SRC / "题面.md"
+    if statement.is_file():
+        raw[statement] = statement.read_bytes()
+    inputs = [{"path": p.relative_to(ROOT).as_posix(), "bytes": len(data),
+               "sha256": hashlib.sha256(data).hexdigest()} for p, data in raw.items()]
+    write_json(OUT / "qa/run_evidence.json", {"inputs": inputs, "ranking": ranking, "result": result})
+    write_json(OUT / "result.json", result)
+
+
+if __name__ == "__main__":
+    main()

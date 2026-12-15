@@ -1,0 +1,77 @@
+"""在项目根运行 python paper_output/code/solve.py，依赖 openpyxl。"""
+import csv
+import json
+from collections import defaultdict
+from io import StringIO
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+
+OUTPUT = Path(__file__).resolve().parents[1]
+DATA = OUTPUT.parent / "problem_files"
+
+
+def text_rows(path, delimiter=","):
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("gb18030")
+    yield from csv.DictReader(StringIO(text), delimiter=delimiter)
+
+
+def scans():
+    book = load_workbook(DATA / "入库.xlsx", read_only=True, data_only=True)
+    try:
+        rows = book["扫码流水"].values
+        header = next(rows)
+        for values in rows:
+            if any(v is not None for v in values):
+                yield dict(zip(header, values))
+    finally:
+        book.close()
+    extra = DATA / "补扫.csv"
+    if extra.is_file():
+        yield from text_rows(extra)
+
+
+def solve():
+    prices = {}
+    for row in text_rows(DATA / "合同.txt", "\t"):
+        code = row.get("物资", row.get("物资号"))
+        if not code or code in prices:
+            raise ValueError(f"合同物资号缺失或重复：{code!r}")
+        prices[code] = int(row["每箱件数"]) * int(row["每件分"])
+
+    # 先合并取最高版本，以免缺箱、撤回的新版被旧版替代。
+    latest = {}
+    for row in scans():
+        key = row.get("记录", row.get("记录号"))
+        if not key:
+            raise ValueError("扫码记录缺少记录号")
+        if key not in latest or int(row["版本"]) > int(latest[key]["版本"]):
+            latest[key] = row
+
+    amounts = defaultdict(int)
+    n = 0
+    for row in latest.values():
+        boxes = row["箱数"]
+        if row["状态"] == "撤回" or boxes is None or str(boxes).strip() == "":
+            continue
+        # 物资号直接使用原字符串，保留不同位数的前导零。
+        code = row.get("物资", row.get("物资号"))
+        amounts[code] += int(boxes) * prices[code]
+        n += 1
+
+    if not amounts:
+        raise ValueError("没有有效记录，无法确定最高金额物资号")
+    choice = min(amounts, key=lambda code: (-amounts[code], code))
+    return {"value": sum(amounts.values()), "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

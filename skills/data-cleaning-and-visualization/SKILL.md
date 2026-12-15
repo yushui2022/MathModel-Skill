@@ -1,7 +1,8 @@
 ---
 name: "data-cleaning-and-visualization"
 description: "清洗原始数据并生成论文级图表，处理缺失值、异常值、单位与格式不一致，产出加载报告、数据计划、图表索引、可复现的图文件与图注。当用户提供 csv 或 xlsx 原始附件需要清洗、需要为某一问画图或补图注、或数据与可视化计划待执行时使用。"
-compatibility: "Requires Python 3.11-3.12 with numpy, pandas, matplotlib, seaborn, openpyxl and xlrd; Pillow needed for figure checks; LibreOffice not required."
+metadata:
+  compatibility: "Requires Python 3.11-3.12 with numpy, pandas, matplotlib, seaborn, openpyxl and xlrd; Pillow needed for figure checks; LibreOffice not required."
 ---
 
 # S3 附件核对与图表计划

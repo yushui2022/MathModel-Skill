@@ -1,7 +1,8 @@
 ---
 name: "model-code-and-result-generator"
 description: "按已确定的模型路线为每一问生成可运行代码，并沉淀结果证据契约、评价指标、结构化结论与论文表格。当模型路线已定、需要编写并真实运行各问求解代码、或运行结果需要可核验的契约记录时使用。"
-compatibility: "Requires Python 3.11-3.12 with numpy and pandas; scipy optional for linear and integer optimization; LibreOffice not required."
+metadata:
+  compatibility: "Requires Python 3.11-3.12 with numpy and pandas; scipy optional for linear and integer optimization; LibreOffice not required."
 ---
 
 # S4–S5 建模代码与真实运行

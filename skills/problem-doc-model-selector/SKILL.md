@@ -1,7 +1,8 @@
 ---
 name: "problem-doc-model-selector"
 description: "解析赛题 PDF 或 Word 或题面文本，抽取每一问的任务、数据条件与约束，并复核公式、图片与分问标题的提取完整性。当用户提供赛题文档、需要先明确题意与分问、或题面提取结果待人工复核时使用。"
-compatibility: "Requires Python 3.11-3.12 with pypdf and python-docx for extraction; LibreOffice not required."
+metadata:
+  compatibility: "Requires Python 3.11-3.12 with pypdf and python-docx for extraction; LibreOffice not required."
 ---
 
 # S1 逐问审题与原件复核
@@ -39,7 +40,7 @@ python "<SKILL_ROOT>/problem-doc-model-selector/scripts/analyze_problem.py"
 python "<SKILL_ROOT>/problem-doc-model-selector/scripts/review_problem.py" --reviewer agent --note "<具体页码、核对内容与改动>" --confirm
 ```
 
-记录绑定本次分析和输入。来源变动或复核内容改变后须重新检查。无法读取关键内容时说明受影响的问题和所需信息，不空签复核。完成后转 S2。
+记录绑定本次分析和输入。来源变动或复核内容改变后须重新检查。无法读取关键内容时说明受影响的问题和所需信息，不空签复核。仅审题时交出来源与疑点后停止。需要继续建模时转 S2。
 
 ## 交接与恢复
 

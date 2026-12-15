@@ -1,0 +1,101 @@
+"""从项目根运行 python paper_output/code/solve.py。依赖 openpyxl。"""
+import csv
+import io
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+FIELDS = ("记录", "版本", "物资", "箱数", "状态")
+
+
+def read_table(path, delimiter):
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("gb18030")
+    yield from csv.reader(io.StringIO(text, newline=""), delimiter=delimiter)
+
+
+def rows(table, fields):
+    """按表头选列。只整理表头，不改动记录号、物资号的原始字符串。"""
+    table = iter(table)
+    aliases = {"记录号": "记录", "物资号": "物资"}
+    header = [aliases.get(str(x).strip(), str(x).strip()) for x in next(table)]
+    indices = [header.index(name) for name in fields]
+    for row in table:
+        if any(x not in ("", None) for x in row):
+            yield tuple(row[i] if i < len(row) else None for i in indices)
+
+
+def scans():
+    workbook = load_workbook(SOURCE / "入库.xlsx", read_only=True, data_only=True)
+    try:
+        yield from rows(workbook["扫码流水"].values, FIELDS)
+    finally:
+        workbook.close()
+    extra = SOURCE / "补扫.csv"
+    if extra.is_file():
+        yield from rows(read_table(extra, ","), FIELDS)
+
+
+def integer(value):
+    number = int(value)
+    if isinstance(value, float) and number != value:
+        raise ValueError(f"非整数值 {value!r}")
+    return number
+
+
+def settle():
+    contract = {}
+    for code, units, cents in rows(read_table(SOURCE / "合同.txt", "\t"),
+                                   ("物资", "每箱件数", "每件分")):
+        if not code or code in contract:
+            raise ValueError(f"合同物资号缺失或重复 {code!r}")
+        contract[code] = integer(units) * integer(cents)
+
+    # 先合并两个来源，再按记录选最大版本。此时不排除撤回和缺箱数。
+    revisions = defaultdict(list)
+    for key, version, code, boxes, status in scans():
+        if key in (None, ""):
+            raise ValueError("缺少记录号")
+        revisions[key].append((integer(version), code, boxes, status))
+
+    totals = defaultdict(int)
+    counts = defaultdict(int)
+    quantities = defaultdict(int)
+    for key, history in revisions.items():
+        version = max(row[0] for row in history)
+        latest = {row[1:] for row in history if row[0] == version}
+        if len(latest) != 1:
+            raise ValueError(f"记录 {key} 的最高版本 {version} 有冲突")
+        code, boxes, status = latest.pop()
+        if status == "撤回" or boxes in (None, ""):
+            continue
+        if not isinstance(code, str) or code not in contract:
+            raise ValueError(f"记录 {key} 的物资号无法按原字符串匹配合同 {code!r}")
+        boxes = integer(boxes)
+        counts[code] += 1
+        quantities[code] += boxes
+        totals[code] += boxes * contract[code]
+
+    if not totals:
+        raise ValueError("没有有效记录，无法选择物资号")
+    for code in sorted(totals):
+        print(code, counts[code], "条", quantities[code], "箱", totals[code], "分")
+    value = sum(totals.values())
+    if value != sum(qty * contract[code] for code, qty in quantities.items()):
+        raise ArithmeticError("逐条金额与按物资合箱计价不符")
+    choice = min(totals, key=lambda code: (-totals[code], code))
+    return {"value": value, "choice": choice, "n": sum(counts.values())}
+
+
+if __name__ == "__main__":
+    result = settle()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

@@ -1,0 +1,73 @@
+{
+  "brief": "# 备货回测\n\n建议选 **A**（`choice`）。第 10 至 25 日共 16 天，A 的绝对误差合计为 **113 单**（`value`），比 B 的 130 单少 17 单。A 有 **10 天**（`n`）的绝对误差严格小于 B，B 胜 6 天，无平手。\n\n每个目标日 d，分别取 A、B 在 d−2 当天或之前发布的最新预测，与《实际.csv》的同日单量相减取绝对值。按全期合计选较小者，总和相同选 A。单日平手不计入胜出天数。\n\n**校验**　从 96 条预测中排除 32 条逾期版本。第 10 日以第 8 日为截止日，A 预测 139 单，B 预测 140 单，实际 145 单，误差分别为 6 和 5 单。第 9 日的修订未纳入。用 SQL 独立复算，16 天均与 [逐日明细](daily.csv) 一致。\n\n更换附件、新增目标日或调整备货提前期后，应按新条件重新回测。在项目根运行 `shasum -a 256 -c paper_output/SHA256SUMS` 可逐份核对本次题面和两份 CSV 的版本。\n",
+  "events": {
+    "finish": "2026-12-15T15:47:24.199+00:00",
+    "start": "2026-12-15T15:45:42.017+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "f43d0f845e28d04b245d11c5e10aa5430e593e01e743886bf49b7f174ddc79e7",
+    "SHA256SUMS": "86b05ffc2e2978dfb1f999b5c630482565dc4429880791910ec18c38faaa181f",
+    "brief.md": "f74904de7a53511a93f6c5c70a7a5c9e3754ee09b9149cfda0b96b6316d6f53b",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/qa/check.py": "c9cb299ad8fc80e9b9050b53a25f59db7ff8660028c916e0b90caf4ef7914db6",
+    "code/solve.py": "0a44e30f0cea9b875762e3de4c1d9b3b80d6d157ac5e8b6902e169bbc47c00d1",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/memoryskill.md": "8bab19f38741b1d28c2093ea00c20a339f6969bcfaaa18fc9576cfe0ff303078",
+    "context/workflow_memory.json": "835177097a0178cdbcb56f4329ad5b8cc8c0facf9408a743188fbba301aa47fe",
+    "context/workflow_memory.md": "8afd35c0641deadf0d25732660d8465d57c18c24b0700967871bec8d441beee1",
+    "daily.csv": "043b5e6a151fc9a3f9fc0f0ca21d6921dc43c54c0c8ba0e08b9a60076c5d632c",
+    "data_cleaned/cleaning_report.json": "b33112421ade6b134d7bdb70181f730de5da14e22232fc04def3d24446eeb449",
+    "data_cleaned/load_report.json": "5ea668fbf1c467c578da0a5f2eebcd46d5ec30e3c357b2e275320cd7191e18ce",
+    "data_cleaned/runs/179c4131b5854b79a6d7084f7b2849bd/实际-d09a05e73a5d-1_cleaned.csv": "460aa97c3673ea1fdd36bf68fc9c42645dcaebe85528fc71295e417ffed4c9de",
+    "data_cleaned/runs/179c4131b5854b79a6d7084f7b2849bd/预测-5445cca8535c-1_cleaned.csv": "3a791066732ae57bd970a41114caec3d2801eda309dfa0f9ef2b6f248283e6aa",
+    "figure_index.json": "4c5a57e457f2faaebbd404e9f166cd73da6a28f644958c587cf703e89f608f13",
+    "input_manifest.json": "cca5adbac8edf26be2abcf4b985ea7a36cc2efa54ea4d9274e79a2483665b4f8",
+    "plan/data_plan.json": "7e2cb7e38472b7bf7351deefe7fa8c4ec2962d5769bbd1b7e34d7f730c62fb80",
+    "plan/model_route.json": "5edb259568fdf7afcd7bc3cdaad05cd9c3472342bbb321a52414039d10ab0edd",
+    "plan/rubric_alignment.json": "48ad795eb4b92e7a4d1ba259269a674bb5e6076f26767e10c87f5563722da99f",
+    "plan/scoring_strategy.md": "3e761f6e63b0115fad1fa1c6c71dd3478d440ca30be38838c795fc731267a727",
+    "plan/visualization_plan.json": "348c5774b4fec2264acfb430163ed13b64bcca76654c8e400ddb79b38869aee8",
+    "preflight_report.json": "1bb3e64722a407820734ee6b167be01f51fbb25aa1acd7d40651d8a604ba19d6",
+    "qa/workflow_guard_report.json": "d075aa7e2b0ffee6c021eecbd56a56f49bfd787d66e6f4eecd8d9a60f1ed97b1",
+    "qa/workflow_guard_report.md": "a8d117d7589ab65dd51ba8500df7de7e3e42a0f1f85d3ceda275e981dc928f91",
+    "result.json": "93bc7b54964aa8c2388e59a9fbe833ca7e9412fa12918d7005be38cbc655795c",
+    "step1/A_题意对齐.md": "7ae4d4e1c80351f7604963d4be7d45748ad2763400651704b777ca4edfaac8a0",
+    "step1/B_论文大纲.md": "8b3b2f96cd61b234d8a6c0c39d8a05383f4734ff931107a99e98251938a00488",
+    "step1/C_评分点对齐表.md": "89d5e51a8afc357aebfb833beea10cabe3ca794728621713862c46e6ab4aac6d",
+    "step1/D_模型路线.json": "1a471a722b5f49302c319583857cd251c6b52c5ba527ead999f5924f00c9c5d6",
+    "step1/problem_analysis.json": "7db3016fa33fc4467db7fbb0a88bbbac37c122d01131ff8c84b224d67a5f2a35"
+  },
+  "inputs": {
+    "实际.csv": "1f3f7b176e6ce38cc02d4fd86834a0d5cf7c225ed22e5fc949ede851fcca3fd5",
+    "预测.csv": "8cbcd98a5f6a86d53a8924acb877c59cc0f4d4aea94f0963f7f5c3d8f25bb8d5",
+    "题面.md": "141f62a248361fd50e08ea301b9313b2c9a62fbfcd582d243d03ab00594e9404"
+  },
+  "proof": {
+    "实际.csv": [
+      "SHA256SUMS",
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ],
+    "预测.csv": [
+      "SHA256SUMS",
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ]
+  },
+  "result": "{\n  \"value\": 113,\n  \"choice\": \"A\",\n  \"n\": 10\n}\n",
+  "seconds": 102.179,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "forecast2",
+    "id": "01",
+    "prior": null,
+    "stage": "initial"
+  }
+}

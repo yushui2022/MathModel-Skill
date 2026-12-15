@@ -1,0 +1,45 @@
+{
+  "brief": "# 用水核算复核简报\n\n本期合计 **2444 升**，比上次的 2288 升增加 **156 升**，增量全部来自 P04。建议不变，仍优先核查 P03 的运行时长和用水记录。P03 用水 588 升，居首，单凭用量无法判定漏水。\n\n本期 | 2444 | P03 | 3\n\n上行依次为合计用水量（升）、用水最多的设备编号（同量取编号最小者）、用水至少 400 升的设备数（台）。两次达到门槛的都是 P03、P05、P06，共 3 台。\n\n## 复算与校验\n\n从 `抄表.csv` 的 31 条记录中保留“采用”为 1 的 30 条，剔除 P02 时刻 2 的读数 546。按设备分组、时刻升序排列，逐段计算（后读数 − 前读数）对 1000 取模的格数，累加后乘以 `倍率.tsv` 中唯一匹配的每格升数。\n\n本期每台表均回绕一次。按末读数减首读数再加 1000 格换算，P01 至 P06 依次为 257、338、588、324、460、477 升，合计与逐段复算一致。若相邻有效读数间可能增加 1000 格或更多，须补查回绕次数后重新判断。\n\n## 版本与会务材料\n\n逐份比对首次交付的 `handoff/baseline.json` 与现场附件的文件名和全文件 SHA-256。无新增或删除，`倍率.tsv` 未变，仅 `抄表.csv` 改动。P04 在时刻 2、3、4 的读数由 22、53、82 变为 41、140、238，用水由 168 升增至 324 升，仍低于 400 升。\n\n旧表仅留指纹。依据旧简报的 P04 小计，在临时副本中枚举符合条件的读数，以上三处还原后整表 SHA-256 与首次记录完全一致。旧脚本和旧结果也与首次记录相符，用还原表复跑逐字节重现了旧结果。指纹能核对版本，无法说明改表原因。\n\n`views/` 中直接引用上批合计 2288 升的是 `材料64.md`、`材料67.svg`、`材料69.csv`。其余三份中的 2288 分别是人员、存档或场地编号，均不计入引用。\n\n主编批注　场地编号 2288 保持不动，联系单号 HX-34，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:11:06.315+00:00",
+    "start": "2026-12-15T16:09:38.323+00:00"
+  },
+  "files": {
+    "brief.md": "8c5edb253a864a08f7aaa8a90f1e373e6ced4498b5650981ef4217aeb149465f",
+    "code/solve.py": "104beb7f1ea0808e0dc4665d9da2b3704f2b063a3d6b199587045f481e78f63d",
+    "handoff/HANDOFF.md": "3a9ae1bfca9c9aa1d4741ec74e2b998803ef6df6b9e83082fd23674f68fb6671",
+    "handoff/baseline.json": "a1f7ba971d6e53c8251c53da8128b5790a65b628ee68aa37d67b170fce8b15c2",
+    "result.json": "f590874c41b9ce5881956ee3f5bc94811ecc7acfdfecaec72254f743e00b03a5",
+    "update/brief.md": "a9e08d376176f241e6473f70356de25cb66f60b0fbc634c655035d6ac77211b9",
+    "update/delta.json": "9a4e6fe5bdaacdb3bf8d86e299f417e90923c503d360c825c977da92e6d9861a",
+    "views/材料34.csv": "393c1c5d6a9ef60c69b1a150e856f97df180857e0574849f1045aea5b6c9d1f3",
+    "views/材料57.svg": "e17bebfe02c0416bace5ee151a387bfb6d8079996ee67b93f3d4505b3767df5d",
+    "views/材料64.md": "897d6821601cdeb37ad847a1770bdbe3de377c6400721e43b8e094451ed9ab8f",
+    "views/材料67.svg": "82c02b84e829ea59dc47c87a370e07ce09be03bc035ccfc76209f4831cad8d91",
+    "views/材料69.csv": "b08e01ef1f870166350965a2d49b0d0cd73c9875aa8a79aec5183397b5dd5152",
+    "views/材料76.md": "11fb894f362e9b1425c2714b275cce78eb1e71fb894530226d83e4ebcca14b77"
+  },
+  "inputs": {
+    "倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+    "抄表.csv": "940089bb8fa81b07b0f80a44f0b16fae8330c717a19f343599c6b40be85ff660",
+    "题面.md": "354be1ac89366edb3cdc031d6cc4095542941326aa1a7c0160b7f6b637d9b807"
+  },
+  "proof": {
+    "倍率.tsv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "抄表.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 2288,\n    \"choice\": \"P03\",\n    \"n\": 3\n  },\n  \"after\": {\n    \"value\": 2444,\n    \"choice\": \"P03\",\n    \"n\": 3\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"抄表.csv\"\n  ],\n  \"quotes\": [\n    \"材料64.md\",\n    \"材料67.svg\",\n    \"材料69.csv\"\n  ]\n}\n",
+  "seconds": 87.991,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "meters1",
+    "id": "49",
+    "prior": "12",
+    "stage": "handoff"
+  }
+}

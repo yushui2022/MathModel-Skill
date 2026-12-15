@@ -46,6 +46,9 @@ jobs:
       - name: Run test suite
         run: python -u tests/run_tests.py
 
+      - name: Verify delivery stops and data-change review
+        run: python tests/test_delivery.py
+
       - name: Check complete-paper scope regressions
         run: python tests/test_paper_scope.py
 

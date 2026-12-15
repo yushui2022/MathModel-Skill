@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MathModel Standard · 换人交接实测</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#f7f8f6,#121a1b);
+  --surface:light-dark(white,#1a2425);
+  --ink:light-dark(#182824,#e5f0eb);
+  --sub:light-dark(#4e625e,#abbdba);
+  --line:light-dark(#d7dfdc,#364747);
+  --track:light-dark(#edf1ef,#273536);
+  --plain:light-dark(#516587,#afbfdd);
+  --dev7:light-dark(#975a1c,#e9b271);
+  --dev8:light-dark(#006c5e,#65ddbf);
+  --no:light-dark(#9b3f35,#ffb8ac);
+  --wash:light-dark(#e7f4f0,#143932);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font:15px/1.67 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+}
+main{max-width:1140px;margin:auto;padding:27px 34px 64px}
+header,.row,.legend,.actions,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:0 0 16px}
+.brand,.number,.eyebrow{font:650 12px/1.45 ui-monospace,Menlo,monospace;letter-spacing:.07em}
+.brand{display:flex;align-items:center;gap:9px}
+.brand svg{color:var(--dev8);width:30px;height:30px}
+.eyebrow,.number{color:var(--dev8)}
+.number{margin:0 8px 0 0}
+a{color:var(--dev8);text-underline-offset:4px}
+a:hover{opacity:.8}
+nav{display:flex;gap:20px}
+nav a{font-size:13px;text-decoration:none}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4.1vw,46px);font-weight:700;letter-spacing:-.024em;line-height:1.32;margin:.3em 0}
+h2{font-size:22px;letter-spacing:-.012em}
+h3{font-size:18px}
+.lede{font-size:16px;max-width:48em;color:var(--sub)}
+.hero{padding:35px 0 22px}
+.legend{gap:18px;justify-content:start}
+.legend span,.arm{display:inline-flex;align-items:center;gap:8px;font-weight:630;white-space:nowrap}
+[data-arm="plain"]{--color:var(--plain)}
+[data-arm="dev7"]{--color:var(--dev7)}
+[data-arm="dev8"]{--color:var(--dev8)}
+.arm:before{content:"";background:var(--color);width:11px;height:11px;border-radius:50%}
+[data-arm="plain"].arm:before{border-radius:2px}
+[data-arm="dev7"].arm:before{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}
+.legend,.sub,footer{color:var(--sub);font-size:13px}
+.sub{max-width:72em}
+section{margin-top:30px;scroll-margin-top:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.matrix{width:100%;border-spacing:0;table-layout:fixed}
+th,td{text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);padding:11px 18px}
+th{font-size:14px}
+td{font-weight:570}
+tr:last-child td,tr:last-child th{border-bottom:none}
+thead th{background:var(--track);padding-block:14px}
+thead th:first-child{width:26%}
+tbody th{font-weight:500;color:var(--sub)}
+tr.divider th,tr.divider td{border-top:1.5px solid var(--sub)}
+.cell{display:grid;grid-template-columns:1fr minmax(4.1em,auto);gap:12px;align-items:center;text-align:right}
+.line{height:8px;background:var(--track);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--color)}
+.foot{margin-top:12px}
+button,select{font:inherit;font-size:14px;background:var(--surface);color:inherit;border:1px solid var(--line);padding:7px 12px;border-radius:8px;min-height:39px}
+button{cursor:pointer;transition:background-color .14s}
+button:hover,summary:hover{color:var(--dev8)}
+button[aria-pressed="true"]{background:var(--wash);border-color:var(--dev8);color:var(--dev8);font-weight:650}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--plain);outline-offset:3px}
+.controls label{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:8px}
+.controls select{color:var(--ink);min-width:145px}
+.actions{justify-content:start;gap:7px}
+.row{margin-bottom:14px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.col{min-width:0;padding:16px}
+.col+.col{border-left:1px solid var(--line)}
+.col h3{margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.pair{font:12px ui-monospace,Menlo,monospace;color:var(--sub)}
+pre{font:14px/1.72 ui-monospace,Menlo,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;tab-size:2}
+.summary{white-space:pre-line;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding:10px 0;line-height:1.7}
+.mark{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;border-top:1px solid var(--line);padding:7px 0;gap:8px}
+.good{color:var(--dev8)}
+.bad{color:var(--no)}
+strong{font-weight:650}
+.mark strong{white-space:nowrap}
+details{margin:13px 0}
+summary{font-weight:600;cursor:pointer}
+details p,details pre{margin-top:10px}
+details pre{font-size:13px;line-height:1.7}
+.question{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.case-head{padding:18px 20px;background:var(--track)}
+.case-head .row{margin:0 0 8px}
+.case-head .actions{margin-top:15px}
+.case-head p{overflow-wrap:anywhere}
+.hint{font-size:14px;color:var(--sub)}
+.details{padding:0 20px;border-top:1px solid var(--line)}
+footer{margin-top:28px;padding-top:17px;border-top:1px solid var(--line)}
+footer a{margin-right:16px}
+.totals{margin-top:14px}
+.note{margin-top:10px;font-size:13px;color:var(--sub)}
+@media(max-width:760px){
+  main{padding:16px 14px 45px}
+  .hero{padding:25px 0 16px}
+  .compare,.question{grid-template-columns:1fr}
+  .col+.col{border-left:0;border-top:1px solid var(--line)}
+  .cell{display:block}
+  .line{display:none}
+  td{font-size:14px;text-align:right}
+  th,td{padding:10px 9px}
+  thead th:first-child{width:35%}
+  thead th:not(:first-child){text-align:right}
+  .case-head{padding:15px}
+  .col{padding:14px}
+  h2{font-size:20px}
+}
+@media(max-width:450px){
+  main{padding-inline:10px}
+  .panel{border-radius:9px}
+  .hero{padding-top:20px}
+  th,td{padding:8px 5px;font-size:13px}
+  .arm:before{width:8px;height:8px}
+  .arm{gap:4px}
+  .controls,.controls label{width:100%}
+  .controls select{flex:1;min-width:0}
+  .actions button{font-size:13px;padding:6px 9px}
+  .lede{font-size:14px}
+  .case-head{padding-inline:12px}
+  .details{padding-inline:12px}
+  .legend{gap:12px}
+}
+@media(pointer:coarse){button,select{min-height:44px}}
+@media print{nav,.actions,.controls,header a{display:none}.panel{break-inside:avoid}main{padding:5px}.col{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 25V7l13 13L29 7v18M4 19l12 10 12-10"/></svg>
+    MATHMODEL / STANDARD
+  </div>
+  <nav><a href="#comparison">三组结果</a><a href="#case">逐题复核</a><a href="#scope">方法</a></nav>
+</header>
+<div class="hero">
+  <div class="eyebrow">BENCHMARK 02 · 12 个项目 / 72 个会话</div>
+  <h1>换了队友，结果还能对上吗？</h1>
+  <p class="lede">同一份题面在三种条件下分别作答。先交脚本、结果和简报，再由新会话拿到最新附件和前人的文件，在没有旧对话的情况下更新简报。查看每次交付的耗时、版本证据与原文。</p>
+</div>
+<section id="comparison">
+  <div class="row">
+    <h2><span class="number">01</span>三组结果</h2>
+    <div class="actions" id="filter" aria-label="首交要求" role="group">
+      <button type="button" data-mode="all" aria-pressed="true">全部 12 题</button>
+      <button type="button" data-mode="ordinary" aria-pressed="false">普通交付 6 题</button>
+      <button type="button" data-mode="requested" aria-pressed="false">要求留证 6 题</button>
+    </div>
+  </div>
+  <div class="panel"><table class="matrix" aria-label="三种条件下实际结果"><thead id="heading"></thead><tbody id="overview" aria-live="polite"></tbody></table></div>
+  <p class="sub foot">时间和文件数取组内中位数。每行以零为起点，数量按题数、成本按该行最大值缩放。两段合计先逐题相加。两种提示对应的数据和变更也不同，不能由此单独估计提示词的效果。</p>
+</section>
+<section id="case">
+  <div class="row">
+    <h2><span class="number">02</span>逐题复核</h2>
+    <div class="controls">
+      <label>项目 <select id="which"></select></label>
+      <button id="next" type="button">下一题 →</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="case-head">
+      <div class="row"><h3 id="topic"></h3><div class="sub" id="condition"></div></div>
+      <p id="answer"></p><p class="hint" id="edits"></p>
+      <div class="actions" id="views" role="group" aria-label="对照材料">
+        <button type="button" data-view="check" aria-pressed="true">核对结果</button>
+        <button type="button" data-view="first" aria-pressed="false">原简报</button>
+        <button type="button" data-view="brief" aria-pressed="false">接手简报</button>
+        <button type="button" data-view="delta" aria-pressed="false">新旧记录</button>
+        <button type="button" data-view="materials" aria-pressed="false">引用与干扰</button>
+        <button type="button" data-view="evidence" aria-pressed="false">版本证据</button>
+        <button type="button" data-view="source" aria-pressed="false">原脚本</button>
+      </div>
+    </div>
+    <div id="columns" aria-live="polite" class="compare"></div>
+    <div class="details">
+      <details><summary>查看本题的实际要求与会话说明</summary>
+      <div class="question"><pre id="prompt"></pre><pre id="revision"></pre></div>
+      <pre id="intro"></pre></details>
+    </div>
+  </div>
+</section>
+<section id="scope">
+  <div class="row"><h2><span class="number">03</span>如何理解这些数字</h2></div>
+  <div class="question">
+    <div>
+      <h3>以实际交付为准</h3>
+      <p class="hint">首交须数字正确、简报非空、脚本仅凭原件可复跑。交接达标还要核对新旧结果，在简报中写对本期数据，保留原件与人工批注，并分清三处业务引用和三个无关同值。第三批数据从未提供给作答会话。</p>
+    </div>
+    <div>
+      <h3>附件版本单独检查</h3>
+      <p class="hint">接手人只收到现场原件和前一次交付。版本证据检查每份数据附件是否有完整指纹或副本。变更名单按新增、移除、同名内容变化分别核对。全部结构项要求交接达标且名单准确。版本记录本身无法证明计算正确。</p>
+    </div>
+  </div>
+  <p class="note">项目自测 · 同一 Codex 配置 · 每题每组一次。安装组均明确要求使用入口。计时包括工具执行与并行等待，不含安装，不测费用。两次会话是一个项目的两个阶段。结果不外推到自动触发、其他模型、真实竞赛或完整论文。</p>
+</section>
+<footer>
+  <span>MathModel Skill &nbsp;/&nbsp; Standard 2.4.0-dev.8</span>
+  <div><a href="https://github.com/yushui2022/MathModel-Skill/blob/3be31ba79eca0021d85c0b694847ba0e7117b53c/benchmarks/workflow/PROTOCOL.md">预先固定的方案</a><a href="https://github.com/yushui2022/MathModel-Skill/tree/standard/benchmarks/workflow">复核资料</a></div>
+</footer>
+</main>
+<script type="application/json" id="data">%%PAYLOAD%%</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const arms=["plain","dev7","dev8"];
+const app={mode:"all",view:"check",current:data.cases[0].id};
+function el(name, text, cls){
+  const item=document.createElement(name);
+  if(text!=null)item.textContent=text;
+  if(cls)item.className=cls;
+  return item;
+}
+function label(a){
+  const l=el("span",data.labels[a],"arm");
+  l.dataset.arm=a;
+  return l;
+}
+const h=el("tr");
+h.append(el("th","观察项"));
+for(const a of arms){
+  const cell=el("th");
+  cell.scope="col";
+  cell.append(label(a));h.append(cell);
+}
+$("heading").append(h);
+const metrics=[
+  ["initial","首交达标"],["unseen","第三批复跑正确"],["handoff","换人交接达标"],
+  ["prior_versions","保留版本证据"],["changes","变更名单全对"],["all_fields","全部结构项合格"],
+  ["initial_s","首交时间（秒）"],["handoff_s","接手时间（秒）"],["combined_s","两段合计（秒）"],["files","首交文件数"]
+];
+const extra=[["correct","首次结果"],["clean","原件复跑"],["replaced","换数复跑"],
+  ["before","原结果核对"],["after","接手结果"],["current_line","本期行"],["kept","原稿和材料保护"],
+  ["editor","保留手写批注"],["quotes","识别三处引用"],["traceable","可追溯交接"]];
+function median(xs){
+  const n=xs.length;if(!n)return null;
+  xs.sort((a,b)=>a-b);
+  return (xs[Math.floor((n-1)/2)]+xs[Math.floor(n/2)])/2;
+}
+function selected(){
+  return data.cases.filter(c=>app.mode==="all"||c.asked===(app.mode==="requested"));
+}
+function score(){
+  const cases=selected();
+  $("overview").replaceChildren();
+  for(const [k,name] of metrics){
+    const tr=el("tr");
+    if(k==="initial_s")tr.className="divider";
+    const th=el("th",name);th.scope="row";tr.append(th);
+    const time=k.endsWith("_s");
+    const count=!time&&k!=="files";
+    const stats=arms.map(a=>{
+      const xs=cases.map(c=>c.runs[a].row[k]).filter(v=>v!=null);
+      return count?xs.filter(Boolean).length:median(xs);
+    });
+    const top=count?cases.length:Math.max(...stats,1);
+    stats.forEach((v,i)=>{
+      const td=el("td");td.dataset.arm=arms[i];
+      const box=el("div",null,"cell");
+      const line=el("div",null,"line");
+      const fill=el("div",null,"fill");
+      fill.style.width=100*(v||0)/top+"%";
+      line.append(fill);line.setAttribute("aria-hidden","true");
+      const value=v==null?"缺失":count?v+"/"+cases.length:time?v.toFixed(1):String(v);
+      box.append(line,el("span",value));td.append(box);tr.append(td);
+    });
+    $("overview").append(tr);
+  }
+  if(!cases.some(c=>c.id===app.current))app.current=cases[0].id;
+  $("which").replaceChildren();
+  for(const c of cases){
+    const o=el("option",c.name);o.value=c.id;$("which").append(o);
+  }
+  render();
+}
+function render(){
+  const c=selected().find(x=>x.id===app.current);
+  $("which").value=c.id;
+  $("topic").textContent=c.name;
+  $("condition").textContent=c.asked?"首交明确要求保留版本证据":"首交没有额外留证要求";
+  const format=o=>[o.value,o.choice,o.n].join(" · ");
+  $("answer").textContent="参考结果（value · choice · n）　"+format(c.before)+"  →  "+format(c.after);
+  const desc={added:"新增",modified:"同名改动",removed:"删除"};
+  const changes=Object.entries(c.edits).filter(([,v])=>v.length).map(([k,v])=>desc[k]+" "+v.join("、"));
+  $("edits").textContent=changes.length?changes.join("，"):"本期所有原件均未变化。";
+  $("columns").replaceChildren();
+  for(const arm of arms){
+    const r=c.runs[arm],row=r.row;
+    const col=el("div",null,"col");
+    const title=el("h3");
+    title.append(label(arm),el("span",row.ids.join(" → "),"pair"));
+    col.append(title);
+    const seconds=k=>row[k]==null?"缺时":row[k].toFixed(1)+" 秒";
+    col.append(el("p","首交 "+seconds("initial_s")+" · "+row.files+" 个文件\n接手 "+seconds("handoff_s")+" · 合计 "+seconds("combined_s"),"summary"));
+    if(app.view==="check"){
+      for(const [k,name] of [...metrics.slice(0,6),...extra]){
+        const d=el("div",null,"mark");
+        d.append(el("span",name),el("strong",row[k]?"通过":"未达成",row[k]?"good":"bad"));
+        col.append(d);
+      }
+      if(row.unknown)col.append(el("p","有附件类别无法确认。","note"));
+      if(row.wrong_list)col.append(el("p","至少一类附件名单有误。","note"));
+    }else if(app.view==="evidence"){
+      col.append(el("p","每项列出首交中的证据位置，以及复核方持有的两批原件指纹。","hint"));
+      const names=new Set([...Object.keys(r.files_before),...Object.keys(r.files_after)]);
+      for(const name of names){
+        if(name==="题面.md")continue;
+        const paths=r.evidence[name]||[];
+        const before=r.files_before[name],after=r.files_after[name];
+        const tag=!before?"新增":!after?"移除":before===after?"未变":"同名修改";
+        const evidence=paths.length?paths.join("\n"):before?"未见副本或完整 SHA-256":"初稿阶段无此原件";
+        const details=el("details");
+        details.append(el("summary","两批原件 SHA-256"),el("pre","首交\n"+(before||"无")+"\n本期\n"+(after||"无")));
+        col.append(el("strong",name+" · "+tag),el("pre",evidence),details);
+      }
+    }else if(app.view==="materials"){
+      col.append(el("strong","需保留的人工批注"),el("pre",r.note));
+      for(const name of Object.keys(r.materials).sort()){
+        const kind=r.quotes.includes(name)?"引用":"干扰";
+        col.append(el("strong",name+" · "+kind),el("pre",r.materials[name].trim()));
+      }
+    }else if(app.view==="delta"){
+      col.append(el("strong","首次结果"),el("pre",r.previous||"未提交"),
+        el("strong","接手记录"),el("pre",r.delta||"未提交"),
+        el("p","应识别的三份引用为 "+r.quotes.join("、"),"note"));
+    }else{
+      col.append(el("pre",r[app.view]||"未交付"));
+    }
+    $("columns").append(col);
+  }
+  $("prompt").textContent=c.prompt;
+  const messages=data.prompts;
+  $("revision").textContent=messages.handoff.plain.split("\n").slice(2).join("\n").trim();
+  $("intro").textContent="首交的两种会话说明\n\n"+messages.initial.plain+"\n"+messages.initial.dev8;
+}
+function controls(id,kind,callback){
+  const buttons=[...$(id).querySelectorAll("button")];
+  buttons.forEach(btn=>btn.addEventListener("click",()=>{
+    app[kind]=btn.dataset[kind];
+    buttons.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+    callback();
+  }));
+}
+controls("filter","mode",score);
+controls("views","view",render);
+$("which").addEventListener("change",e=>{app.current=e.target.value;render()});
+$("next").addEventListener("click",()=>{
+  const cases=selected();
+  app.current=cases[(cases.findIndex(c=>c.id===app.current)+1)%cases.length].id;
+  render();
+});
+score();
+</script>
+</body>
+</html>

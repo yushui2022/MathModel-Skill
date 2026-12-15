@@ -1,0 +1,65 @@
+"""由原始申请和可选撤单计算一天内至多四场的最优排期。"""
+import csv
+import json
+from bisect import bisect_left
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LIMIT = 4
+GAP = 1
+
+
+def read_rows(path, required):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        missing = set(required).difference(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"{path.name} 缺少列 {sorted(missing)}")
+        for row in reader:
+            code = (row["编码"] or "").strip().upper()
+            if not code:
+                raise ValueError(f"{path.name} 第 {reader.line_num} 行编码为空")
+            yield code, row
+
+
+def load_events(folder):
+    cancel_file = folder / "撤单.csv"
+    canceled = set()
+    if cancel_file.exists():
+        canceled = {code for code, _ in read_rows(cancel_file, ["编码"])}
+    events = []
+    for code, row in read_rows(folder / "申请.csv", ["编码", "开始", "结束", "收益元"]):
+        if code in canceled:
+            continue
+        start, end, amount = int(row["开始"]), int(row["结束"]), int(row["收益元"])
+        if end < start:
+            raise ValueError(f"活动 {code} 结束早于开始")
+        events.append((start, end, code, amount))
+    return sorted(events)
+
+
+def schedule(events):
+    """按开始时间排序后，比较跳过当前场和选中后接最优后缀两种方案。"""
+    starts = [event[0] for event in events]
+    following = [bisect_left(starts, end + GAP) for _, end, _, _ in events]
+    size = len(events)
+    # 每项保存总收益、编码串和入选场数。允许留空，不强制选满。
+    previous = [(0, "", 0)] * (size + 1)
+    for capacity in range(1, LIMIT + 1):
+        current = [(0, "", 0)] * (size + 1)
+        for i in range(size - 1, -1, -1):
+            _, _, code, amount = events[i]
+            value, choice, count = previous[following[i]]
+            take = (amount + value, code + choice, count + 1)
+            skip = current[i + 1]
+            current[i] = min(take, skip, key=lambda item: (-item[0], item[1]))
+        previous = current
+    value, choice, count = previous[0]
+    return {"value": value, "choice": choice, "n": count}
+
+
+if __name__ == "__main__":
+    result = schedule(load_events(ROOT / "problem_files"))
+    output = ROOT / "paper_output" / "result.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

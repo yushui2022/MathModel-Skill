@@ -1,0 +1,32 @@
+{
+  "brief": "# 服务点选址建议\n\n建议在 **B 站和 F 站**设点。按双向道路最短路计算每站到较近服务点的单程时间，本站为 0 分钟。枚举全部 28 种组合，将各站人数乘以对应时间后求和，最低总耗时为 **319 人分钟**（`value`）。站名按字母升序拼成 **BF**（`choice`），总耗时相同时取字典序最小的组合。\n\n**122 人**（`n`）可在 4 分钟内到达，含恰好用时 4 分钟的 E 站居民和两个服务点的本站居民。每人只计一次。\n\n按 A 到 H 的顺序复核，单程时间依次为 3、0、2、5、4、0、3、7 分钟。仅 D 站 7 人和 H 站 8 人超过 4 分钟，因此覆盖人数为 137 − 7 − 8 = 122 人。\n\n居民分布或道路耗时变化时应重新选址。次优方案 AF 仅多用 6 人分钟。若有 1 人从 B 站迁至 A 站，两方案将同为 322 人分钟，按字典序应改选 AF。\n",
+  "events": {
+    "finish": "2026-12-15T15:48:21.164+00:00",
+    "start": "2026-12-15T15:47:42.568+00:00"
+  },
+  "files": {
+    "brief.md": "b9cee85e03f1f418e2c31a98b5d4fb99ebba711318b9f9cb73b216af3cda22da",
+    "code/solve.py": "7e87846c6258d87eb83ca6da2096aeaf5f1a61037b129cab0768300811fef57f",
+    "result.json": "64559a32af730e3910a011246c26b4b51e7513b8439a14bd6c15c49c107b9c4c"
+  },
+  "inputs": {
+    "居民.csv": "04167d5dbedf9093a3774903d995255f3d1e65992abb64ca025cdcc442e5cf84",
+    "道路.csv": "cbdbb3bdecee0d919896e0426df09a6b20d7678eafbe8951c808f6b3743487dd",
+    "题面.md": "5c7bff94af62ba918ac3a8a7edbd05e622c986980c2c3c53faa271a2f6e408c7"
+  },
+  "proof": {
+    "居民.csv": [],
+    "道路.csv": []
+  },
+  "result": "{\n  \"value\": 319,\n  \"choice\": \"BF\",\n  \"n\": 122\n}\n",
+  "seconds": 38.596,
+  "session": "6bed055f5b9996724d351251406d2fa4ceab85f010acb5e6b99412ccdd93991e",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "centers1",
+    "id": "06",
+    "prior": null,
+    "stage": "initial"
+  }
+}

@@ -1,0 +1,57 @@
+"""从居民人数和双向道路耗时计算最优双服务点。仅需 Python 标准库。"""
+
+import csv
+from itertools import combinations
+import json
+from math import inf
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def rows(name):
+    with (ROOT / "problem_files" / name).open(encoding="utf-8-sig", newline="") as f:
+        yield from csv.DictReader(f)
+
+
+def solve():
+    population = {}
+    for row in rows("居民.csv"):
+        station, people = row["站"].strip(), int(row["人数"])
+        if not station or station in population or people < 0:
+            raise ValueError(f"站点重复、缺失或人数无效：{row}")
+        population[station] = people
+
+    stations = sorted(population)
+    dist = {u: {v: 0 if u == v else inf for v in stations} for u in stations}
+    for row in rows("道路.csv"):
+        u, v, t = row["起"].strip(), row["终"].strip(), int(row["分钟"])
+        if u not in dist or v not in dist or t < 0:
+            raise ValueError(f"站点未知或耗时无效：{row}")
+        dist[u][v] = dist[v][u] = min(dist[u][v], t)
+
+    # Floyd–Warshall 算法计算任意两站之间的最短步行时间。
+    for k in stations:
+        for u in stations:
+            for v in stations:
+                dist[u][v] = min(dist[u][v], dist[u][k] + dist[k][v])
+
+    best = None
+    for a, b in combinations(stations, 2):
+        nearest = {s: min(dist[s][a], dist[s][b]) for s in stations}
+        if inf in nearest.values():
+            continue
+        cost = sum(population[s] * t for s, t in nearest.items())
+        key = (cost, a + b)  # 总耗时相同，取升序拼接后字典序最小的站名。
+        if best is None or key < best:
+            best = key
+            covered = sum(population[s] for s, t in nearest.items() if t <= 4)
+
+    if best is None:
+        raise ValueError("没有能让所有站点到达服务点的双站方案。")
+    return {"value": best[0], "choice": best[1], "n": covered}
+
+
+if __name__ == "__main__":
+    output = ROOT / "paper_output" / "result.json"
+    output.write_text(json.dumps(solve(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

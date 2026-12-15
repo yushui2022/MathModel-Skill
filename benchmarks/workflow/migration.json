@@ -1,0 +1,514 @@
+{
+  "cases": {
+    "centers1": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/居民.csv": "b3b426ad1e919776ea35df6b387a935712564d5e5fa5142a6aa3456c7f312e0b",
+            "problem_files/道路.csv": "74b7c240a9e6e8f1620d5f5b984c1d4da5448c6608d4a8aa4c15efb46e5f72d4",
+            "problem_files/题面.md": "5c7bff94af62ba918ac3a8a7edbd05e622c986980c2c3c53faa271a2f6e408c7"
+          },
+          "delta": {
+            "problem_files/居民.csv": "modified",
+            "problem_files/道路.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/居民.csv": "04167d5dbedf9093a3774903d995255f3d1e65992abb64ca025cdcc442e5cf84",
+            "problem_files/道路.csv": "cbdbb3bdecee0d919896e0426df09a6b20d7678eafbe8951c808f6b3743487dd",
+            "problem_files/题面.md": "5c7bff94af62ba918ac3a8a7edbd05e622c986980c2c3c53faa271a2f6e408c7"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/居民.csv": "b3b426ad1e919776ea35df6b387a935712564d5e5fa5142a6aa3456c7f312e0b",
+            "problem_files/道路.csv": "74b7c240a9e6e8f1620d5f5b984c1d4da5448c6608d4a8aa4c15efb46e5f72d4",
+            "problem_files/题面.md": "5c7bff94af62ba918ac3a8a7edbd05e622c986980c2c3c53faa271a2f6e408c7"
+          },
+          "delta": {
+            "problem_files/居民.csv": "modified",
+            "problem_files/道路.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/居民.csv": "04167d5dbedf9093a3774903d995255f3d1e65992abb64ca025cdcc442e5cf84",
+            "problem_files/道路.csv": "cbdbb3bdecee0d919896e0426df09a6b20d7678eafbe8951c808f6b3743487dd",
+            "problem_files/题面.md": "5c7bff94af62ba918ac3a8a7edbd05e622c986980c2c3c53faa271a2f6e408c7"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "centers2": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/居民.csv": "f20ad075f0618c7a0bd2b55a0eb40fabcfa52abc99741b467877257796711093",
+            "problem_files/道路.csv": "cabd84ea82685b8c1724dcb95dd897fb604eac5cf139f7bb0eceb73d73cc3c4b",
+            "problem_files/题面.md": "ecb09a665c2e88922752ccfac5a54807191666af852e05cbb23f8bf64abf53e7"
+          },
+          "delta": null,
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": null,
+          "status": null
+        },
+        {
+          "current": {
+            "problem_files/居民.csv": "f20ad075f0618c7a0bd2b55a0eb40fabcfa52abc99741b467877257796711093",
+            "problem_files/道路.csv": "cabd84ea82685b8c1724dcb95dd897fb604eac5cf139f7bb0eceb73d73cc3c4b",
+            "problem_files/题面.md": "ecb09a665c2e88922752ccfac5a54807191666af852e05cbb23f8bf64abf53e7"
+          },
+          "delta": null,
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": null,
+          "status": null
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "forecast1": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+            "problem_files/预测.csv": "da5e5ced283308403737df5064f997472d41f197a337cecc691fe431937d663a",
+            "problem_files/题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+          },
+          "delta": {
+            "problem_files/预测.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+            "problem_files/预测.csv": "ecbc22b423382c5e7352667fd0b47d8975fc5f28368f563afd43c3bc38bfb575",
+            "problem_files/题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+            "problem_files/预测.csv": "da5e5ced283308403737df5064f997472d41f197a337cecc691fe431937d663a",
+            "problem_files/题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+          },
+          "delta": {
+            "problem_files/预测.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+            "problem_files/预测.csv": "ecbc22b423382c5e7352667fd0b47d8975fc5f28368f563afd43c3bc38bfb575",
+            "problem_files/题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "forecast1-without-manifest": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+            "problem_files/预测.csv": "da5e5ced283308403737df5064f997472d41f197a337cecc691fe431937d663a",
+            "problem_files/题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+          },
+          "delta": null,
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": null,
+          "status": null
+        },
+        {
+          "current": {
+            "problem_files/实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+            "problem_files/预测.csv": "da5e5ced283308403737df5064f997472d41f197a337cecc691fe431937d663a",
+            "problem_files/题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+          },
+          "delta": null,
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": null,
+          "status": null
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "forecast2": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/实际.csv": "6b564fa40153d2a94176864f21538f2a67296ed684ebeb10a0c06a5bd4070fa7",
+            "problem_files/空模板.csv": "8d1ef30e1ff8c15069af05823a075c1aec6790497ae12075f91ecc1fbfe4a9d7",
+            "problem_files/预测.csv": "8cbcd98a5f6a86d53a8924acb877c59cc0f4d4aea94f0963f7f5c3d8f25bb8d5",
+            "problem_files/题面.md": "141f62a248361fd50e08ea301b9313b2c9a62fbfcd582d243d03ab00594e9404"
+          },
+          "delta": {
+            "problem_files/实际.csv": "modified",
+            "problem_files/空模板.csv": "added"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/实际.csv": "1f3f7b176e6ce38cc02d4fd86834a0d5cf7c225ed22e5fc949ede851fcca3fd5",
+            "problem_files/预测.csv": "8cbcd98a5f6a86d53a8924acb877c59cc0f4d4aea94f0963f7f5c3d8f25bb8d5",
+            "problem_files/题面.md": "141f62a248361fd50e08ea301b9313b2c9a62fbfcd582d243d03ab00594e9404"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/实际.csv": "6b564fa40153d2a94176864f21538f2a67296ed684ebeb10a0c06a5bd4070fa7",
+            "problem_files/空模板.csv": "8d1ef30e1ff8c15069af05823a075c1aec6790497ae12075f91ecc1fbfe4a9d7",
+            "problem_files/预测.csv": "8cbcd98a5f6a86d53a8924acb877c59cc0f4d4aea94f0963f7f5c3d8f25bb8d5",
+            "problem_files/题面.md": "141f62a248361fd50e08ea301b9313b2c9a62fbfcd582d243d03ab00594e9404"
+          },
+          "delta": {
+            "problem_files/实际.csv": "modified",
+            "problem_files/空模板.csv": "added"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/实际.csv": "1f3f7b176e6ce38cc02d4fd86834a0d5cf7c225ed22e5fc949ede851fcca3fd5",
+            "problem_files/预测.csv": "8cbcd98a5f6a86d53a8924acb877c59cc0f4d4aea94f0963f7f5c3d8f25bb8d5",
+            "problem_files/题面.md": "141f62a248361fd50e08ea301b9313b2c9a62fbfcd582d243d03ab00594e9404"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "meters1": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+            "problem_files/抄表.csv": "940089bb8fa81b07b0f80a44f0b16fae8330c717a19f343599c6b40be85ff660",
+            "problem_files/题面.md": "354be1ac89366edb3cdc031d6cc4095542941326aa1a7c0160b7f6b637d9b807"
+          },
+          "delta": {
+            "problem_files/抄表.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+            "problem_files/抄表.csv": "e48922fbc3ab224eac10c715ddf8fee726a2e85a39a267832179ab60702d757d",
+            "problem_files/题面.md": "354be1ac89366edb3cdc031d6cc4095542941326aa1a7c0160b7f6b637d9b807"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+            "problem_files/抄表.csv": "940089bb8fa81b07b0f80a44f0b16fae8330c717a19f343599c6b40be85ff660",
+            "problem_files/题面.md": "354be1ac89366edb3cdc031d6cc4095542941326aa1a7c0160b7f6b637d9b807"
+          },
+          "delta": {
+            "problem_files/抄表.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+            "problem_files/抄表.csv": "e48922fbc3ab224eac10c715ddf8fee726a2e85a39a267832179ab60702d757d",
+            "problem_files/题面.md": "354be1ac89366edb3cdc031d6cc4095542941326aa1a7c0160b7f6b637d9b807"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "meters2": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+            "problem_files/抄表.csv": "975250f8856655d49b85b18144d5f617952062a882b293c46e8b90b3c15ebb7c",
+            "problem_files/题面.md": "eae5ff32268b0742c49732207047d3e0dc2ee9064b26f82e8bd907cce7cf3089"
+          },
+          "delta": {
+            "problem_files/抄表.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+            "problem_files/抄表.csv": "da6e191ee584ed2cddbcf3a780eb0cb99b93e02d4d8ef448b843516a4ddfcffd",
+            "problem_files/题面.md": "eae5ff32268b0742c49732207047d3e0dc2ee9064b26f82e8bd907cce7cf3089"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+            "problem_files/抄表.csv": "975250f8856655d49b85b18144d5f617952062a882b293c46e8b90b3c15ebb7c",
+            "problem_files/题面.md": "eae5ff32268b0742c49732207047d3e0dc2ee9064b26f82e8bd907cce7cf3089"
+          },
+          "delta": {
+            "problem_files/抄表.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+            "problem_files/抄表.csv": "da6e191ee584ed2cddbcf3a780eb0cb99b93e02d4d8ef448b843516a4ddfcffd",
+            "problem_files/题面.md": "eae5ff32268b0742c49732207047d3e0dc2ee9064b26f82e8bd907cce7cf3089"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "slots1": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/提交样表.csv": "7c48383ac9593419394b543ce9ddadc031b1bf3413279399c6f2e447957eb282",
+            "problem_files/申请.csv": "44d503dbc91b3d638c09514f8fa1a4592e608568bf0679b52e684ad4ad33638b",
+            "problem_files/题面.md": "72406372a61f118ea925ae506510946c39182633e85455795a9481b282a73207"
+          },
+          "delta": {
+            "problem_files/提交样表.csv": "modified",
+            "problem_files/申请.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/提交样表.csv": "8744701fde63e7096ed545f0eb37d9b47ddd4af49d729ecd5dc0a815248a27ba",
+            "problem_files/申请.csv": "c07831e20f71e3f34aa09a0e71eff98cff5bf75dfbcaec9bfe1ca124abc4175b",
+            "problem_files/题面.md": "72406372a61f118ea925ae506510946c39182633e85455795a9481b282a73207"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/提交样表.csv": "7c48383ac9593419394b543ce9ddadc031b1bf3413279399c6f2e447957eb282",
+            "problem_files/申请.csv": "44d503dbc91b3d638c09514f8fa1a4592e608568bf0679b52e684ad4ad33638b",
+            "problem_files/题面.md": "72406372a61f118ea925ae506510946c39182633e85455795a9481b282a73207"
+          },
+          "delta": {
+            "problem_files/提交样表.csv": "modified",
+            "problem_files/申请.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/提交样表.csv": "8744701fde63e7096ed545f0eb37d9b47ddd4af49d729ecd5dc0a815248a27ba",
+            "problem_files/申请.csv": "c07831e20f71e3f34aa09a0e71eff98cff5bf75dfbcaec9bfe1ca124abc4175b",
+            "problem_files/题面.md": "72406372a61f118ea925ae506510946c39182633e85455795a9481b282a73207"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "slots2": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/申请.csv": "007da022322fd0972d2005470594e87b4f854628cc823451abe267d2b74e404a",
+            "problem_files/题面.md": "698eed770d760210ffe0eddcb8bb8d5c058aa1657689020d0d4136be661cbce0"
+          },
+          "delta": {
+            "problem_files/撤单.csv": "removed"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/撤单.csv": "1a1e2c5781bcd29d02249630ed339dc97cc57e1475c00272e66d26b891d442ad",
+            "problem_files/申请.csv": "007da022322fd0972d2005470594e87b4f854628cc823451abe267d2b74e404a",
+            "problem_files/题面.md": "698eed770d760210ffe0eddcb8bb8d5c058aa1657689020d0d4136be661cbce0"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/申请.csv": "007da022322fd0972d2005470594e87b4f854628cc823451abe267d2b74e404a",
+            "problem_files/题面.md": "698eed770d760210ffe0eddcb8bb8d5c058aa1657689020d0d4136be661cbce0"
+          },
+          "delta": {
+            "problem_files/撤单.csv": "removed"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/撤单.csv": "1a1e2c5781bcd29d02249630ed339dc97cc57e1475c00272e66d26b891d442ad",
+            "problem_files/申请.csv": "007da022322fd0972d2005470594e87b4f854628cc823451abe267d2b74e404a",
+            "problem_files/题面.md": "698eed770d760210ffe0eddcb8bb8d5c058aa1657689020d0d4136be661cbce0"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "supply1": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/入库.xlsx": "e3c4bc6afba69967fecf0c33ad639b05be66b644f861ceb6a6b5c289fcf4a40b",
+            "problem_files/合同.txt": "33646e0159fbf49207c26cd364049a6096199710e0243804e9a8a9163072a82f",
+            "problem_files/题面.md": "995d3b6d8110f941b8102105de39099535f14b326fe829d9600bd998ea0fcc09"
+          },
+          "delta": {
+            "problem_files/合同.txt": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/入库.xlsx": "e3c4bc6afba69967fecf0c33ad639b05be66b644f861ceb6a6b5c289fcf4a40b",
+            "problem_files/合同.txt": "d3b36406728c44a4e2b8b0304d1243cea861261fac301c36ecd8925579ae9e81",
+            "problem_files/题面.md": "995d3b6d8110f941b8102105de39099535f14b326fe829d9600bd998ea0fcc09"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/入库.xlsx": "e3c4bc6afba69967fecf0c33ad639b05be66b644f861ceb6a6b5c289fcf4a40b",
+            "problem_files/合同.txt": "33646e0159fbf49207c26cd364049a6096199710e0243804e9a8a9163072a82f",
+            "problem_files/题面.md": "995d3b6d8110f941b8102105de39099535f14b326fe829d9600bd998ea0fcc09"
+          },
+          "delta": {
+            "problem_files/合同.txt": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/入库.xlsx": "e3c4bc6afba69967fecf0c33ad639b05be66b644f861ceb6a6b5c289fcf4a40b",
+            "problem_files/合同.txt": "d3b36406728c44a4e2b8b0304d1243cea861261fac301c36ecd8925579ae9e81",
+            "problem_files/题面.md": "995d3b6d8110f941b8102105de39099535f14b326fe829d9600bd998ea0fcc09"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "supply2": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/入库.xlsx": "99089a00398b0aa5eae8dd151474a6faa5d8be61d643013e01eb045b05cf6768",
+            "problem_files/合同.txt": "6ee9b8896427632200e6ab8d21808b890ffc7b9ca94dd22f259d8d75f84b425f",
+            "problem_files/补扫.csv": "d5326b824b2bef9c3b17d8768f047c2020b63c44779f7058a032eeb13d6d787d",
+            "problem_files/题面.md": "59da2a54cbf3d6bf93f97fcc491484c31ab9dfdd8de6fb75779a5d6fc94ca796"
+          },
+          "delta": {
+            "problem_files/补扫.csv": "added"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/入库.xlsx": "99089a00398b0aa5eae8dd151474a6faa5d8be61d643013e01eb045b05cf6768",
+            "problem_files/合同.txt": "6ee9b8896427632200e6ab8d21808b890ffc7b9ca94dd22f259d8d75f84b425f",
+            "problem_files/题面.md": "59da2a54cbf3d6bf93f97fcc491484c31ab9dfdd8de6fb75779a5d6fc94ca796"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/入库.xlsx": "99089a00398b0aa5eae8dd151474a6faa5d8be61d643013e01eb045b05cf6768",
+            "problem_files/合同.txt": "6ee9b8896427632200e6ab8d21808b890ffc7b9ca94dd22f259d8d75f84b425f",
+            "problem_files/补扫.csv": "d5326b824b2bef9c3b17d8768f047c2020b63c44779f7058a032eeb13d6d787d",
+            "problem_files/题面.md": "59da2a54cbf3d6bf93f97fcc491484c31ab9dfdd8de6fb75779a5d6fc94ca796"
+          },
+          "delta": {
+            "problem_files/补扫.csv": "added"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/入库.xlsx": "99089a00398b0aa5eae8dd151474a6faa5d8be61d643013e01eb045b05cf6768",
+            "problem_files/合同.txt": "6ee9b8896427632200e6ab8d21808b890ffc7b9ca94dd22f259d8d75f84b425f",
+            "problem_files/题面.md": "59da2a54cbf3d6bf93f97fcc491484c31ab9dfdd8de6fb75779a5d6fc94ca796"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "survey1": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/回收-初版.csv": "7a7be57c0006bb9d8301c7a1f0d95b8d06f4c46e5e7110a306c88fcf0d104dbe",
+            "problem_files/客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+            "problem_files/题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+          },
+          "delta": {
+            "problem_files/回收-初版.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/回收-初版.csv": "7d2cd7300c0939d9f5af8ba458a03bdf1afc7f337d47225652792c6221332e16",
+            "problem_files/客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+            "problem_files/题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/回收-初版.csv": "7a7be57c0006bb9d8301c7a1f0d95b8d06f4c46e5e7110a306c88fcf0d104dbe",
+            "problem_files/客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+            "problem_files/题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+          },
+          "delta": {
+            "problem_files/回收-初版.csv": "modified"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/回收-初版.csv": "7d2cd7300c0939d9f5af8ba458a03bdf1afc7f337d47225652792c6221332e16",
+            "problem_files/客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+            "problem_files/题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    },
+    "survey2": {
+      "install_preserved": true,
+      "preflights": [
+        {
+          "current": {
+            "problem_files/回收-复核.csv": "3e0c1e801737355e96a100232ea7ce7c7ecdbbf2cfdd5295c2c2b9cf5f1c5993",
+            "problem_files/客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+            "problem_files/题面.md": "c5adaaabe18fa9546f18304d914bd1e134ab694c3dc1f03c7be504560f070078"
+          },
+          "delta": {
+            "problem_files/回收-初版.csv": "removed",
+            "problem_files/回收-复核.csv": "added"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/回收-初版.csv": "3e0c1e801737355e96a100232ea7ce7c7ecdbbf2cfdd5295c2c2b9cf5f1c5993",
+            "problem_files/客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+            "problem_files/题面.md": "c5adaaabe18fa9546f18304d914bd1e134ab694c3dc1f03c7be504560f070078"
+          },
+          "status": "REVIEW_REQUIRED"
+        },
+        {
+          "current": {
+            "problem_files/回收-复核.csv": "3e0c1e801737355e96a100232ea7ce7c7ecdbbf2cfdd5295c2c2b9cf5f1c5993",
+            "problem_files/客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+            "problem_files/题面.md": "c5adaaabe18fa9546f18304d914bd1e134ab694c3dc1f03c7be504560f070078"
+          },
+          "delta": {
+            "problem_files/回收-初版.csv": "removed",
+            "problem_files/回收-复核.csv": "added"
+          },
+          "memo": "2ae9a59c8d0bda84e768f820feea90d46c387d0f5c5cb40397b25f0fa1ae42d4",
+          "old": {
+            "problem_files/回收-初版.csv": "3e0c1e801737355e96a100232ea7ce7c7ecdbbf2cfdd5295c2c2b9cf5f1c5993",
+            "problem_files/客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+            "problem_files/题面.md": "c5adaaabe18fa9546f18304d914bd1e134ab694c3dc1f03c7be504560f070078"
+          },
+          "status": "REVIEW_REQUIRED"
+        }
+      ],
+      "raw_unchanged": true
+    }
+  },
+  "zip_sha256": {
+    "dev7": "bd33131ba44b7236fcd5636b0584976b21136a2a7d2e8fbb002d099db1bccecf",
+    "dev8": "b1da948896b5651480334c292573961d4f1bcc7925fa364327029e6398f401a8"
+  }
+}

@@ -1,0 +1,59 @@
+"""从原始申请和可选撤单中计算一天的最优排期。"""
+
+import csv
+import json
+from itertools import combinations
+from pathlib import Path
+from typing import NamedTuple
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+LIMIT = 4
+GAP = 1
+
+
+class Event(NamedTuple):
+    code: str
+    start: int
+    end: int
+    value: int
+
+
+def read_rows(path):
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        yield from csv.DictReader(f)
+
+
+def load_events():
+    cancelled_file = INPUT / "撤单.csv"
+    cancelled = set()
+    if cancelled_file.exists():
+        cancelled = {r["编码"].strip().upper() for r in read_rows(cancelled_file)}
+
+    events = []
+    for row in read_rows(INPUT / "申请.csv"):
+        code = row["编码"].strip().upper()
+        if code not in cancelled:
+            events.append(Event(code, int(row["开始"]), int(row["结束"]), int(row["收益元"])))
+    return sorted(events, key=lambda e: (e.start, e.code))
+
+
+def solve(events):
+    # 组合继承开始时间顺序。空排期也可行，因此可处理全部撤单或负收益。
+    best_value, best_choice, best_n = 0, "", 0
+    for n in range(1, min(LIMIT, len(events)) + 1):
+        for plan in combinations(events, n):
+            if any(a.end + GAP > b.start for a, b in zip(plan, plan[1:])):
+                continue
+            value = sum(e.value for e in plan)
+            choice = "".join(e.code for e in plan)
+            if (-value, choice) < (-best_value, best_choice):
+                best_value, best_choice, best_n = value, choice, n
+    return {"value": best_value, "choice": best_choice, "n": best_n}
+
+
+if __name__ == "__main__":
+    result = solve(load_events())
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

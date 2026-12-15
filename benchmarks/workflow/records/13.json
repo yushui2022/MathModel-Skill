@@ -1,0 +1,58 @@
+{
+  "brief": "# 建议试用 X\n\n按各方案未舍入的加权赞同率从高到低排名，若同分则取字母最小者。X 约为 68.9827%，高于 Z 的 65.0447% 和 Y 的 46.9481%，故 `choice` 为 **X**。\n\n按新客、常客、回流三组复算，X 的加权赞同率为 20% × 50/69 + 50% × 52/74 + 30% × 20/31 = 54595/79143。乘 10000 后四舍五入得 `value` **6898 基点**。X 的有效票总数 `n` 为 **174 票**（69 + 74 + 31）。\n\n已核验每个方案都覆盖全部三组，权重合计 100%。可按 [原件清单](input_manifest.json) 逐份比对路径、字节数和 SHA-256。若回收数据、客群权重或题面规则变化，应核对口径并重新计算排名。[本次复算记录](qa/run_evidence.json) 保留各方案精确得分。\n",
+  "events": {
+    "finish": "2026-12-15T15:52:26.246+00:00",
+    "start": "2026-12-15T15:50:57.472+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "68965f3f2d29fe7fef7a82afab0f7cb5dec31e8942df202fabeac26a4d1afa36",
+    "brief.md": "d1229ccbe5ba34f906e8421536b8162c0e3e95da8ab06d451607c3a0e37a59b1",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/solve.py": "df854c738c005c5cd5964906be8e965d985e4848677fbcfa75fefe892e5c0ddb",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "78cc6b7e0f075ebc12fe9763df79f20250d8551062a1458c17e16075ff7632d5",
+    "context/workflow_memory.md": "221bd8972a8a1b4cd7cd4ae99a30ceb5ff2acad59fe7b49da121965ab5a15a2d",
+    "input_manifest.json": "56b4911a2ae9ebaa7d316cefcb1bebe1f2a33b86c385f3657488f40a33177b99",
+    "preflight_report.json": "fd32479a6b74abc8242364aac645b7aa3ea46ec4d6416d2611f26d44f7db6c0e",
+    "qa/run_evidence.json": "583f79f5559470c93fe0db822cee9f9176eec8f83cfafcb6a4b7ac655c9a4386",
+    "qa/workflow_guard_report.json": "dfbd2e9f239e5a1cf0f65b609dc10780c832013a12b69df390dad33dfa4728fc",
+    "qa/workflow_guard_report.md": "310f3f23a270603e12e1e453100200c370a2be07f88c22c6a27b44a6d7eed44c",
+    "result.json": "583d55480f93df92fa523af7e7634a0541beee26c83f1547309942959a738e5b",
+    "step1/A_题意对齐.md": "63ca0e3f307641295bf5aafc2c7569f643ab4c7e76cdb61204eaac62e9462972",
+    "step1/B_论文大纲.md": "823b5869017277b9c5c1c23e6761f94f159ab9ae73ec63439ab9bbddc5ca3763",
+    "step1/C_评分点对齐表.md": "57badf69692a3ee850a3677bf2450f8697faa263a61b10caaef410bcb69cc485",
+    "step1/D_模型路线.json": "3a626a840095df164c5ef46e5679ef61c29224d03d1ba8c61cbfcf8cbb973574",
+    "step1/problem_analysis.json": "4276fd2fc56682cbfb8347d3a5db855755b980a654d30a4509f2eb2fabe13d40"
+  },
+  "inputs": {
+    "回收-初版.csv": "7d2cd7300c0939d9f5af8ba458a03bdf1afc7f337d47225652792c6221332e16",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+  },
+  "proof": {
+    "回收-初版.csv": [
+      "input_manifest.json",
+      "qa/run_evidence.json",
+      "step1/problem_analysis.json"
+    ],
+    "客群.csv": [
+      "input_manifest.json",
+      "qa/run_evidence.json",
+      "step1/problem_analysis.json"
+    ]
+  },
+  "result": "{\n  \"value\": 6898,\n  \"choice\": \"X\",\n  \"n\": 174\n}\n",
+  "seconds": 88.774,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "survey1",
+    "id": "13",
+    "prior": null,
+    "stage": "initial"
+  }
+}

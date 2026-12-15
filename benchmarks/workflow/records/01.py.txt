@@ -1,0 +1,72 @@
+"""从两份原件回测备货模型。运行方式见题面，仅使用 Python 标准库。"""
+import csv
+import json
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1]
+SOURCE = OUT.parent / "problem_files"
+MODELS = ("A", "B")
+
+
+def rows(name, required):
+    with (SOURCE / name).open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if not required.issubset(reader.fieldnames or ()):
+            raise ValueError(f"{name} 缺少必要字段")
+        for row in reader:
+            if None in row or not all(row[key] and row[key].strip() for key in required):
+                raise ValueError(f"{name} 第 {reader.line_num} 行有缺项或多余字段")
+            yield reader.line_num, row
+
+
+def backtest():
+    actual = {}
+    for line, row in rows("实际.csv", {"目标日", "单量"}):
+        day = int(row["目标日"])
+        if day in actual:
+            raise ValueError(f"目标日 {day} 的实际单量重复")
+        actual[day] = (int(row["单量"]), line)
+    if not actual:
+        raise ValueError("实际单量表为空")
+
+    latest = {}
+    for line, row in rows("预测.csv", {"目标日", "模型", "发布日", "单量"}):
+        day, model, released = int(row["目标日"]), row["模型"].strip(), int(row["发布日"])
+        if day not in actual or model not in MODELS:
+            raise ValueError(f"预测.csv 第 {line} 行的目标日或模型无法匹配")
+        if released > day - 2:
+            continue
+        key = day, model
+        # 按数值发布日期选版本。同一发布日期有多条时保留最后一行。
+        if key not in latest or released >= latest[key][0]:
+            latest[key] = (released, int(row["单量"]), line)
+
+    detail = []
+    totals = dict.fromkeys(MODELS, 0)
+    for day, (observed, source_line) in sorted(actual.items()):
+        item = {"目标日": day, "截止日": day - 2, "实际": observed, "实际表行号": source_line}
+        for model in MODELS:
+            if (day, model) not in latest:
+                raise ValueError(f"目标日 {day} 的 {model} 无截止日前（含当日）的预测")
+            released, quantity, line = latest[day, model]
+            error = abs(quantity - observed)
+            totals[model] += error
+            item[model + "发布日"] = released
+            item[model + "预测"] = quantity
+            item[model + "预测表行号"] = line
+            item[model + "绝对误差"] = error
+        detail.append(item)
+
+    choice, other = ("A", "B") if totals["A"] <= totals["B"] else ("B", "A")
+    wins = sum(item[choice + "绝对误差"] < item[other + "绝对误差"] for item in detail)
+    return {"value": totals[choice], "choice": choice, "n": wins}, detail
+
+
+if __name__ == "__main__":
+    result, daily = backtest()
+    with (OUT / "daily.csv").open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(daily[0]))
+        writer.writeheader()
+        writer.writerows(daily)
+    (OUT / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result))

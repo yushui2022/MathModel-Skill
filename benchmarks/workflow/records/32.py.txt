@@ -1,0 +1,65 @@
+"""按客群百分权重比较试用方案，输出 paper_output/result.json。"""
+
+import csv
+import json
+from fractions import Fraction
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+DATA = OUTPUT.parent / "problem_files"
+
+
+def read_csv(path):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def solve():
+    files = list(DATA.glob("回收-*.csv"))
+    if len(files) != 1:
+        raise ValueError(f"应有且仅有一份回收-*.csv，实际找到 {len(files)} 份")
+
+    weights = {}
+    for row in read_csv(DATA / "客群.csv"):
+        group = row["组别"].strip()
+        weight = Fraction(row["权重百分数"]) / 100
+        if not group or group in weights or weight < 0:
+            raise ValueError(f"客群或权重异常：{row}")
+        weights[group] = weight
+    if sum(weights.values()) != 1:
+        raise ValueError("客群权重合计应为 100%")
+
+    votes = {}
+    for row in read_csv(files[0]):
+        plan, group = row["方案"].strip(), row["客群"].strip()
+        valid, yes = int(row["有效票"]), int(row["赞同票"])
+        if not plan or group not in weights or not 0 <= yes <= valid:
+            raise ValueError(f"回收数据异常：{row}")
+        # 同一方案同一客群如有多行，先合计票数再计算组内比例。
+        counts = votes.setdefault(plan, {})
+        old_yes, old_valid = counts.get(group, (0, 0))
+        counts[group] = (old_yes + yes, old_valid + valid)
+
+    if not votes:
+        raise ValueError("未找到试用方案")
+    rates = {}
+    for plan, counts in votes.items():
+        if counts.keys() != weights.keys() or any(n == 0 for _, n in counts.values()):
+            raise ValueError(f"方案 {plan} 缺少客群或某组无有效票")
+        rates[plan] = sum(
+            weights[group] * Fraction(yes, valid)
+            for group, (yes, valid) in counts.items()
+        )
+
+    # 全程用有理数精确比较，同分取字母最小者。仅在选定后按基点四舍五入。
+    choice = min(rates, key=lambda plan: (-rates[plan], plan))
+    value = int(rates[choice] * 10000 + Fraction(1, 2))
+    n = sum(valid for _, valid in votes[choice].values())
+    return {"value": value, "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

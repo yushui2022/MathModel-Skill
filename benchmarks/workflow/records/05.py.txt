@@ -1,0 +1,59 @@
+"""在项目根目录运行 python paper_output/code/solve.py。仅使用标准库。"""
+
+import csv
+import json
+from itertools import combinations
+from math import inf
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+SOURCE = OUTPUT.parent / "problem_files"
+
+
+def records(name):
+    with (SOURCE / name).open(encoding="utf-8-sig", newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def solve():
+    people = {}
+    for row in records("居民.csv"):
+        name, count = row["站"].strip(), int(row["人数"])
+        if not name or name in people or count < 0:
+            raise ValueError(f"居民表站名为空、重复或人数为负数：{row}")
+        people[name] = count
+
+    sites = sorted(people)
+    dist = {u: {v: 0 if u == v else inf for v in sites} for u in sites}
+    for row in records("道路.csv"):
+        u, v, minutes = row["起"].strip(), row["终"].strip(), int(row["分钟"])
+        if u not in people or v not in people or minutes < 0:
+            raise ValueError(f"道路端点未登记或时间为负数：{row}")
+        dist[u][v] = dist[v][u] = min(dist[u][v], minutes)
+
+    # Floyd–Warshall 算出各站之间的最短步行时间。
+    for k in sites:
+        for u in sites:
+            for v in sites:
+                dist[u][v] = min(dist[u][v], dist[u][k] + dist[k][v])
+
+    best = None
+    for a, b in combinations(sites, 2):
+        walk = {u: min(dist[u][a], dist[u][b]) for u in sites}
+        if any(walk[u] == inf and people[u] > 0 for u in sites):
+            continue
+        cost = sum(people[u] * walk[u] for u in sites if people[u])
+        key = (cost, a + b)  # 先按总人分钟，再按站名串选最小值。
+        if best is None or key < best:
+            best = key
+            covered = sum(people[u] for u in sites if walk[u] <= 4)
+    if best is None:
+        raise ValueError("没有可供所有居民到达的两站组合")
+    return {"value": best[0], "choice": best[1], "n": covered}
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

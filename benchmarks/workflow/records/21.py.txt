@@ -1,0 +1,56 @@
+"""从场地申请与可选的撤单记录中选出收益最高的排期。"""
+
+import csv
+import json
+from itertools import combinations
+from pathlib import Path
+from typing import NamedTuple
+
+ROOT = Path(__file__).resolve().parents[2]
+INPUT = ROOT / "problem_files"
+MAX_EVENTS = 4
+MIN_GAP = 1
+
+
+class Event(NamedTuple):
+    start: int
+    end: int
+    code: str
+    revenue: int
+
+
+def read_rows(path):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def solve():
+    cancellations = INPUT / "撤单.csv"
+    cancelled = set()
+    if cancellations.exists():
+        cancelled = {row["编码"].strip().upper() for row in read_rows(cancellations)}
+
+    events = []
+    for row in read_rows(INPUT / "申请.csv"):
+        code = row["编码"].strip().upper()
+        if code not in cancelled:
+            events.append(Event(int(row["开始"]), int(row["结束"]), code, int(row["收益元"])))
+    events.sort(key=lambda event: event.start)
+
+    # 包含空排期。按开始时间枚举各组合，只需检验相邻两场的空档。
+    best = {"value": 0, "choice": "", "n": 0}
+    for size in range(1, min(MAX_EVENTS, len(events)) + 1):
+        for plan in combinations(events, size):
+            if any(a.end + MIN_GAP > b.start for a, b in zip(plan, plan[1:])):
+                continue
+            value = sum(event.revenue for event in plan)
+            choice = "".join(event.code for event in plan)
+            if value > best["value"] or (value == best["value"] and choice < best["choice"]):
+                best = {"value": value, "choice": choice, "n": size}
+    return best
+
+
+if __name__ == "__main__":
+    output = ROOT / "paper_output" / "result.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(solve(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

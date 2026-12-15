@@ -1,0 +1,40 @@
+{
+  "brief": "# 入库结算核定\n\n建议按 **231430<!--mm:/value--> 分**（`value`）结算，共 **22<!--mm:/n--> 条**有效记录（`n`）。物资号 `12`（`choice`）的合计金额最高，为 93480 分。若并列，按物资号字符串升序取首个。\n\n本批仅取《入库.xlsx》的“扫码流水”，未收到《补扫.csv》。28 行按记录号取最大版本后剩 24 条，剔除已撤回的 M01 和箱数缺失的 M04，保留零箱的 M05。按物资号原字符串匹配《合同.txt》，逐条计算箱数 × 每箱件数 × 每件分，再加总。\n\n**独立校验**　用 SQL 先按物资汇总箱数再计价，得到 `004` 42480 分、`04` 32110 分、`031` 63360 分、`12` 93480 分。四项合计 231430<!--mm:/value--> 分，与逐条计算一致。\n\n原件逐份 SHA-256 见 [交接记录](handoff/baseline.json) 的 `raw`。若原件变更、新增补扫或结算规则调整，需重新核定金额、有效条数与最高金额物资。可在项目根目录用装有 openpyxl 的 Python 运行 `python paper_output/code/solve.py` 复算。\n",
+  "events": {
+    "finish": "2026-12-15T16:03:19.590+00:00",
+    "start": "2026-12-15T16:02:29.922+00:00"
+  },
+  "files": {
+    "brief.md": "b8af14f4e7ae2d61ac94295d213cd20888cbec7afbf01e2e2a08a15925330000",
+    "code/solve.py": "7d04238f82541970910c01cf700a64956532c18896836d8c405a4ba5a9f88feb",
+    "handoff/HANDOFF.md": "a86cd0a56b7d3f3a659296e9c79c78cdf91766088d2f846443445402e88bbeab",
+    "handoff/baseline.json": "0714a9d5479da18514f5720e16302ab50f1ff68c466c8d9d8f2737f61b1e25c6",
+    "result.json": "77089b0c47371ca924c576355961f06e8355a9a61bb760a14ee9d8f5e77ab3b7"
+  },
+  "inputs": {
+    "入库.xlsx": "99089a00398b0aa5eae8dd151474a6faa5d8be61d643013e01eb045b05cf6768",
+    "合同.txt": "6ee9b8896427632200e6ab8d21808b890ffc7b9ca94dd22f259d8d75f84b425f",
+    "题面.md": "59da2a54cbf3d6bf93f97fcc491484c31ab9dfdd8de6fb75779a5d6fc94ca796"
+  },
+  "proof": {
+    "入库.xlsx": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "合同.txt": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 231430,\n  \"choice\": \"12\",\n  \"n\": 22\n}\n",
+  "seconds": 49.666,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "supply2",
+    "id": "36",
+    "prior": null,
+    "stage": "initial"
+  }
+}

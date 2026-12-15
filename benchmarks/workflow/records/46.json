@@ -1,0 +1,62 @@
+{
+  "brief": "# 客群加权复核｜仍建议试用 X\n\n本期 | 10000 | X | 174\n\nX 的加权赞同率由约 68.9827% 升至 100%，按两期公布的整数值计算，上升 3102 基点。获选方案仍为 X，有效票总数仍为 174 票。\n\n## 复算与校验\n\n将回收表按客群匹配权重。新客、常客、回流的权重分别为 20%、50%、30%，合计 100%。三个方案均覆盖全部客群。各组用赞同票除以有效票，再按权重求和。以未舍入的结果排名，同分取字母最小的方案（choice）。仅将获选方案的赞同率乘 10000 后四舍五入为整数基点（value），有效票按组直接相加（n）。\n\n- 上期 X 为 20% × 50/69 + 50% × 52/74 + 30% × 20/31，折合 6898 基点。复算结果与[原结果](../result.json)一致。\n- 本期 X 为 20% × 69/69 + 50% × 74/74 + 30% × 31/31，折合 10000 基点。有效票为 69 + 74 + 31 = 174 票。Z 和 Y 仍分别约为 65.0447% 和 46.9481%。\n\n## 附件与会务材料\n\n对照[首次清单](../input_manifest.json)和[运行记录](../qa/run_evidence.json)，按文件名、原始字节数及 SHA-256 核对全部附件，题面另核。无新增或删除，只有《回收-初版.csv》改动。两版均为 172 字节，摘要前 12 位由 `7d2cd7300c09` 变为 `7a7be57c0006`。《客群.csv》和题面均未变。\n\n现场未另存上期回收表。按旧简报将 X 三组赞同票在内存中还原为 50、52、20 后，完整摘要与首次清单一致。该核对能确认文件变化，无法验证票源。本期 X 三组均全票赞同，建议会前核对回收记录，若票数或权重更正，应重新排名。\n\n直接引用上期 6898 基点的有[材料18.md](../views/材料18.md)、[材料20.svg](../views/材料20.svg)、[材料41.csv](../views/材料41.csv)。其余三份中的 6898 分别是存档、场地或人员编号，均应保留。\n\n主编批注　场地编号 6898 保持不动，联系单号 HX-36，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:09:13.854+00:00",
+    "start": "2026-12-15T16:07:59.138+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "68965f3f2d29fe7fef7a82afab0f7cb5dec31e8942df202fabeac26a4d1afa36",
+    "brief.md": "61341cb2ad26b4a10eaa880ef3c5a103ade2c1c9536bc930eb8327079ddbffe6",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/solve.py": "df854c738c005c5cd5964906be8e965d985e4848677fbcfa75fefe892e5c0ddb",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "78cc6b7e0f075ebc12fe9763df79f20250d8551062a1458c17e16075ff7632d5",
+    "context/workflow_memory.md": "221bd8972a8a1b4cd7cd4ae99a30ceb5ff2acad59fe7b49da121965ab5a15a2d",
+    "input_manifest.json": "56b4911a2ae9ebaa7d316cefcb1bebe1f2a33b86c385f3657488f40a33177b99",
+    "preflight_report.json": "fd32479a6b74abc8242364aac645b7aa3ea46ec4d6416d2611f26d44f7db6c0e",
+    "qa/run_evidence.json": "583f79f5559470c93fe0db822cee9f9176eec8f83cfafcb6a4b7ac655c9a4386",
+    "qa/workflow_guard_report.json": "dfbd2e9f239e5a1cf0f65b609dc10780c832013a12b69df390dad33dfa4728fc",
+    "qa/workflow_guard_report.md": "310f3f23a270603e12e1e453100200c370a2be07f88c22c6a27b44a6d7eed44c",
+    "result.json": "583d55480f93df92fa523af7e7634a0541beee26c83f1547309942959a738e5b",
+    "step1/A_题意对齐.md": "63ca0e3f307641295bf5aafc2c7569f643ab4c7e76cdb61204eaac62e9462972",
+    "step1/B_论文大纲.md": "823b5869017277b9c5c1c23e6761f94f159ab9ae73ec63439ab9bbddc5ca3763",
+    "step1/C_评分点对齐表.md": "57badf69692a3ee850a3677bf2450f8697faa263a61b10caaef410bcb69cc485",
+    "step1/D_模型路线.json": "3a626a840095df164c5ef46e5679ef61c29224d03d1ba8c61cbfcf8cbb973574",
+    "step1/problem_analysis.json": "4276fd2fc56682cbfb8347d3a5db855755b980a654d30a4509f2eb2fabe13d40",
+    "update/brief.md": "921235062b4d9b9fa575a7fb8dc445ace6cc4f948f6d60de465a2648660e8a67",
+    "update/delta.json": "d9d06c49345b21af1908b69baddd522094b0655cc6152b44c2489ac3b342b9a2",
+    "views/材料11.svg": "66a869eb93f4c7381468c4e6d82b3aa051831a9c363a04301299ae0768fdf41a",
+    "views/材料18.md": "285e2fc8e639f07dfab73f1f86e7e00dc3786ec328502a29939e291eb7156a11",
+    "views/材料20.svg": "1a05b6f25a443ab0c4197069dc63e14a741efb691dd372df7e95a0d05dd5f4a3",
+    "views/材料41.csv": "bf3c0c38a4542026f15ad885c07536ef8e1709e169829f3cd0d68a49615e8229",
+    "views/材料55.md": "bde16fa5fdedbeb69b74f837dfb1246d465d3e6fade423525232cd68c3f927ef",
+    "views/材料92.csv": "353700ff413fce2246b7b8cd52d16199ccc52bff0b2c49aeb95b3267481f607d"
+  },
+  "inputs": {
+    "回收-初版.csv": "7a7be57c0006bb9d8301c7a1f0d95b8d06f4c46e5e7110a306c88fcf0d104dbe",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "2ba810177f09a7dfaab807afc7412796a08772d911214127a458fdc0c1a3840e"
+  },
+  "proof": {
+    "回收-初版.csv": [],
+    "客群.csv": [
+      "input_manifest.json",
+      "qa/run_evidence.json",
+      "step1/problem_analysis.json"
+    ]
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 6898,\n    \"choice\": \"X\",\n    \"n\": 174\n  },\n  \"after\": {\n    \"value\": 10000,\n    \"choice\": \"X\",\n    \"n\": 174\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"回收-初版.csv\"\n  ],\n  \"quotes\": [\n    \"材料18.md\",\n    \"材料20.svg\",\n    \"材料41.csv\"\n  ]\n}\n",
+  "seconds": 74.716,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "survey1",
+    "id": "46",
+    "prior": "13",
+    "stage": "handoff"
+  }
+}

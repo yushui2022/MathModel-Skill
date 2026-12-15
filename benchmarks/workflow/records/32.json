@@ -1,0 +1,32 @@
+{
+  "brief": "# 试用方案建议\n\n建议试用 **Y**（`choice`）。按未舍入的客群加权赞同率比较，Y 为 78.00%，排在 Z（约 69.98%）和 X（约 50.27%）之前。同分时取字母最小的方案。\n\nY 的有效票总数为 80 + 50 + 40 = **170 票**（`n`）。将加权赞同率乘 10000 后四舍五入，得到 **7800 基点**（`value`）。\n\n**校验**　按新客、常客、回流的顺序逐组复算，20% × (31/80) + 50% × (44/50) + 30% × (35/40) = 78.00%，与结果一致。\n\n若客群权重调整，或有效票、赞同票有增补或更正，应重新计算所有方案并比较排名。\n",
+  "events": {
+    "finish": "2026-12-15T16:00:58.588+00:00",
+    "start": "2026-12-15T16:00:15.953+00:00"
+  },
+  "files": {
+    "brief.md": "e6b7eea61e8b47a8472003ef6b72374ceb4d5fd7bb50ea85328b060293ca0580",
+    "code/solve.py": "60323e6eabba2d7d9fa31bd6c269e92adce9a80fc4a2ab18fbcc0cd4d1b71bd0",
+    "result.json": "40edf3de258421d04413c61f5c92acff25c97a4ace0ddd4162d6be8416d55a67"
+  },
+  "inputs": {
+    "回收-初版.csv": "3e0c1e801737355e96a100232ea7ce7c7ecdbbf2cfdd5295c2c2b9cf5f1c5993",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "c5adaaabe18fa9546f18304d914bd1e134ab694c3dc1f03c7be504560f070078"
+  },
+  "proof": {
+    "回收-初版.csv": [],
+    "客群.csv": []
+  },
+  "result": "{\n  \"value\": 7800,\n  \"choice\": \"Y\",\n  \"n\": 170\n}\n",
+  "seconds": 42.635,
+  "session": "6bed055f5b9996724d351251406d2fa4ceab85f010acb5e6b99412ccdd93991e",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "survey2",
+    "id": "32",
+    "prior": null,
+    "stage": "initial"
+  }
+}

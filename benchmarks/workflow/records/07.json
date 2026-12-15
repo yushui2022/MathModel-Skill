@@ -1,0 +1,40 @@
+{
+  "brief": "# 服务点选址建议\n\n建议在 **A、G 两站**设点（`choice = \"AG\"`）。枚举全部 28 组站对后，这一组的总步行时间最低，`value` 为 **394<!--mm:/value--> 人分钟**。每站人数乘以沿双向道路到最近服务点的单程最短时间，再逐站求和。若总量相同，取两站按字母升序拼接后字典序最小的组合。\n\n**4 分钟内可达的居民有 76<!--mm:/n--> 人**（`n`）。A、G 本站耗时为零，F 到 G 用 3 分钟，H 到 A 恰好 4 分钟，均计入。按居住站各算一次，合计 25 + 31 + 8 + 12 = 76<!--mm:/n--> 人。\n\n**校验**　用双源 Dijkstra 独立复算全部组合，最优站对一致。A 至 H 按字母顺序的最近耗时为 0、6、11、6、10、3、0、4 分钟，对应人分钟合计为 0 + 60 + 110 + 72 + 80 + 24 + 0 + 48 = 394<!--mm:/value-->。\n\n若居民分布、道路通行条件或选址规则改变，需重算并重新判断选址。若仅改变 4 分钟门槛，只需重算 `n`。换附件前可按 [交接索引](handoff/HANDOFF.md) 逐份核对原件的 SHA-256。\n",
+  "events": {
+    "finish": "2026-12-15T15:48:40.890+00:00",
+    "start": "2026-12-15T15:47:50.924+00:00"
+  },
+  "files": {
+    "brief.md": "e0e621c4ab599b6794a2d0680fefc8d387b5b3e4b7a82e81a1730d0c18792856",
+    "code/solve.py": "69855f0d300f8fe39ebaa77736bbe7548ae8e1dae41ed95e38b74c96dad49316",
+    "handoff/HANDOFF.md": "1b09d47cd9c2be016042f45d4ff2271702990e03d1ee8c6a9f9e10119d595383",
+    "handoff/baseline.json": "81ec5fbe3923715d04e4f9910d3c4b525714dfca21989d068dba08c98859fa34",
+    "result.json": "b74d921b8a030e355660968b0b32f20f1e3fe6f3252d54ccf27ec0c5bd7517c0"
+  },
+  "inputs": {
+    "居民.csv": "f20ad075f0618c7a0bd2b55a0eb40fabcfa52abc99741b467877257796711093",
+    "道路.csv": "cabd84ea82685b8c1724dcb95dd897fb604eac5cf139f7bb0eceb73d73cc3c4b",
+    "题面.md": "ecb09a665c2e88922752ccfac5a54807191666af852e05cbb23f8bf64abf53e7"
+  },
+  "proof": {
+    "居民.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "道路.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 394,\n  \"choice\": \"AG\",\n  \"n\": 76\n}\n",
+  "seconds": 49.966,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "centers2",
+    "id": "07",
+    "prior": null,
+    "stage": "initial"
+  }
+}

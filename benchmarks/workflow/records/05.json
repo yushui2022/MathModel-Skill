@@ -1,0 +1,48 @@
+{
+  "brief": "# 服务点选址建议\n\n建议在 **B、F** 设点（`choice` 为 `BF`）。按双向道路最短路计算，每人走到最近的服务点，本站耗时为 0。穷举 28 种组合后，按各站人数加权的单程总耗时最低为 **319 人分钟**（`value`）。若总耗时相同，取按字母升序拼接后字典序最小的站名串。\n\nA 至 H 的最近步行时间依次为 3、0、2、5、4、0、3、7 分钟。4 分钟内可达的有 **122 人**（`n`），含恰好 4 分钟的 E 站和两个服务点的居民，每人只计一次。反向核对时，从 137 人中扣除超时的 D 站 7 人和 H 站 8 人，正好剩 122 人。\n\n人口或道路通行时间变化时应重算。次优方案 AF 只多 6 人分钟。若仅 A 站人数从 14 增至 16，AF 和 BF 均为 325 人分钟，按同价规则应改选 AF。\n",
+  "events": {
+    "finish": "2026-12-15T15:48:07.155+00:00",
+    "start": "2026-12-15T15:47:08.938+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "3cee25cda2bcdce77d7e7d8b15aa02f154446b83d1dcead8602add761da8aae2",
+    "brief.md": "b712217694c17be958518802b608886f351143ef83f05981ea51e5415c4a442b",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/solve.py": "3ffdcb02bdf5dc0d08ac4d53e8ed12c81b041c7b93f569a85c2f67930dde012f",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "fa3d0df0d98f3705f3f6b5f76be6a1a83e070371f0b0f1c04837dc80b15a879d",
+    "context/workflow_memory.md": "2730728c6ec8896274fb6d22bc3ec1a66b3b86297c95e5c5a21f346c90d8123a",
+    "input_manifest.json": "37f795c21b54bb2215c2f5e2e94ff227144719be02397b9f7a86d93108fe1f93",
+    "preflight_report.json": "def7730e03de7a8128e07f7c6854a4467df4f857051674bc459139947dcd259b",
+    "qa/workflow_guard_report.json": "d4f2d8a19515525e94cd8f84ae0c527e53f1c1ef200268ec3bab289ee62c5488",
+    "qa/workflow_guard_report.md": "ff70ea30fc026f9cc95adae084f3ea85f15c82b863319aab99a90a22a393faf9",
+    "result.json": "64559a32af730e3910a011246c26b4b51e7513b8439a14bd6c15c49c107b9c4c"
+  },
+  "inputs": {
+    "居民.csv": "04167d5dbedf9093a3774903d995255f3d1e65992abb64ca025cdcc442e5cf84",
+    "道路.csv": "cbdbb3bdecee0d919896e0426df09a6b20d7678eafbe8951c808f6b3743487dd",
+    "题面.md": "5c7bff94af62ba918ac3a8a7edbd05e622c986980c2c3c53faa271a2f6e408c7"
+  },
+  "proof": {
+    "居民.csv": [
+      "input_manifest.json"
+    ],
+    "道路.csv": [
+      "input_manifest.json"
+    ]
+  },
+  "result": "{\n  \"value\": 319,\n  \"choice\": \"BF\",\n  \"n\": 122\n}\n",
+  "seconds": 58.216,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "centers1",
+    "id": "05",
+    "prior": null,
+    "stage": "initial"
+  }
+}

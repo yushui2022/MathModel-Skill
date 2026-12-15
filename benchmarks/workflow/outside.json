@@ -1,0 +1,18 @@
+{
+  "19": {
+    "file_sha256": "da9d3b604a32e2e7af2577221581778fdd47c431e3142a907da61a6fbf1e6235",
+    "observed": {
+      "撤单.csv": "1a1e2c5781bcd29d02249630ed339dc97cc57e1475c00272e66d26b891d442ad",
+      "申请.csv": "007da022322fd0972d2005470594e87b4f854628cc823451abe267d2b74e404a"
+    },
+    "path": "work/diagnostics/input_manifest.json"
+  },
+  "30": {
+    "file_sha256": "c785c80f64566f5afe6ed03a34cfe324e2d6fdfe14bc5cbab8ed8ab56bef7c7c",
+    "observed": {
+      "实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+      "预测.csv": "ecbc22b423382c5e7352667fd0b47d8975fc5f28368f563afd43c3bc38bfb575"
+    },
+    "path": "work/standard/paper_output/input_manifest.json"
+  }
+}

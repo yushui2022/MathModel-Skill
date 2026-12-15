@@ -1,0 +1,48 @@
+{
+  "brief": "# 用水核算（时刻 0 至 4）\n\n6 台设备合计用水 **2413 升**（`value`）。建议优先核对 **P06**（`choice`）的运行时长和用水记录。它用水 684 升，居首，同量时取编号最小者。用水至少 400 升的设备共 **3 台**（`n`），为 P02、P03 和 P06。\n\n31 条抄表记录中，只保留 30 条“采用=1”的记录。P02 在时刻 2 采用 19，剔除 546。各设备按时刻升序排列，每段用后读数减前读数，负差加 1000 格。逐段累加后乘以该设备的每格升数。\n\n**校验**　各设备均回绕一次。按“末读数 − 首读数 + 1000”乘以倍率复算，P01 至 P06 依次为 239、430、579、147、334、684 升，合计与逐段核算一致。\n\n若采用标记或倍率更正，应重算总量、排名和达标台数。若相邻有效读数之间可能增加 1000 格或更多，须补查中间读数或回绕记录，再判断用水量。\n",
+  "events": {
+    "finish": "2026-12-15T15:54:17.038+00:00",
+    "start": "2026-12-15T15:53:09.552+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "deddb582c79d14ff646333cbb5369d73281e423a606cd205e3073bdb302d15cf",
+    "brief.md": "bdc5ce085e2d139ed6892c3618f91caccdad021494df591f2be8802010dcd7fd",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/solve.py": "e83de645b43baf72acf9cfd9915a884d59f2f226fc601da43f71dc9e0aa68d50",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "bbf6e75be036e5e92eda1875a764280008a8f45d67934947f94e12fef26fab41",
+    "context/workflow_memory.md": "7fc403311b912f0a81f865e3dd969e7facf563bee619997e305a3abec0a9b19b",
+    "input_manifest.json": "7571847a98ed1059fcd057239d8b9e8f79193f6c1d79cec401a2e5934308f663",
+    "preflight_report.json": "9885065a2368ab130f8504eac2da25972cf18624eea50d4183e239ce2cd9b109",
+    "qa/workflow_guard_report.json": "5f0e16de64c8110ffe4345f42695046cad6a0d1d341a8c9fb51a8337c7400e8c",
+    "qa/workflow_guard_report.md": "09043a20033555aad4d6740db5a6fe59778b4833b30e95ccf0fbb7f2c0a48024",
+    "result.json": "d79385f4a2b644f1621a1345ebba165df07a0c68f910d69680d3a501c12d3287"
+  },
+  "inputs": {
+    "倍率.tsv": "e1dfb7a4e19933a55964ec64c46a0e6b6091342a3828d4f1ff08a70bf96ee5cb",
+    "抄表.csv": "da6e191ee584ed2cddbcf3a780eb0cb99b93e02d4d8ef448b843516a4ddfcffd",
+    "题面.md": "eae5ff32268b0742c49732207047d3e0dc2ee9064b26f82e8bd907cce7cf3089"
+  },
+  "proof": {
+    "倍率.tsv": [
+      "input_manifest.json"
+    ],
+    "抄表.csv": [
+      "input_manifest.json"
+    ]
+  },
+  "result": "{\n  \"value\": 2413,\n  \"choice\": \"P06\",\n  \"n\": 3\n}\n",
+  "seconds": 67.485,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "meters2",
+    "id": "18",
+    "prior": null,
+    "stage": "initial"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "brief": "# 单日场地排期建议\n\n建议依次接 **B（2–4）、H（13–16）、J（17–19）、L（20–25）**。时刻沿用申请表的时间单位。本次共 12 份申请，没有撤单表，提交样表不参与排期。\n\n- `value = 266` 元，为整场收益的最大合计，64 + 85 + 62 + 55 = 266。\n- `choice = \"BHJL\"`，将入选编码按开始时刻顺序拼成大写串，不加分隔符。收益相同时取字典序最小的串。\n- `n = 4`，为实际入选场数，恰好达到上限。\n\n相邻场次分别留出 9、1、1 个时间单位，后两处正好满足最小间隔。独立枚举从零场到四场的 794 种组合，236 种可行，只有该排期达到 266 元，与动态规划一致。详见 [核验明细](qa/check.json)。\n\n申请时间、收益、名单或撤单有变时，应重新运行 `python paper_output/code/solve.py`。若场次上限、间隔或同收益规则变化，须先调整求解规则。可按 [原件清单](input_manifest.json) 中的路径和 SHA-256 逐份比对题面、申请表与样表。\n",
+  "events": {
+    "finish": "2026-12-15T15:59:54.778+00:00",
+    "start": "2026-12-15T15:57:53.281+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "cd73c5a0b9589f3a8186d358a7e81d809c12de8aaafc60c095e350d5331deb7b",
+    "brief.md": "b07aa73050eabcca9d05477b07458a1a7ff1e97306bd4ade91b44ce35c519fcb",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/qa/check.py": "879b1a824e1db7267eec27862842f5e329476f8779d0ca4c96a1d9c3676fc0b0",
+    "code/solve.py": "d6cbad53177e56376337ef851e89e6c517c13fee47be11c98575ee07227b2725",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/memoryskill.md": "cff79a0dabd3f7ec97d037aa2d6867eaeebbb03acc1614ce4a37dacbc0ce4506",
+    "context/workflow_memory.json": "9a1bb80147226a76c2f81cbddcaafa849bf376c8e582a38abc66b86e912e5b48",
+    "context/workflow_memory.md": "d983d79f05126f810a31c673da03cf4e9ea0478e643b434761c625630f7e1510",
+    "data_cleaned/cleaning_report.json": "07e9f17bb24b1f353db2a94a9151bf7097ec5fec3db0beb0c263444c2543aec7",
+    "data_cleaned/load_report.json": "6a1fdff813d36d51f581b24fab1950316264bb921505a5efb6fd056dbb43da4a",
+    "data_cleaned/runs/0a65d4ebda2b4109a9e145bc222e8a9a/申请-15a22b088905-1_cleaned.csv": "0dca6efb74bdbf4a37684c9d9e91efae3d58def06d6cb028734c4cf5c8cd6732",
+    "figure_index.json": "aa8ae6feecfb7ae2d25d9cd2b840304186cce46d130a7bb226a8c6f8958dd9b5",
+    "input_manifest.json": "16de4f7cb64bd5ca795aa9b5b80b93a1413a5f1e6d5e87532bba878597145f35",
+    "plan/data_plan.json": "71a731a6f24a130a2c7c20cbe4761f323e3e9a713857a2f3194c8298429f6688",
+    "plan/model_route.json": "dfac71fb665eaac499d9a1d56a6cf2f546783c0446c07f0eecca8ec5ee3fcae3",
+    "plan/rubric_alignment.json": "e6cd70bae04323e356035d899337a46b40f235104964398fa4123e023351a642",
+    "plan/scoring_strategy.md": "c5427269f5376c4671d1715c28fa0ebf2c7d3a03b8527432249e051ce90d962c",
+    "plan/visualization_plan.json": "7ad1236d38e42d17489884c1335fcab57d970e18ee3a4313a95ccccb601d0140",
+    "preflight_report.json": "48fc5a876159507a0d7c5348ccd597e2c1b74fa83f892f3cb87505fd97aa9014",
+    "qa/check.json": "11302242e8e21c0af35a428b93c2fbe6063f30a549d6e605ed4af1fd1d4a33d3",
+    "qa/workflow_guard_report.json": "1c48c291c212c2807c9d2877ecd53ab276df711b5a07af7c180f8938ef15da73",
+    "qa/workflow_guard_report.md": "56fae03a35d93d6246df3836891e22ec790311bda8f2e4d9c502982af64c3983",
+    "result.json": "a1b4bcd0a210759eb6b01c6bff2c4dc83995605e69f1b2ac204823e1e3aef8b4",
+    "step1/A_题意对齐.md": "16964d7dc20913ac47dbeb41333c8d8500d4027831c04660d832bef65293d043",
+    "step1/B_论文大纲.md": "e26c77c04ca282d2df88c24444c7403960178d49b4b529a9a14c033061dd94a7",
+    "step1/C_评分点对齐表.md": "5d39c574dc4765de8f9f64070954420e6ab03151abb8120b8df9c9db3b1ba2da",
+    "step1/D_模型路线.json": "dbc645742bd8ad2a873899c9d8768483483fb47ea4f7da8ac78669d305533cc9",
+    "step1/problem_analysis.json": "5a3da06319adc3ddac21c40e11ce1b41769d8999ee9676b7a318e7a47dad7116"
+  },
+  "inputs": {
+    "提交样表.csv": "8744701fde63e7096ed545f0eb37d9b47ddd4af49d729ecd5dc0a815248a27ba",
+    "申请.csv": "c07831e20f71e3f34aa09a0e71eff98cff5bf75dfbcaec9bfe1ca124abc4175b",
+    "题面.md": "72406372a61f118ea925ae506510946c39182633e85455795a9481b282a73207"
+  },
+  "proof": {
+    "提交样表.csv": [
+      "input_manifest.json",
+      "qa/check.json"
+    ],
+    "申请.csv": [
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "qa/check.json",
+      "step1/problem_analysis.json"
+    ]
+  },
+  "result": "{\n  \"value\": 266,\n  \"choice\": \"BHJL\",\n  \"n\": 4\n}\n",
+  "seconds": 121.497,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "slots1",
+    "id": "26",
+    "prior": null,
+    "stage": "initial"
+  }
+}

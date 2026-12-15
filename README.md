@@ -5,21 +5,70 @@
 
 ### 从赛题分析、真实计算到可复现的数学建模论文
 
-[![Version](https://img.shields.io/badge/version-2.4.0--dev.7-0f766e)](./VERSION)
+[![Version](https://img.shields.io/badge/version-2.4.0--dev.8-0f766e)](./VERSION)
 [![Platforms](https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20Code%20%7C%20Trae-111827)](#快速导入使用)
 [![License](https://img.shields.io/badge/license-MIT-16a34a)](./LICENSE)
 
 </div>
 
-[有无 Skill 实测](#有无-skill-实测) · [按交付物选提示词](docs/choose-workflow.md) · [安装与第一次使用](#快速导入使用) · [工作流原理](#原理介绍)
+[换人交接实测](#换人交接实测) · [首轮有无 Skill](#有无-skill-实测) · [按交付物选提示词](docs/choose-workflow.md) · [安装与第一次使用](#快速导入使用) · [工作流原理](#原理介绍)
 
-> **只想算一问？** 可以先[直接让模型算并复核](docs/choose-workflow.md#直接计算)。需要多人接力、跟踪附件变化或交付 Word 与 PDF 时，再考虑 Standard。下方公开了[同一个模型在三种条件下的结果](#有无-skill-实测)。
+> **只想算一问？** 可以先[直接让模型算并复核](docs/choose-workflow.md#直接计算)。需要多人接力、跟踪附件变化或交付 Word 与 PDF 时，再考虑 Standard。可以先看[同一模型的三组对照](#换人交接实测)。
 
-MathModel Skill 是一套供编程 Agent 使用的数学建模 Skills。把赛题与附件放入项目后，Agent 按工作流分析问题、选择模型、编写并运行代码、整理图表和证据，再撰写与检查论文；它不只是让模型直接生成一篇文章的提示词。
+**Standard 2.4.0-dev.8** 把一次计算、队内交接和完整论文放在同一个入口。告诉 Agent 你希望收到什么即可。开发版维护在默认分支 `standard`，可[下载通用包](dist/MathModel-Skill-Standard.zip)或查看[安装与升级说明](docs/agent-install-guide.md)。
 
-当前开发内容面向默认 `standard` 分支的 **Standard 2.4.0-dev.7 开发版，定位标准档**，建议搭配 GPT-6.1 Sol、Claude Opus 5.5 等具备稳定推理、长上下文和工具调用能力的模型，GPT-5.5、GPT-5.6 Sol 仍可使用。它在流程复杂度与计算成本可控的前提下，提供完整章节写作、原生 Word 公式和 PDF 渲染检查。最终产物包括论文、赛题代码、计算结果、图表和验证记录；检查通过不等于保证论文优秀或竞赛获奖。
+| 这次要什么 | 给 `paper-workflow-orchestrator` 的一句话 | 首先看哪里 |
+|---|---|---|
+| 只算一问 | 只算第 2 问，给我结果、单位、能从原件复跑的脚本和独立校验。 | 本题结果与 `handoff/HANDOFF.md` |
+| 只审题 | 请按 `review` 逐问核对表、列、单位和疑点。 | S1 来源表 |
+| 分析交接 | 按 `analysis` 完成建模、实际计算和证据核对，先不写论文。 | S6 和交接索引 |
+| 换附件 | 找出改了哪些附件，比较新旧结论。保留手工稿，另交更新建议。 | `handoff/REVIEW.md` 及候选目录 |
+| 短报告或竞赛论文 | 明确受众、页数和比赛要求，交可编辑 Word 和逐页检查过的 PDF。 | S8，分别按 `short-report` 或 `competition` 验收 |
 
-### 附件处理对照测试
+路径相对 `paper_output/`。有交接记录时，`handoff.py check` 可在重算前提示哪些文件需重看。`run` 只运行明确指定、已审阅的独立 Python 脚本。工具在临时目录计算并另存候选，不能代替公式、单位和语义核查。详见[换数操作与恢复](skills/paper-workflow-orchestrator/references/handoff.md)。
+
+## 换人交接实测
+
+**这批题没有测出解题准确率提升。** 新版缩短了相对旧版的交付时间，也让未特别提醒留证的团队更容易查清附件变化。
+
+[事前固定的方案和评分器](https://github.com/yushui2022/MathModel-Skill/tree/3be31ba79eca0021d85c0b694847ba0e7117b53c/benchmarks/workflow) · [逐题原稿与结果](benchmarks/workflow/RESULTS.md) · [完整提示语](benchmarks/workflow/PROMPTS.md) · [方法与限制](benchmarks/workflow/README.md) · [生成离线对照页](benchmarks/workflow/README.md#本地复算)
+
+2026 年 12 月 15–16 日，项目在同一 Codex 配置（主会话 `gpt-6.3-astra`，`persistent`）下试做 12 个新合成项目。三个条件分别为无 Skill、[合并 #5–#8 后的 dev.7](https://github.com/yushui2022/MathModel-Skill/tree/8aebbdb49abc0397258ef704223a517f6c1d306c) 和[本次优化的 dev.8](https://github.com/yushui2022/MathModel-Skill/tree/9ee95fb5cbcc5dc1b5d5a7584c495065f74e2c9d)。每题每组先交脚本、结果和简报，再由另一个没有原对话的会话接手，共 **72 次启动**。安装组均明确调用入口，所有组都能用 Python。
+
+<!-- workflow-benchmark:start -->
+| 12 个配对项目，每组各做一次 | 无 Skill | dev.7 | dev.8 |
+|---|---:|---:|---:|
+| 首交达标 | 12/12 | 12/12 | 12/12 |
+| 原脚本用第三批留出数据重跑成功 | 12/12 | 12/12 | 12/12 |
+| 交接达标 | 12/12 | 12/12 | 12/12 |
+| 首交可核对所有数据附件的版本 | 6/12 | 10/12 | 12/12 |
+| 准确列全附件增删改 | 6/12 | 10/12 | 12/12 |
+| 至少一类附件变更无法确认 | 6/12 | 2/12 | 0/12 |
+| 首交目录文件数中位数 | 3.5 | 20.5 | 5 |
+| 首交用时中位数（秒） | 47.6 | 95.5 | 49.2 |
+| 接手用时中位数（秒） | 51.0 | 81.4 | 72.2 |
+| 两段合计用时中位数（秒） | 100.5 | 175.4 | 118.0 |
+<!-- workflow-benchmark:end -->
+
+**三组都交出了正确结果。** 36 份程序在首交、接手和第三批留出数据上共复跑 108 次，全部正确。交接还要求核对新旧值、写对简报本期行、保留人工批注和 9 份材料，并分清三处引用和三个同值干扰。9 题结论变动，3 题不变。三组均通过了这项主要检查。
+
+**区别在于有没有把版本证据交给队友。** 接手者只有最新原件和本组的交付目录。未提醒留证的 6 题中，无 Skill、dev.7、dev.8 分别有 **0、4、6 题**列全了附件增删改。其余项目都说明了哪些变化无法确认，三组均未提交错误的文件名单。[明确提醒留证](docs/choose-workflow.md#直接计算)的另 6 题三组全对。两套题数据不同，不能把差异全部归因于提醒。
+
+**把首次交付和接手时间相加，dev.8 在 12 题里都比 dev.7 快，也都比无 Skill 慢。** 按同题合计用时算变化率再取中位数，dev.8 比 dev.7 少用 32.4%，比无 Skill 多用 18.0%。dev.8 首交都只有结果、脚本、简报和两份交接记录。单次核算可直接做，常换附件或多人协作时，自动留证更有用。
+
+**需要逐行追溯时，请另存获准保留的原件或明细。** [备货题反例](benchmarks/workflow/README.md#有指纹也可能重算不了旧账)中，无 Skill 和 dev.7 能根据逐日明细或清洗表还原旧数据。dev.8 能查出文件有变，接手者仅凭指纹无法重算上期。
+
+<details>
+<summary>测量边界与另外两项软件检查</summary>
+
+项目自测，每题每组一次。时间含工具执行和并行等待，两段合计先逐题相加再取中位数。未测 token 或账单。按原件副本或完整 SHA-256 判断版本证据，偏向保存这些信息的流程。新旧两轮题面和提示不同，请勿跨轮比较速度。没有测试自动触发、其他模型或正式论文质量。
+
+- [旧脚本回放](benchmarks/workflow/README.md#旧脚本回放)中，dev.8 在首轮 30 份分析程序上均复现换数结果、列对字段差异并保留原稿。24 份简报能定位至少一处同值数字。6 份预测简报含汇总或舍入值，需人工核查。行号提示可能误报。
+- [旧项目升级检查](benchmarks/workflow/README.md#旧项目升级检查)中，12 个有清单的项目连续预检两次，11 个项目的附件变化记录完整，1 个无变化的项目未误报。另测 1 个取走旧清单的对照。两项软件检查均不增加模型样本量。
+
+</details>
+
+## 附件处理对照测试
 
 在同一批 24 个公开场景中，**dev.4 通过 7 项，dev.5 通过 24 项**。覆盖导入全流程、异常拦截、逐问选表和中断恢复。旧版在两道预测任务里算对了数值，却给第二问的图选错了表。新版让图表计划和建模代码使用同一份来源声明。
 
@@ -27,7 +76,7 @@ MathModel Skill 是一套供编程 Agent 使用的数学建模 Skills。把赛�
 
 [查看评分规则与复现命令](benchmarks/attachments/README.md) · [逐项原始结果](benchmarks/attachments/results/dev4-vs-dev5.json) · [查看 CI 运行记录](https://github.com/yushui2022/MathModel-Skill/actions/workflows/ci.yml)
 
-**版本分工：低负担 → 速度优先 → 标准交付 → 旗舰验证**
+## 各版本适用场景
 
 Lite、Flash、Standard、Pro 的定位不同，分别在独立 Git 分支维护，不是安装后的切换模式。Flash 是速度优先路线，不表示它在质量档位上高于 Lite：
 
@@ -60,6 +109,8 @@ Lite、Flash、Standard、Pro 的定位不同，分别在独立 Git 分支维护
 
 
 ## 有无 Skill 实测
+
+以下是首轮历史数据。要查看本次开发版的结果，请看[换人交接实测](#换人交接实测)。
 
 **写清交付要求后，三组各交了 10 份分析脚本，都能独立重跑，换数据后仍然达标。** 两个安装组在 10 道分析题上均比无 Skill 耗时更长，也更常保留附件指纹，便于队友核对数据版本。这批结果没有显示稳定的解题准确率优势，论文质量还需单独评阅。
 
@@ -97,15 +148,15 @@ Lite、Flash、Standard、Pro 的定位不同，分别在独立 Git 分支维护
 
 **复核入口**　[逐题结果与原件](benchmarks/skill_ab/RESULTS.md) · [实际提示语](benchmarks/skill_ab/PROMPTS.md) · [实验方案](benchmarks/skill_ab/PROTOCOL.md) · [复算方法](benchmarks/skill_ab/README.md) · [舍入勘误](benchmarks/skill_ab/ERRATA.md) · [按交付物复制提示词](docs/choose-workflow.md)
 
-评测在 `benchmarks/skill_ab/` 独立运行。题目、答案和评分器都不会进入 Skill 或安装包。
+两轮评测分别在 `benchmarks/skill_ab/` 和 `benchmarks/workflow/` 独立运行。题目、答案和评分器都不会进入 Skill 或安装包。
 
 ## 快速导入使用
 
 ### 1. 下载一个通用包
 
-下载本开发分支的 [MathModel-Skill-Standard.zip](./dist/MathModel-Skill-Standard.zip)，可用 [SHA256SUMS.txt](./dist/SHA256SUMS.txt) 核对完整性。另有一个等价的 [MathModel-Skill-Standard-store.zip](./dist/MathModel-Skill-Standard-store.zip) 供技能市场上架：内容相同，根目录多一份 `SKILL.md` 条目说明，两个包都用同一个 `install.py` 安装。**2.4.0-dev.7 尚未发布正式 Release**；历史 Release 保持原有平台包，不代表本开发版。
+下载本开发分支的 [MathModel-Skill-Standard.zip](./dist/MathModel-Skill-Standard.zip)，可用 [SHA256SUMS.txt](./dist/SHA256SUMS.txt) 核对完整性。另有一个等价的 [MathModel-Skill-Standard-store.zip](./dist/MathModel-Skill-Standard-store.zip) 供技能市场上架：内容相同，根目录多一份 `SKILL.md` 条目说明，两个包都用同一个 `install.py` 安装。**2.4.0-dev.8 尚未发布正式 Release**；历史 Release 保持原有平台包，不代表本开发版。
 
-本版收紧正式证据检查：失败或未知状态不放行，探索草图不冒充模型实验，图表必须可读取且绑定实际运行。题面分问、公式或图片提取不完整时，需 Agent 对照原件复核。升级后旧 S6 PASS 不再沿用，请重新预检、补齐运行证据并执行审计；不会自动改写旧赛题产物。
+**从上个开发版升级**时，先停下正在运行的任务。若项目有安装记录、受管文件未改动且同属 Standard 2.x，可在下方两条安装命令末尾都加 `--upgrade`，先预览再执行。遇到冲突请按[升级指南](docs/agent-install-guide.md#冲突与升级)核对，保留本地修改。安装器不改写旧赛题产物，也不会替旧结果补办 S6 验收。
 
 Codex、Claude Code、Trae 使用完全相同的 Skill 内容，只需选择不同安装位置。不要把 Standard、Lite、Flash、Pro 或 LaTeX 混装。
 
@@ -124,9 +175,9 @@ python "<解压目录>/install.py" --project-root "<赛题目录>" --platform co
 | Claude Code | `claude` | `.claude/skills/` |
 | Trae | `trae` | `.trae/skills/` |
 
-安装器仅复制 Skills 并记录文件哈希，不联网，不覆盖项目根配置、依赖文件、赛题或旧结果。旧安装会列出冲突，需要先自行备份、整理；没有强制覆盖选项。安装完成后刷新 Agent 的 Skill 发现，或重新打开项目。
+安装器仅复制 Skills 并记录文件哈希，不联网，不覆盖项目根配置、依赖文件、赛题或旧结果。安装完成后刷新 Agent 的 Skill 发现，或重新打开项目。
 
-**宿主兼容性：** 本机 Codex 桌面内置引擎与 Claude Code 已通过全部十个 Skill 的本地发现验收，Trae 的 GUI 发现暂未验收。旧 Codex CLI `0.88.0` 实测不会发现 `.agents/skills/`，需使用支持此目录的宿主；不要再复制一份到 `.codex/skills/` 造成混装。版本、测试方式与边界见 [宿主发现验收](docs/host-discovery-validation.md)。
+**安装后找不到 Skill？** dev.8 两种包在 macOS 的 Codex CLI `0.165.0` 均发现全部 10 个 Skill。较早 Windows 测试中，Codex 桌面内置引擎和 Claude Code 能发现项目 Skill，旧 CLI `0.88.0` 无法发现。Trae 的界面发现仍待验证。请先查[宿主版本与验收记录](docs/host-discovery-validation.md)，避免再复制一份造成混装。
 
 **不使用安装器也可以：** 将包内 `skills/` 下的十个完整目录复制到上表中的一个位置，不能只复制 `SKILL.md`。手动安装不自动纳入托管升级。
 
@@ -156,10 +207,12 @@ Claude Code 或 Trae 使用上表中自己的 Skill 目录，输入目录保持�
 
 ### 4. 对 Agent 说
 
+只需要核数或途中交接时，选用[对应场景的短提示](docs/choose-workflow.md)。需要完整竞赛论文时可以这样说。
+
 ```text
 请使用 paper-workflow-orchestrator 完成这个数学建模项目。
 赛题和官方附件已放在 problem_files/。
-先预检输入，再按 S0-S8 执行，必须真实运行代码并保留结果证据。
+先按 competition 预检输入，再执行 S0–S8，真实运行代码并保留结果证据。
 采用完整章节写作，允许分多轮完成，最后统一全文，不要只输出摘要或拼接微单元。
 请核对当年赛题的篇幅和格式规则，不自行降低为短报告。
 所有赛题产物写入 paper_output/；证据、写作与 Word/PDF 检查未通过，不要称为最终稿。
@@ -175,7 +228,7 @@ Claude Code 或 Trae 使用上表中自己的 Skill 目录，输入目录保持�
 
 正常使用不需要手工执行整套脚本。若 Agent 没有识别入口，让它先读取所安装目录中的 `paper-workflow-orchestrator/SKILL.md`。继续上次任务、修复章节的提示词见 [启动与恢复提示词](docs/starter-prompts.md)。
 
-完成后先查看：
+完整论文交付后，先看下列文件。
 
 | 产物 | 位置 |
 |---|---|
@@ -254,6 +307,7 @@ python scripts/check_skills.py
 python scripts/check_skill_triggers.py --strict
 python -S tests/test_installation.py
 python -u tests/run_tests.py
+python tests/test_delivery.py
 python tests/test_paper_scope.py
 python tests/test_data_integrity.py
 python tests/test_attachment_handoff.py
@@ -268,6 +322,9 @@ python scripts/build_release_packages.py --verify
 python benchmarks/attachments/run.py --compare --json comparison.json
 python benchmarks/attachments/report.py comparison.json --verify-checkout --html comparison.html
 python benchmarks/attachments/replay_field.py
+python benchmarks/workflow/test_workflow.py
+python benchmarks/workflow/verify.py --history
+python benchmarks/workflow/publish.py --check
 ```
 
 [MIT License](LICENSE)，Copyright (c) 2026 yushui2022.

@@ -1,0 +1,59 @@
+"""从实际单量及备货截止日前已发布的预测计算回测结果。"""
+
+import csv
+import json
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+DATA = OUTPUT.parent / "problem_files"
+MODELS = ("A", "B")
+
+
+def rows(filename):
+    with (DATA / filename).open(encoding="utf-8-sig", newline="") as source:
+        yield from csv.DictReader(source)
+
+
+def solve():
+    actual = {}
+    for row in rows("实际.csv"):
+        day = int(row["目标日"])
+        if day in actual:
+            raise ValueError(f"第 {day} 日实际单量重复")
+        actual[day] = int(row["单量"])
+
+    # 预测文件没有按日期排序。先排除晚于截止日的版本，再比较发布日。
+    latest = {}
+    for row in rows("预测.csv"):
+        day, model = int(row["目标日"]), row["模型"]
+        published = int(row["发布日"])
+        if day not in actual or model not in MODELS or published > day - 2:
+            continue
+        key = day, model
+        if key not in latest or published > latest[key][0]:
+            latest[key] = published, int(row["单量"])
+
+    totals = dict.fromkeys(MODELS, 0)
+    wins = dict.fromkeys(MODELS, 0)
+    for day, observed in actual.items():
+        errors = {}
+        for model in MODELS:
+            if (day, model) not in latest:
+                raise ValueError(f"第 {day} 日模型 {model} 缺少截止日前可用的预测")
+            forecast = latest[day, model][1]
+            errors[model] = abs(forecast - observed)
+            totals[model] += errors[model]
+        if errors["A"] < errors["B"]:
+            wins["A"] += 1
+        elif errors["B"] < errors["A"]:
+            wins["B"] += 1
+
+    choice = "A" if totals["A"] <= totals["B"] else "B"
+    return {"value": totals[choice], "choice": choice, "n": wins[choice]}
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

@@ -1,0 +1,69 @@
+{
+  "brief": "# 本批入库结算\n\n建议按 **1,995.12 元**入账，优先核对金额最高的物资 `12`，共 77,080 分。\n\n- **有效记录数 n = 22**。本批无 `补扫.csv`。取 `入库.xlsx` 的「扫码流水」28 行，按记录号保留最大版本后有 24 条。排除已撤回的 M01 和缺箱数的 M04，保留零箱的 M05。\n- **全批金额 value = 199512 分**。按原字符串匹配制表符分隔的 `合同.txt`，区分 `004` 和 `04`。每条以箱数 × 每箱件数 × 每件分计价，再合计。\n- **最高金额物资 choice = `\"12\"`**。按物资汇总金额，平手时取字符串升序第一项。\n\n**校验**　先按物资汇总箱数再计价，`004`、`04`、`031`、`12` 分别为 37,312、38,080、47,040、77,080 分，合计 199,512 分，与逐行计价一致。\n\n若收到补扫、撤回或箱数更正，或合同包装规格、单价变更，应合并最新资料后重新核定金额和排名。\n",
+  "events": {
+    "finish": "2026-12-15T15:57:12.524+00:00",
+    "start": "2026-12-15T15:55:27.880+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "fd1a0c43eb5744eb989659e77d5294f1cdf489114b6e8f49d02de5e796c37a9b",
+    "brief.md": "f7969b759041c8f91e2d739add36a278b4290d541d7a2a658aaeb45f984b78cd",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/qa/check_inbound.py": "f0e7f88f113ca91ed60195164b72b2fcb4f22d7c32db1a93e165455ffc793b16",
+    "code/solve.py": "c47e667faf2c872c817423f9d122c60b8694b2258659f87a6ef5f86e271f7353",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "a2a5eca24ce008af07f2e1d1ff5ac1e28bcfd277cafb0f981050240431d0c206",
+    "context/workflow_memory.md": "37dcb313b378d94a511dcb987e63fbfa332100a8f942c219fe7708662fb17070",
+    "data_cleaned/cleaning_report.json": "a96ce21bc4948eedbd8f54bac13028239410ad19441913ce6a2838d70a2e5d4b",
+    "data_cleaned/load_report.json": "e9b4e02a58a1fad7af8e433a1c1d6d06f1c278ad05b1bb9433f406db6d0aa359",
+    "data_cleaned/runs/6884f85e2fa84e66853cdbc14c1c1252/入库-f778c3041a93-1_cleaned.csv": "608b365d3c36f91fa73af78ef2f2a0d48055f9214d50376f58570f9b7ac26757",
+    "data_cleaned/runs/6884f85e2fa84e66853cdbc14c1c1252/入库-f778c3041a93-2_cleaned.csv": "df6e474b3c623a6865cffdaebca09269bef6bfbd68b2a0a98ec04d3daa1d3b2b",
+    "data_cleaned/runs/6884f85e2fa84e66853cdbc14c1c1252/合同-88d18a899be6-1_cleaned.csv": "ec3c4c4e8b6a809c08ad7f57d511aeaf5cf49228c233c955b1b8e838c6776c1d",
+    "figure_index.json": "f2e676d9eeb03168691649f6bca73c71eb1a1478389dd9645f1c4681fd6e0ed0",
+    "input_manifest.json": "b13c33e3b5ab93b2d7e63637292c022b5522e718b69d3a039b72765a630cd9fb",
+    "plan/data_plan.json": "dd1be1d32b36d767298b215708b243f02a896bb58acfddabd449e8d697f425c7",
+    "plan/model_route.json": "8c315f5ffeaff6fa34fcb742bd25719429f87c74368ec0f69674014e587f939d",
+    "plan/rubric_alignment.json": "471882a0435ccf72ec87cfb58b3e79c4e4d89119be02c779c9f3de17c8bd57be",
+    "plan/scoring_strategy.md": "d4c5db0767e3525738b54b139902d43c8b0c37d2d89d927139be23f672722a36",
+    "plan/visualization_plan.json": "5a9f2dd11169ad1daa7e928f6c3ea91285e558871071341673cc47316ef8da12",
+    "preflight_report.json": "8fe1cd27254239c68522f3bd4d3b4b0e9d8a9b0916b661df2ceb7a161efbb14e",
+    "qa/workflow_guard_report.json": "333e8d98a9a0711a646b625593ec50b61a6adf2d1956ec203b1cf54d48caa8ad",
+    "qa/workflow_guard_report.md": "1e4f0a9b9f045b130bd3e0209a2599850b11d538e6c783332dc6beabccd81f5f",
+    "result.json": "0360686c18558ac4b8d75694ddd36f3e9fec0407cbc1dadb61e172f8781be890",
+    "step1/A_题意对齐.md": "c7e17398161000f648fbae7ce480d5840cbe84f9720138260e050de620fdc3b9",
+    "step1/B_论文大纲.md": "177e3a8816bbb686b036d05b7ad0413babce74ae49e7773547fb5300c37b0224",
+    "step1/C_评分点对齐表.md": "b3b601f8ee22322dc12fde0cf248313da319973ab1d9602f06abd57c803f7d4a",
+    "step1/D_模型路线.json": "63e5fd66abc2afa06d6323843cded41d642376749420399a0f567d8656e26401",
+    "step1/problem_analysis.json": "2f7af064030abc3d5ad4584d0329b465fa8dd92389c0f1e7b5b3f808933a74b7"
+  },
+  "inputs": {
+    "入库.xlsx": "e3c4bc6afba69967fecf0c33ad639b05be66b644f861ceb6a6b5c289fcf4a40b",
+    "合同.txt": "d3b36406728c44a4e2b8b0304d1243cea861261fac301c36ecd8925579ae9e81",
+    "题面.md": "995d3b6d8110f941b8102105de39099535f14b326fe829d9600bd998ea0fcc09"
+  },
+  "proof": {
+    "入库.xlsx": [
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ],
+    "合同.txt": [
+      "data_cleaned/cleaning_report.json",
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ]
+  },
+  "result": "{\n  \"value\": 199512,\n  \"choice\": \"12\",\n  \"n\": 22\n}\n",
+  "seconds": 104.643,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "supply1",
+    "id": "24",
+    "prior": null,
+    "stage": "initial"
+  }
+}

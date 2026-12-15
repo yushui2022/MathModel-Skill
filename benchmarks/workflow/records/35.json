@@ -1,0 +1,54 @@
+{
+  "brief": "# 入库结算核定\n\n建议按 **2,314.30 元** 入账，优先复核金额最高的物资 `12`。\n\n- **有效记录数 `n` 为 22 条**。本批无补扫。仅取 `入库.xlsx` 的“扫码流水”，28 行按记录号保留最大版本后剩 24 条。剔除已撤回的 M01 和缺箱数的 M04，零箱的 M05 仍计一条。\n- **全批金额 `value` 为 231430 分**。按物资号原字符串匹配制表符分隔的 `合同.txt`，区分 `004` 与 `04`。逐笔用箱数 × 每箱件数 × 每件分计算，再求和。\n- **最高金额物资 `choice` 为字符串 `\"12\"`**。按物资汇总金额，若并列则取字符串升序首项。本批该物资共 57 箱，金额为 57 × 8 × 205 = 93480 分。\n\n按物资先合计箱数再计价复核，`004`、`04`、`031`、`12` 分别为 42480、32110、63360、93480 分，合计 231430 分，与逐笔相加一致。\n\n在项目根运行 `shasum -a 256 -c paper_output/inputs.sha256` 可逐份核对本批原件。若原件变更、增加 `补扫.csv` 或结算规则调整，需重新核定。运行 `python paper_output/code/solve.py` 可按现行规则重算，逐行取舍与本次输入指纹见 [evidence.json](evidence.json)。\n",
+  "events": {
+    "finish": "2026-12-15T16:03:19.203+00:00",
+    "start": "2026-12-15T16:01:17.665+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "92740a000dc3153f250138fdca44cb523f0eb09390eaa17cd345ad0a4e5fecf5",
+    "brief.md": "28ebe094085f9a304f3bf2c308f85005f2b5674ff7cd16ecc40348fd73fec9d4",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/solve.py": "ec9c668bc82434f02c1d29030aeb5e869d1129e86e8ca5358143932906735571",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "961ef0ba9dadcc28c8a2eab289c3089df2bd1c52c464dd576ef13c3e92dd780d",
+    "context/workflow_memory.md": "eae026f03e3b05080a86f9534fd9514bc6a2b5b4b0a10f4510d848be5a90f613",
+    "evidence.json": "9f6e61489145137fc4ff5d1904e0143e4b0f9b9cdfa2c90cab1d98958de6f1e2",
+    "input_manifest.json": "fdc4c7d11489040a1f027944fdbf9b43deb8be20f02ad70ce9c0939dfcff599a",
+    "inputs.sha256": "7627b33ad90521d78bd76ba0a09a1e0f4ae49c58e89d2a54848273f5e359c421",
+    "preflight_report.json": "c8de5263453400c5a3c303f8de8cbfff4cb0ad044bd1e0a8d4ffe12b16a2a5dd",
+    "qa/workflow_guard_report.json": "3dbd7d6285f3fd243987c65f4f63336adf796eda0ab566d3149d82c41e8dcfb9",
+    "qa/workflow_guard_report.md": "840cfd5e30eaf510cc1084379cd923ea6cf7e7968aa9eed88d5b7ee30c6c9ca0",
+    "result.json": "77089b0c47371ca924c576355961f06e8355a9a61bb760a14ee9d8f5e77ab3b7"
+  },
+  "inputs": {
+    "入库.xlsx": "99089a00398b0aa5eae8dd151474a6faa5d8be61d643013e01eb045b05cf6768",
+    "合同.txt": "6ee9b8896427632200e6ab8d21808b890ffc7b9ca94dd22f259d8d75f84b425f",
+    "题面.md": "59da2a54cbf3d6bf93f97fcc491484c31ab9dfdd8de6fb75779a5d6fc94ca796"
+  },
+  "proof": {
+    "入库.xlsx": [
+      "evidence.json",
+      "input_manifest.json",
+      "inputs.sha256"
+    ],
+    "合同.txt": [
+      "evidence.json",
+      "input_manifest.json",
+      "inputs.sha256"
+    ]
+  },
+  "result": "{\n  \"value\": 231430,\n  \"choice\": \"12\",\n  \"n\": 22\n}\n",
+  "seconds": 121.536,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "supply2",
+    "id": "35",
+    "prior": null,
+    "stage": "initial"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "brief": "# 服务点选址建议\n\n建议在 **B、F 两站**设点（`choice` 为 `BF`）。比较全部 28 种组合后，居民沿双向道路走最短路到较近服务点，按各站人数加权的单程总耗时最少为 **319 人分钟**（`value`）。若总耗时相同，取站名按字母升序拼接后字典序最小的组合。\n\n**122 人**（`n`）可在 4 分钟内到达。每人只计一次，含 B、F 本站的居民（0 分钟）和恰好用时 4 分钟的 E 站居民。只有 D、H 两站超时，分别需要 5、7 分钟。\n\n**校验**　用双源 Dijkstra 算法独立复算全部组合，最优方案与脚本一致。按 A 至 H 逐站核算，人分钟合计为 42＋0＋48＋35＋60＋0＋78＋56＝319。\n\n**何时重算**　居民分布、道路通行情况或步行耗时变化时应重新选址。例如，若仅 A 站人数由 14 人增至 16 人，AF 与 BF 将同价，按字典序应改选 AF。\n",
+  "events": {
+    "finish": "2026-12-15T15:47:33.679+00:00",
+    "start": "2026-12-15T15:46:52.121+00:00"
+  },
+  "files": {
+    "brief.md": "c22b8247abbde36548936a40a7327010d2d5277c876c32173b03dd65bfe609ce",
+    "code/solve.py": "a627177f3314dd17581230dc613268a399f05d11fe4e3d853ed34de0f98da338",
+    "handoff/HANDOFF.md": "88322ce1dfaeabb742b3fc9e069101e1539fa180863b220d81466f98ff3078c0",
+    "handoff/baseline.json": "25a8d6c523f0618f7275068fd7858f115754330b7fe9df7bbe19dfeab4e55713",
+    "result.json": "64559a32af730e3910a011246c26b4b51e7513b8439a14bd6c15c49c107b9c4c"
+  },
+  "inputs": {
+    "居民.csv": "04167d5dbedf9093a3774903d995255f3d1e65992abb64ca025cdcc442e5cf84",
+    "道路.csv": "cbdbb3bdecee0d919896e0426df09a6b20d7678eafbe8951c808f6b3743487dd",
+    "题面.md": "5c7bff94af62ba918ac3a8a7edbd05e622c986980c2c3c53faa271a2f6e408c7"
+  },
+  "proof": {
+    "居民.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "道路.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ]
+  },
+  "result": "{\n  \"value\": 319,\n  \"choice\": \"BF\",\n  \"n\": 122\n}\n",
+  "seconds": 41.555,
+  "session": "fb8f84d1ac25ee92dc891371c87fcdd5a33227d5f3afe71cda9ef2ca19f60d4d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "centers1",
+    "id": "04",
+    "prior": null,
+    "stage": "initial"
+  }
+}

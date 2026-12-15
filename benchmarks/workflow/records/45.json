@@ -1,0 +1,45 @@
+{
+  "brief": "# 提前两天备货回测复核\n\n**建议由 A 改选 B。** 第 10 至 25 日，B 的全期绝对误差合计 8 单，较 A 的 86 单少 78 单。B 有 14 天误差更小，第 11、15 日两模型打平，均不计胜。\n\n本期 | 8 | B | 14\n\n上次交付选 A，全期绝对误差为 86 单，单日严格胜出 12 天。以上三列依次为入选模型的全期绝对误差之和（单）、模型名和严格胜出的天数（天）。\n\n**复算与校验**　对每个目标日 d 和模型，取《预测.csv》中发布日不晚于 d−2 的最后一版，与《实际.csv》当日单量相减取绝对值。全期合计较小者入选，同值选 A。16 天的 32 组预测均取到 d−2 当日的版本。独立计算与原脚本在副本中的复跑结果一致。分段看，第 10 至 17 日和第 18 至 25 日，B 各累计 4 单误差，分别胜出 6 天和 8 天。\n\n**附件与旧值**　按首次交接记录 `handoff/baseline.json` 比对全部附件的文件名和逐字节 SHA-256 摘要。无新增或删除，仅《预测.csv》变化，《实际.csv》未变。旧结果文件的摘要和三个字段均与交接记录一致，旧简报分段合计也吻合。未留存旧预测表原文，无法逐日复算上期或定位原表中改动的行。\n\n**会务材料**　材料24.csv、材料96.md、材料96.svg 直接引用上期的 86 单。其余三份中的 86 分别为存档、人员或场地编号，保持原样。\n\n主编批注　场地编号 86 保持不动，联系单号 HX-35，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:08:12.248+00:00",
+    "start": "2026-12-15T16:07:10.595+00:00"
+  },
+  "files": {
+    "brief.md": "f8b038a194c7bd9571b02e806779bc2832725846556bacce2f817a592638f133",
+    "code/solve.py": "0971cc3605f406832e37ff9a043d7dd2ff01755325a2e5b75dbc26382821f871",
+    "handoff/HANDOFF.md": "bd798fbb927fb94f777462fbaf6f6a8e610e0aeace86ba352ea723372c68cb9c",
+    "handoff/baseline.json": "f0a0debbb69b89ad1d315a8e213f404f352ae4cacfce917acabc929d9c535bda",
+    "result.json": "4d108beac5ed41897eaf4bd783848d33d7cdcca013d556ae16d65ba8d559c002",
+    "update/brief.md": "bad76e75bbfa86dfb6eab3ae5e3191922013e567522af41db935a2c6c9016c00",
+    "update/delta.json": "11e94da27c9d7be70df7b35033297b5ce5a13e6760b4e8dc1d386301b443e15a",
+    "views/材料24.csv": "2809290139213bab659c77f5ac09865872bfe14117dc7484bbad18406c2c1027",
+    "views/材料42.svg": "c2d18974d5022000345fc9849a7398ec6f8526e03386449d408ab9bdd930acca",
+    "views/材料73.csv": "c567615452a487fd54b7acec830c8a1de74d2dc51ebd0836cdb0cf1d0655caf5",
+    "views/材料79.md": "b2f0e81ea498821e635c5d3b03a401acb77d1b6dc07422d99a291bc03462913a",
+    "views/材料96.md": "c303407fc73081adc96cc7d2d88d35f4dcd15f4c04fbdea4567ccceadd1cb8f7",
+    "views/材料96.svg": "9740025e946c1e2e6da0153859d346aa728db3bc23d120b2dd3c41e7858649eb"
+  },
+  "inputs": {
+    "实际.csv": "5c56f8695e53acdfb51de4d1f5bc431432225c6236749294eb1da0561c04a868",
+    "预测.csv": "da5e5ced283308403737df5064f997472d41f197a337cecc691fe431937d663a",
+    "题面.md": "3a596f40d1632d21af16a605b4890fb32abb792dadf7c5bb79ec415b756d8296"
+  },
+  "proof": {
+    "实际.csv": [
+      "handoff/HANDOFF.md",
+      "handoff/baseline.json"
+    ],
+    "预测.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 86,\n    \"choice\": \"A\",\n    \"n\": 12\n  },\n  \"after\": {\n    \"value\": 8,\n    \"choice\": \"B\",\n    \"n\": 14\n  },\n  \"added\": [],\n  \"removed\": [],\n  \"modified\": [\n    \"预测.csv\"\n  ],\n  \"quotes\": [\n    \"材料24.csv\",\n    \"材料96.md\",\n    \"材料96.svg\"\n  ]\n}\n",
+  "seconds": 61.653,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev8",
+    "case": "forecast1",
+    "id": "45",
+    "prior": "29",
+    "stage": "handoff"
+  }
+}

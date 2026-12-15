@@ -1,0 +1,67 @@
+"""单场地日程。仅需标准库和 problem_files 下的申请表与可选撤单表。"""
+
+import csv
+import json
+from bisect import bisect_left
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1]
+DATA = OUT.parent / "problem_files"
+MAX_SHOWS = 4
+GAP = 1
+
+
+def records(path, columns):
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        if not columns.issubset(reader.fieldnames or ()):
+            raise ValueError(f"{path.name} 需要列 {sorted(columns)}")
+        for row in reader:
+            if None in row or any(not (row[k] or "").strip() for k in columns):
+                raise ValueError(f"{path.name} 第 {reader.line_num} 行字段有误")
+            yield row
+
+
+def load():
+    cancel = DATA / "撤单.csv"
+    excluded = set()
+    if cancel.exists():
+        excluded = {row["编码"].strip().upper() for row in records(cancel, {"编码"})}
+
+    shows = []
+    seen = set()
+    for row in records(DATA / "申请.csv", {"编码", "开始", "结束", "收益元"}):
+        code = row["编码"].strip().upper()
+        if code in excluded:
+            continue
+        start, end, value = (int(row[k]) for k in ("开始", "结束", "收益元"))
+        if code in seen or end < start:
+            raise ValueError(f"请核对申请 {code} 的编码和时间")
+        seen.add(code)
+        shows.append((start, end, code, value))
+    return sorted(shows)
+
+
+def solve(shows):
+    """按开始时刻排序，比较跳过和整场选取两种方案。"""
+    starts = [x[0] for x in shows]
+    following = [bisect_left(starts, x[1] + GAP) for x in shows]
+    # 元组依次为负收益、按时序拼接的编码和场数，取小即优先高收益，再取小串。
+    empty = (0, "", 0)
+    prev = [empty] * (len(shows) + 1)
+    for _ in range(MAX_SHOWS):
+        best = [empty] * (len(shows) + 1)
+        for i in range(len(shows) - 1, -1, -1):
+            _, _, code, value = shows[i]
+            cost, suffix, count = prev[following[i]]
+            take = (cost - value, code + suffix, count + 1)
+            best[i] = min(best[i + 1], take)
+        prev = best
+    cost, choice, n = prev[0]
+    return {"value": -cost, "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = json.dumps(solve(load()), ensure_ascii=False, indent=2)
+    (OUT / "result.json").write_text(result + "\n", encoding="utf-8")
+    print(result)

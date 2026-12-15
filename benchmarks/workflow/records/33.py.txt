@@ -1,0 +1,66 @@
+"""从项目原件计算加权赞同率，输出 paper_output/result.json。"""
+
+import csv
+import json
+from fractions import Fraction
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+INPUT = OUTPUT.parent / "problem_files"
+
+
+def read_rows(path, fields):
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        reader = csv.DictReader(source)
+        if not set(fields).issubset(reader.fieldnames or ()):
+            raise ValueError(f"{path.name} 缺少必要字段")
+        for row in reader:
+            if any(not (row.get(field) or "").strip() for field in fields):
+                raise ValueError(f"{path.name} 第 {reader.line_num} 行有空值")
+            yield tuple(row[field].strip() for field in fields)
+
+
+def solve(folder):
+    files = [p for p in folder.glob("回收-*.csv") if p.is_file()]
+    if len(files) != 1:
+        raise ValueError(f"应有且仅有一份回收-*.csv，实际有 {len(files)} 份")
+
+    weights = {}
+    for group, percent in read_rows(folder / "客群.csv", ("组别", "权重百分数")):
+        weight = Fraction(percent) / 100
+        if group in weights or weight < 0:
+            raise ValueError(f"客群 {group} 重复或权重为负")
+        weights[group] = weight
+    if sum(weights.values()) != 1:
+        raise ValueError("客群权重之和应为 100%")
+
+    # 同一方案的同一客群若分批回收，先合并票数，再计算组内赞同率。
+    votes = {}
+    for name, group, valid, yes in read_rows(files[0], ("方案", "客群", "有效票", "赞同票")):
+        valid, yes = int(valid), int(yes)
+        if group not in weights or not 0 <= yes <= valid:
+            raise ValueError(f"{name} 的客群或票数有误，涉及 {group}")
+        groups = votes.setdefault(name, {})
+        old_valid, old_yes = groups.get(group, (0, 0))
+        groups[group] = old_valid + valid, old_yes + yes
+    if not votes:
+        raise ValueError("未找到回收数据")
+
+    rates = {}
+    for name, groups in votes.items():
+        if groups.keys() != weights.keys() or any(v == 0 for v, _ in groups.values()):
+            raise ValueError(f"{name} 有客群缺失或有效票为零")
+        rates[name] = sum(weights[g] * Fraction(y, v) for g, (v, y) in groups.items())
+
+    # 精确分数先排名。赞同率非负，加半后取整即四舍五入。
+    choice = min(rates, key=lambda name: (-rates[name], name))
+    value = int(rates[choice] * 10000 + Fraction(1, 2))
+    n = sum(valid for valid, _ in votes[choice].values())
+    return {"value": value, "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = solve(INPUT)
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

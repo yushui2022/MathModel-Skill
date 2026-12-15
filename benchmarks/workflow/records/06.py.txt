@@ -1,0 +1,54 @@
+"""从项目原始 CSV 计算两个服务点的最优选址。"""
+
+import csv
+import json
+from itertools import combinations
+from math import inf
+from pathlib import Path
+
+OUTPUT = Path(__file__).resolve().parents[1]
+DATA = OUTPUT.parent / "problem_files"
+
+
+def read_rows(filename):
+    with (DATA / filename).open(encoding="utf-8-sig", newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def solve():
+    people = {row["站"]: int(row["人数"]) for row in read_rows("居民.csv")}
+    sites = sorted(people)
+    dist = {u: {v: 0 if u == v else inf for v in sites} for u in sites}
+    for row in read_rows("道路.csv"):
+        u, v = row["起"], row["终"]
+        dist[u][v] = dist[v][u] = min(dist[u][v], int(row["分钟"]))
+
+    # Floyd–Warshall 算法，允许最短路线经过其他站。
+    for k in sites:
+        for u in sites:
+            for v in sites:
+                dist[u][v] = min(dist[u][v], dist[u][k] + dist[k][v])
+
+    def evaluate(a, b):
+        total = covered = 0
+        for s, count in people.items():
+            minutes = min(dist[s][a], dist[s][b])
+            total += count * minutes
+            if minutes <= 4:
+                covered += count
+        return total, a + b, covered
+
+    # 先按总人分钟排序，同价仅比较站名串。覆盖人数不参与选址。
+    value, choice, n = min(
+        (evaluate(a, b) for a, b in combinations(sites, 2)),
+        key=lambda item: (item[0], item[1]),
+    )
+    return {"value": value, "choice": choice, "n": n}
+
+
+if __name__ == "__main__":
+    result = solve()
+    (OUTPUT / "result.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )

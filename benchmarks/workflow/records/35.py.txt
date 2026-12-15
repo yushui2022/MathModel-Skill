@@ -1,0 +1,178 @@
+"""从项目根运行 python paper_output/code/solve.py。仅使用 Python 标准库。"""
+import csv
+import hashlib
+import io
+import json
+import posixpath
+import xml.etree.ElementTree as ET
+from collections import defaultdict
+from decimal import Decimal
+from pathlib import Path
+from zipfile import ZipFile
+
+OUT = Path(__file__).resolve().parents[1]
+ROOT = OUT.parent
+SHEET = '扫码流水'
+FIELDS = ('记录', '版本', '物资', '箱数', '状态')
+
+
+def xlsx_rows(data):
+    """按工作表名称及关系定位 XML。按列号读取，避免空箱数使后续列错位。"""
+    def string(node):
+        return ''.join(t.text or '' for t in node.iterfind('.//{*}t'))
+
+    with ZipFile(io.BytesIO(data)) as book:
+        sheets = ET.fromstring(book.read('xl/workbook.xml'))
+        sheet = sheets.find(f".//{{*}}sheet[@name='{SHEET}']")
+        if sheet is None:
+            raise ValueError(f'入库.xlsx 缺少工作表 {SHEET}')
+        rid = next(v for k, v in sheet.attrib.items() if k.endswith('}id'))
+        rels = ET.fromstring(book.read('xl/_rels/workbook.xml.rels'))
+        target = rels.find(f"{{*}}Relationship[@Id='{rid}']").get('Target')
+        path = posixpath.normpath(posixpath.join('xl', target)).lstrip('/')
+        tab = ET.fromstring(book.read(path))
+        strings = []
+        if 'xl/sharedStrings.xml' in book.namelist():
+            strings = [string(si) for si in ET.fromstring(book.read('xl/sharedStrings.xml'))]
+
+    headers = {}
+    for row in tab.iterfind('.//{*}sheetData/{*}row'):
+        fields = {}
+        for cell in row.iterfind('{*}c'):
+            col = cell.get('r').rstrip('0123456789')
+            kind = cell.get('t')
+            if kind == 'e' or cell.find('{*}f') is not None:
+                raise ValueError(f"请核对 {SHEET} 中的公式或错误单元格 {cell.get('r')}")
+            value = cell.findtext('{*}v', '')
+            if kind == 'inlineStr':
+                value = string(cell)
+            elif kind == 's':
+                value = strings[int(value)]
+            fields[col] = value
+        if not any(fields.values()):
+            continue
+        if not headers:
+            headers = {name: col for col, name in fields.items()}
+            if not set(FIELDS).issubset(headers):
+                raise ValueError(f'{SHEET} 表头不全')
+        else:
+            yield int(row.get('r')), {k: fields.get(headers[k], '') for k in FIELDS}
+
+
+def text_rows(raw, separator, required):
+    """文本编号直接保留，不做数值推断。"""
+    if raw.startswith((b'\xff\xfe', b'\xfe\xff')):
+        text = raw.decode('utf-16')
+    else:
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            text = raw.decode('gb18030')
+    reader = csv.DictReader(io.StringIO(text, newline=''), delimiter=separator)
+    if not set(required).issubset(reader.fieldnames or ()):
+        raise ValueError(f'表头应包含 {required}')
+    for row in reader:
+        if None in row or any(row[k] is None for k in required):
+            raise ValueError(f'文本表第 {reader.line_num} 行列数异常')
+        if any(row.values()):
+            yield reader.line_num, row
+
+
+def integer(value):
+    number = Decimal(value)
+    if not number.is_finite() or number != int(number):
+        raise ValueError(f'期望整数，读到 {value!r}')
+    return int(number)
+
+
+def settle(inputs):
+    price = {}
+    for line, row in text_rows(inputs['合同.txt'], '\t', ('物资', '每箱件数', '每件分')):
+        item = row['物资']
+        if not item or item in price:
+            raise ValueError(f'合同第 {line} 行物资号为空或重复')
+        price[item] = integer(row['每箱件数']), integer(row['每件分'])
+
+    groups = defaultdict(list)
+    streams = [('入库.xlsx', xlsx_rows(inputs['入库.xlsx']))]
+    if '补扫.csv' in inputs:
+        streams.append(('补扫.csv', text_rows(inputs['补扫.csv'], ',', FIELDS)))
+    for name, rows in streams:
+        for line, row in rows:
+            if not row['记录']:
+                raise ValueError(f'{name} 第 {line} 行没有记录号')
+            row['版本'] = integer(row['版本'])
+            groups[row['记录']].append(dict(row, 原件=name, 行号=line))
+
+    audit, totals = [], {}
+    n = value = 0
+    for key, rows in sorted(groups.items()):
+        version = max(r['版本'] for r in rows)
+        latest = [r for r in rows if r['版本'] == version]
+        if len({(r['物资'], r['箱数'], r['状态']) for r in latest}) > 1:
+            raise ValueError(f'{key} 的最高版本有冲突，请复核原件')
+        chosen = latest[0]
+        for r in rows:
+            if r is not chosen:
+                r['处理'] = '旧版本' if r['版本'] < version else '最高版本重复'
+            elif r['状态'].strip() == '撤回':
+                r['处理'] = '撤回'
+            elif not r['箱数'].strip():
+                r['处理'] = '缺箱数'
+            else:
+                item, boxes = r['物资'], integer(r['箱数'])
+                if item not in price:
+                    raise ValueError(f'{key} 的物资号 {item!r} 无合同匹配')
+                units, cents = price[item]
+                amount = boxes * units * cents
+                r.update(处理='计入', 金额分=amount)
+                n += 1
+                value += amount
+                group = totals.setdefault(item, dict(记录数=0, 箱数=0, 每箱件数=units, 每件分=cents))
+                group['记录数'] += 1
+                group['箱数'] += boxes
+            audit.append(r)
+    if not totals:
+        raise ValueError('没有有效记录，无法确定金额最高的物资号')
+    for group in totals.values():
+        group['金额分'] = group['箱数'] * group['每箱件数'] * group['每件分']
+    if sum(g['金额分'] for g in totals.values()) != value:
+        raise ArithmeticError('逐笔金额与分物资复算金额不一致')
+    choice = min(totals, key=lambda k: (-totals[k]['金额分'], k))
+    result = dict(value=value, choice=choice, n=n)
+    evidence = dict(工作表=SHEET, 合并行数=len(audit), 记录号数=len(groups),
+                    物资汇总=dict(sorted(totals.items())), 流水核对=audit)
+    return result, evidence
+
+
+def encode(obj):
+    return (json.dumps(obj, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def main():
+    source = ROOT / 'problem_files'
+    files = {name: (source / name).read_bytes() for name in ('入库.xlsx', '合同.txt')}
+    for name in ('补扫.csv', '题面.md'):
+        if (source / name).is_file():
+            files[name] = (source / name).read_bytes()
+    result, evidence = settle(files)
+    data = encode(result)
+    provenance = {
+        'inputs': [{'path': 'problem_files/' + k, 'bytes': len(v), 'sha256': digest(v)}
+                   for k, v in files.items()],
+        '补扫文件存在': '补扫.csv' in files,
+        'code_sha256': digest(Path(__file__).read_bytes()),
+        'result_sha256': digest(data),
+        'result': result,
+    }
+    (OUT / 'evidence.json').write_bytes(encode({**provenance, **evidence}))
+    (OUT / 'result.json').write_bytes(data)
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

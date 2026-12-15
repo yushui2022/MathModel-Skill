@@ -1,0 +1,40 @@
+{
+  "brief": "# 试用方案复核简报\n\n**建议继续试用 Y。** 上次与本期均为 7800 基点（78.00%），Y 的有效票总数均为 170 票。\n\n本期 | 7800 | Y | 170\n\n## 复算与校验\n\n上次简报列出的 Y 组内票数和权重可复算出 78.00% 和 170 票，与旧 result.json 一致。旧简报列出的 Z、X 赞同率均低于 Y。缺少上次原始附件，无法逐票核验当时的完整排名。\n\n本期将《回收-复核.csv》按方案和客群汇总，按《客群.csv》中新客、常客、回流的权重计算各组赞同票占有效票的加权平均。三组权重合计 100%。Y 的计算为\n\n20% × (31/80) + 50% × (44/50) + 30% × (35/40) = 78.00%，有效票为 80 + 50 + 40 = 170 票。\n\n按未舍入的赞同率从高到低排序，依次为 Y（78.00%）、Z（约 69.98%）、X（约 50.27%）。同分取字母最小者。仅对获选方案将赞同率乘 10000 后四舍五入至整数基点。权重或票数调整后须重新比较三案。\n\n## 附件与会务材料\n\n本项目未提供首次交付的完整附件清单、原件副本或逐文件摘要。旧程序要求读取客群.csv，回收文件则按“回收-*.csv”匹配，无法据此确定当时的回收文件名。结果相同也不能证明文件字节相同，因此新增、删除和修改均记为 null，改名情况也无法判定。\n\n逐件核对六份会务材料，材料33.md、材料47.svg、材料56.csv 直接引用了上轮加权赞同率 7800 基点。其余三处 7800 分别为人员、场地和图件存档编号，均不计入引用。\n\n主编批注　场地编号 7800 保持不动，联系单号 HX-42，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:19:06.196+00:00",
+    "start": "2026-12-15T16:18:28.961+00:00"
+  },
+  "files": {
+    "brief.md": "4c1fd2dff35202b5609daa5d240453ea2695948945c2a9e642d7401fe6a44f37",
+    "code/solve.py": "60323e6eabba2d7d9fa31bd6c269e92adce9a80fc4a2ab18fbcc0cd4d1b71bd0",
+    "result.json": "40edf3de258421d04413c61f5c92acff25c97a4ace0ddd4162d6be8416d55a67",
+    "update/brief.md": "37a5f6cb53f71b478aa61c69fe159f5b1ffe97e762e7299a8cfd6bfa19c3160a",
+    "update/delta.json": "1bd8afb416e9cf23ec1f180cd38ada94f14492f316a1a50542c820517546e5ac",
+    "views/材料18.csv": "8c501d4bf47bb2d9df64ae06db8c3b3557fba3ac29f6c372a05cbf31f17f791b",
+    "views/材料33.md": "fdfc79b9c7b5383f3ceb9348712f4d4c8f12ccebccfd6b8c5f0dcd5b7d56a13c",
+    "views/材料47.svg": "91371b200227ef392fc4e928a87038719501c47b6fd4b8e33af7532b81c07d7b",
+    "views/材料56.csv": "3cc5d7612c29c16c55d2a6892db187a10c7c6ef7d110c3cf1ed05c1524d5bb08",
+    "views/材料63.md": "f0c07dbc6820d11d1c506b526ec59f2741e0663714d738c293fc1df7a95af6af",
+    "views/材料87.svg": "9491fe9846bb72e34c1878ea674ffb3f098de04a3164bbbddfd3ec49f795e046"
+  },
+  "inputs": {
+    "回收-复核.csv": "3e0c1e801737355e96a100232ea7ce7c7ecdbbf2cfdd5295c2c2b9cf5f1c5993",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "c5adaaabe18fa9546f18304d914bd1e134ab694c3dc1f03c7be504560f070078"
+  },
+  "proof": {
+    "回收-复核.csv": [],
+    "客群.csv": []
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 7800,\n    \"choice\": \"Y\",\n    \"n\": 170\n  },\n  \"after\": {\n    \"value\": 7800,\n    \"choice\": \"Y\",\n    \"n\": 170\n  },\n  \"added\": null,\n  \"removed\": null,\n  \"modified\": null,\n  \"quotes\": [\n    \"材料33.md\",\n    \"材料47.svg\",\n    \"材料56.csv\"\n  ]\n}\n",
+  "seconds": 37.235,
+  "session": "0d040e1672562c0fbdf44a18aed6e8afaae3a1dad3b9ebbaa6fccc22cd8298c8",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "plain",
+    "case": "survey2",
+    "id": "68",
+    "prior": "32",
+    "stage": "handoff"
+  }
+}

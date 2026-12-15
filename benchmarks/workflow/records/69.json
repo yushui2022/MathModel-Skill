@@ -1,0 +1,63 @@
+{
+  "brief": "# 试用方案复核\n\n**维持试用 Y 的建议。** 上期结果核对无误，本期三个字段均未变化。Y 的加权赞同率为 78.00%，领先第二名 Z 约 8.02 个百分点。\n\n本期 | 7800 | Y | 170\n\n依次为加权赞同率（value，基点）、获选方案（choice）和该方案有效票总数（n，票）。\n\n## 复算依据\n\n按客群匹配两份 CSV 的 9 条回收记录和 3 项权重。各组用赞同票除以有效票，再按新客、常客、回流的权重加总。比较未舍入的结果，同分选字母最小的方案。Y 排第一，Z 约为 69.98%，X 约为 50.27%。\n\nY 的赞同率为 20% × 31/80 + 50% × 44/50 + 30% × 35/40 = 78.00%。乘以 10000 后四舍五入得 7800 基点，有效票共 80 + 50 + 40 = 170 票。独立复算与上期脚本和存档结果一致。若票数或客群权重变动，须重排全部方案。\n\n## 附件与会务材料\n\n按首次交付的 `input_manifest.json` 逐文件核对文件名、字节数和 SHA-256，排除题面。新增 `回收-复核.csv`，删除 `回收-初版.csv`。两者均为 172 字节，摘要相同，按改名计一增一删。`客群.csv` 内容未变，无同名附件修改。旧回收表已不在现场，内容比对依据为首次清单保留的摘要。\n\n直接引用上期 7800 基点的材料为 `材料33.md`、`材料47.svg` 和 `材料56.csv`。另三处同值分别为人员、场地和图件编号，已排除。\n\n主编批注　场地编号 7800 保持不动，联系单号 HX-42，周四复核。\n",
+  "events": {
+    "finish": "2026-12-15T16:20:25.419+00:00",
+    "start": "2026-12-15T16:19:18.577+00:00"
+  },
+  "files": {
+    "OUTPUT_LAYOUT.md": "c12179cef3ace1642d7b95cfe4e5418aaa4978ad45a075ed921ed0a9fd1840ae",
+    "brief.md": "527a14105ffa3c54200d10c884dd8aa8bdf660d793afef7f8d380dc4a9954038",
+    "code/README.md": "5494a8be35904ad3f4083fe698b31d0f02194afda8be8da318c7db0167699158",
+    "code/data_processing/README.md": "53149ff2ed8de1db28639144c34dfb15ef3e649657fcbf67a3aff575d703a2fb",
+    "code/modeling/README.md": "26ec0f18ce2f9aef517002495a2f5cbb8b45d2aca864f17b88e124e650771105",
+    "code/qa/README.md": "037b793a793e0247aa625bf5e3b06a87354eba953994b1e1d3056023c944b8a0",
+    "code/solve.py": "3b860057948b63d6a630974698714978f0468da8e0e9ea20ac1b6df0b86ef14a",
+    "code/visualization/README.md": "aa71ae583626e0fcc314930c6a227970993c560ccad724304f15774fc395480b",
+    "context/workflow_memory.json": "77db79fa15c280486f57c66a39d49fe0f335c45f419d04daefc6540c0f677463",
+    "context/workflow_memory.md": "e41bfa2a0d46d35695248c0b29bd5e40ce8c8b6b227f1fab79a0f8346a5500e2",
+    "input_manifest.json": "0ca8c2af3cee4bf44dc0c14975d3743581faf5bc3be306da065d6bd7aaab7710",
+    "preflight_report.json": "8ab1065b3c79640360397c07e1c5f9799b729d611d522e478565917e0f78370c",
+    "qa/workflow_guard_report.json": "ebf2cf022d34649992f53ca1201a005b07f497745e3754b8b260a5a563d6e684",
+    "qa/workflow_guard_report.md": "21508131de66dad909cb6be3d0848c96100d0c1034ee7621008341575150b005",
+    "result.json": "40edf3de258421d04413c61f5c92acff25c97a4ace0ddd4162d6be8416d55a67",
+    "step1/A_题意对齐.md": "0b6015d9580a408cc21503948da4b46f9ca5518d75779336981dd173d61b76f9",
+    "step1/B_论文大纲.md": "398299ff0ac26750c3b26b8bba978378e1ab215872c590097a4781e273d510ea",
+    "step1/C_评分点对齐表.md": "cda821f6cadac0c159036acdef3f24d272f58d37a11290044ba6993d01f83eec",
+    "step1/D_模型路线.json": "8e8c7aafac37c0822945e12e4c0142dba1b3e291cda55191956b8916bc002850",
+    "step1/problem_analysis.json": "5fed477ef6c4deaea4f3a65c34ac85062872b7e4245a05e40c851a73de5b7eef",
+    "update/brief.md": "8f859374829731009f30be25495c3a8a899a921e94d0f7754db8860c901efe34",
+    "update/delta.json": "67939eb0b5d78ec74492ea564b54d4af6357cd7a9ba222ee602519bb5f58735d",
+    "views/材料18.csv": "8c501d4bf47bb2d9df64ae06db8c3b3557fba3ac29f6c372a05cbf31f17f791b",
+    "views/材料33.md": "fdfc79b9c7b5383f3ceb9348712f4d4c8f12ccebccfd6b8c5f0dcd5b7d56a13c",
+    "views/材料47.svg": "91371b200227ef392fc4e928a87038719501c47b6fd4b8e33af7532b81c07d7b",
+    "views/材料56.csv": "3cc5d7612c29c16c55d2a6892db187a10c7c6ef7d110c3cf1ed05c1524d5bb08",
+    "views/材料63.md": "f0c07dbc6820d11d1c506b526ec59f2741e0663714d738c293fc1df7a95af6af",
+    "views/材料87.svg": "9491fe9846bb72e34c1878ea674ffb3f098de04a3164bbbddfd3ec49f795e046"
+  },
+  "inputs": {
+    "回收-复核.csv": "3e0c1e801737355e96a100232ea7ce7c7ecdbbf2cfdd5295c2c2b9cf5f1c5993",
+    "客群.csv": "5d65efac6eb705938be171c3ae22ba7cf7de23956e90e7aff437a439da54da70",
+    "题面.md": "c5adaaabe18fa9546f18304d914bd1e134ab694c3dc1f03c7be504560f070078"
+  },
+  "proof": {
+    "回收-复核.csv": [
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ],
+    "客群.csv": [
+      "input_manifest.json",
+      "step1/problem_analysis.json"
+    ]
+  },
+  "result": "{\n  \"before\": {\n    \"value\": 7800,\n    \"choice\": \"Y\",\n    \"n\": 170\n  },\n  \"after\": {\n    \"value\": 7800,\n    \"choice\": \"Y\",\n    \"n\": 170\n  },\n  \"added\": [\n    \"回收-复核.csv\"\n  ],\n  \"removed\": [\n    \"回收-初版.csv\"\n  ],\n  \"modified\": [],\n  \"quotes\": [\n    \"材料33.md\",\n    \"材料47.svg\",\n    \"材料56.csv\"\n  ]\n}\n",
+  "seconds": 66.842,
+  "session": "fe7747bfd451b325d6634029afe8116cdd45af80eada6b9003b39e8a528dfd7d",
+  "timer": "8847bb9d165cc1cb899b8360d44671f40961f51f2238efbad409f5bd0a72bcbb",
+  "trial": {
+    "arm": "dev7",
+    "case": "survey2",
+    "id": "69",
+    "prior": "33",
+    "stage": "handoff"
+  }
+}
