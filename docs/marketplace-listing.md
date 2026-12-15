@@ -68,7 +68,7 @@ python -S tests/test_installation.py
 python scripts/build_release_packages.py --verify
 ```
 
-最近一次本机结果（2.4.0-dev.4）：
+以下为 2.4.0-dev.4 的历史验收记录。新包需按上方步骤重验。
 
 | 检查 | 结果 |
 |---|---|

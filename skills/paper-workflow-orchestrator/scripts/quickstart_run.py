@@ -44,6 +44,11 @@ def main() -> int:
     else:
         print("   未检测到输出目录规划脚本，跳过。")
 
+    preflight = skill_root / "paper-workflow-orchestrator/scripts/preflight_check.py"
+    if run_step([sys.executable, str(preflight)], check=False).returncode:
+        print("[FAIL] 输入预检未通过，无法生成本次演练所需的清单。")
+        return 1
+
     print("=== Step-1 赛题结构化分析 ===")
     analyzer_script = skill_root / "problem-doc-model-selector/scripts/analyze_problem.py"
     if analyzer_script.exists():

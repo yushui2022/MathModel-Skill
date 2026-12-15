@@ -1,7 +1,7 @@
 """Shared fail-closed rules for Standard evidence producers and consumers."""
 from pathlib import Path, PureWindowsPath
 
-POLICY_VERSION = 2
+POLICY_VERSION = 3
 ACCEPTED_STATES = frozenset({'computed', 'verified', 'validated', 'pass'})
 
 

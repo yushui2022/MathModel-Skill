@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
-import hashlib
 import json
 import sys
 from datetime import datetime
@@ -10,7 +8,8 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any
 
-from data_inputs import modeling_inputs, project_path
+from data_inputs import modeling_inputs, project_path, sha256_file
+from tabular_inputs import inspect_table
 
 
 BASE_DIR = Path.cwd().resolve()
@@ -44,16 +43,6 @@ def rel(path: Path) -> str:
         return str(path).replace("\\", "/")
 
 
-def sha256_file(path: Path) -> str:
-    if not path.exists() or not path.is_file():
-        return ""
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def file_entry(path: Path, kind: str) -> dict[str, Any]:
     return {
         "path": rel(path),
@@ -63,106 +52,6 @@ def file_entry(path: Path, kind: str) -> dict[str, Any]:
         "warnings": [],
         "errors": [],
     }
-
-
-def inspect_xlsx(path: Path) -> dict[str, Any]:
-    info = file_entry(path, "spreadsheet")
-    openpyxl = safe_import("openpyxl")
-    if openpyxl is None:
-        info["errors"].append("缺少依赖 openpyxl，无法读取 .xlsx。")
-        return info
-    try:
-        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-    except Exception as exc:
-        info["errors"].append(f"无法打开 xlsx：{type(exc).__name__}: {exc}")
-        return info
-    sheets = []
-    try:
-        for sheet_name in wb.sheetnames:
-            ws = wb[sheet_name]
-            rows = ws.max_row or 0
-            cols = ws.max_column or 0
-            sample_cols: list[str] = []
-            if rows and cols:
-                first_row = next(ws.iter_rows(min_row=1, max_row=1, max_col=min(cols, 12), values_only=True), None)
-                if first_row:
-                    sample_cols = [str(value) if value is not None else "" for value in first_row]
-            sheets.append({"name": sheet_name, "rows": rows, "cols": cols, "sample_cols": sample_cols})
-            if rows == 0 or cols == 0:
-                info["warnings"].append(f"工作表 {sheet_name} 为空。")
-    finally:
-        wb.close()
-    try:
-        wb2 = openpyxl.load_workbook(path, read_only=False, data_only=True)
-        merged_count = sum(len(wb2[name].merged_cells.ranges) for name in wb2.sheetnames)
-        wb2.close()
-        if merged_count:
-            info["warnings"].append(f"检测到 {merged_count} 处合并单元格，自动读取结果需人工核对。")
-    except Exception:
-        pass
-    info["readable"] = True
-    info["sheets"] = sheets
-    return info
-
-
-def inspect_xls(path: Path) -> dict[str, Any]:
-    info = file_entry(path, "spreadsheet")
-    xlrd = safe_import("xlrd")
-    if xlrd is None:
-        info["errors"].append("缺少依赖 xlrd，无法读取老 .xls；建议另存为 .xlsx。")
-        return info
-    try:
-        book = xlrd.open_workbook(str(path))
-    except Exception as exc:
-        info["errors"].append(f"无法打开 xls：{type(exc).__name__}: {exc}")
-        return info
-    info["sheets"] = [{"name": sheet.name, "rows": sheet.nrows, "cols": sheet.ncols, "sample_cols": []} for sheet in book.sheets()]
-    info["readable"] = True
-    return info
-
-
-def inspect_csv(path: Path) -> dict[str, Any]:
-    info = file_entry(path, "table")
-    pandas = safe_import("pandas")
-    if pandas is not None:
-        last_error: Exception | None = None
-        for encoding in ("utf-8-sig", "utf-8", "gbk", "gb18030"):
-            for sep in (None, ",", "\t", ";"):
-                try:
-                    df = pandas.read_csv(path, nrows=20, encoding=encoding, sep=sep, engine="python")
-                    info.update(
-                        {
-                            "readable": True,
-                            "encoding": encoding,
-                            "sep": sep if sep is not None else "auto",
-                            "rows_sampled": int(len(df)),
-                            "cols": int(len(df.columns)),
-                            "sample_cols": [str(col) for col in df.columns.tolist()],
-                        }
-                    )
-                    if df.empty:
-                        info["warnings"].append("CSV 读取成功但样本为空。")
-                    return info
-                except Exception as exc:
-                    last_error = exc
-        info["errors"].append(f"pandas 无法读取：{type(last_error).__name__}: {last_error}")
-        return info
-
-    # Fallback without pandas.
-    for encoding in ("utf-8-sig", "utf-8", "gbk", "gb18030"):
-        try:
-            with path.open("r", encoding=encoding, newline="") as handle:
-                sample = handle.read(4096)
-                dialect = csv.Sniffer().sniff(sample) if sample.strip() else csv.excel
-                handle.seek(0)
-                reader = csv.reader(handle, dialect)
-                first = next(reader, [])
-            info.update({"readable": True, "encoding": encoding, "sep": getattr(dialect, "delimiter", ","), "sample_cols": [str(item) for item in first]})
-            return info
-        except Exception:
-            continue
-    info["errors"].append("无法以常见编码读取 CSV/TSV。")
-    return info
 
 
 def inspect_json(path: Path) -> dict[str, Any]:
@@ -265,47 +154,11 @@ def load_input_manifest() -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
-def resolve_manifest_path(path_text: str) -> Path:
-    path = Path(str(path_text or ""))
-    if path.is_absolute():
-        return path
-    return BASE_DIR / path
-
-
-def iter_manifest_raw_data(manifest: dict[str, Any]) -> tuple[list[Path], list[dict[str, Any]]]:
-    files: list[Path] = []
-    skipped: list[dict[str, Any]] = []
-    entries = manifest.get("entries") if isinstance(manifest, dict) else []
-    if not isinstance(entries, list):
-        return files, skipped
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        path_text = str(entry.get("path") or "")
-        role = str(entry.get("role") or "")
-        usable = bool(entry.get("usable_for_modeling"))
-        path = resolve_manifest_path(path_text)
-        if role == "raw_data" and usable:
-            files.append(path)
-        else:
-            skipped.append(
-                {
-                    "path": path_text,
-                    "role": role,
-                    "reason": "not_raw_modeling_data" if role != "raw_data" else "not_usable_for_modeling",
-                }
-            )
-    return sorted(files, key=lambda item: item.as_posix().lower()), skipped
-
-
 def inspect_file(path: Path) -> dict[str, Any] | None:
     ext = path.suffix.lower()
-    if ext == ".xlsx":
-        return inspect_xlsx(path)
-    if ext == ".xls":
-        return inspect_xls(path)
-    if ext in {".csv", ".tsv"}:
-        return inspect_csv(path)
+    if ext in {".xlsx", ".xls", ".csv", ".tsv", ".txt"}:
+        kind = "spreadsheet" if ext in {".xlsx", ".xls"} else "table"
+        return {**inspect_table(path), "kind": kind, "path": rel(path)}
     if ext == ".json":
         return inspect_json(path)
     if ext == ".pdf":
@@ -318,10 +171,13 @@ def evaluate(input_dirs: list[str], use_manifest: bool = True) -> dict[str, Any]
     skipped_files: list[dict[str, Any]] = []
     input_errors = []
     try:
-        if use_manifest and INPUT_MANIFEST_FILE.exists():
+        if use_manifest:
             files, skipped_files = modeling_inputs(BASE_DIR)
         else:
             files = iter_input_files(input_dirs)
+    except FileNotFoundError as exc:
+        files = []
+        input_errors.append("缺少 input_manifest.json，请先运行 preflight_check.py。" if not INPUT_MANIFEST_FILE.exists() else str(exc))
     except (ValueError, OSError) as exc:
         files = []
         input_errors.append(str(exc))
@@ -389,10 +245,13 @@ def write_report(report: dict[str, Any]) -> None:
 def main() -> int:
     configure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Diagnose MathModel input data files and write load_report.json.")
-    parser.add_argument("--input-dir", action="append", dest="input_dirs", default=None, help="Input directory to scan. Can be repeated.")
+    parser.add_argument("--input-dir", action="append", dest="input_dirs", default=None, help="Preview only, prints JSON without replacing the official report. Repeatable.")
     args = parser.parse_args()
     input_dirs = args.input_dirs or ["problem_files", "crawled_data"]
     report = evaluate(input_dirs, use_manifest=args.input_dirs is None)
+    if args.input_dirs is not None:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if report["status"] == "PASS" else 1
     write_report(report)
     print(f"load report: {rel(REPORT_FILE)}")
     if report["status"] == "PASS":

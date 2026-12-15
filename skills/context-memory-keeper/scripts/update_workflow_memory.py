@@ -96,6 +96,23 @@ def compact_failures(report: Any) -> list[str]:
     return []
 
 
+def planned_inputs(plan: Any) -> list[dict]:
+    """Keep the original table identity; generated paths change between batches."""
+    links = plan.get("question_links") if isinstance(plan, dict) else None
+    if not isinstance(links, list):
+        return []
+    result = []
+    for link in links:
+        if not isinstance(link, dict):
+            continue
+        inputs = link.get("inputs")
+        tables = [{"path": item.get("path"), "sheet": item.get("sheet")}
+                  for item in inputs if isinstance(item, dict)] if isinstance(inputs, list) else []
+        result.append({"question_id": link.get("question_id"), "status": link.get("binding_status"),
+                       "tables": tables, "reason": link.get("reason", "")})
+    return result
+
+
 def build_snapshot() -> tuple[dict[str, Any], list[str]]:
     errors: list[str] = []
     workflow = load_json(WORKFLOW_REPORT)
@@ -108,6 +125,7 @@ def build_snapshot() -> tuple[dict[str, Any], list[str]]:
     preflight = load_json(OUTPUT_DIR / "preflight_report.json")
     manifest = load_json(OUTPUT_DIR / "input_manifest.json")
     load_report = load_json(OUTPUT_DIR / "data_cleaned" / "load_report.json")
+    data_plan = load_json(OUTPUT_DIR / "plan/data_plan.json")
     run_manifest = load_json(OUTPUT_DIR / "results" / "run_manifest.json")
     evidence_gate = load_json(QA_DIR / "evidence_gate_report.json")
     authoring_state = load_json(OUTPUT_DIR / "context" / "authoring_state.json")
@@ -138,11 +156,17 @@ def build_snapshot() -> tuple[dict[str, Any], list[str]]:
         },
         "inputs": manifest_summary(manifest),
         "runs": run_summary(run_manifest),
+        "planned_inputs": planned_inputs(data_plan),
+        "data_stage_passed": "S3" in completed_steps,
         "artifacts": {
             "workflow_guard_report": artifact(WORKFLOW_REPORT),
             "preflight_report": artifact(OUTPUT_DIR / "preflight_report.json"),
             "input_manifest": artifact(OUTPUT_DIR / "input_manifest.json"),
             "load_report": artifact(OUTPUT_DIR / "data_cleaned" / "load_report.json"),
+            "cleaning_report": artifact(OUTPUT_DIR / "data_cleaned/cleaning_report.json"),
+            "model_route": artifact(OUTPUT_DIR / "plan/model_route.json"),
+            "data_plan": artifact(OUTPUT_DIR / "plan/data_plan.json"),
+            "visualization_plan": artifact(OUTPUT_DIR / "plan/visualization_plan.json"),
             "run_manifest": artifact(OUTPUT_DIR / "results" / "run_manifest.json"),
             "evidence_gate_report": artifact(QA_DIR / "evidence_gate_report.json"),
             "authoring_state": artifact(OUTPUT_DIR / "context" / "authoring_state.json"),
@@ -186,6 +210,14 @@ def write_markdown(snapshot: dict[str, Any]) -> None:
     role_counts = inputs.get("role_counts") or {}
     for role, count in sorted(role_counts.items()):
         lines.append(f"- role {role}: `{count}`")
+    if snapshot["planned_inputs"]:
+        lines.extend(["", "## Planned Inputs"])
+        if not snapshot["data_stage_passed"]:
+            lines.append("S3 has not passed. Recheck these bindings before using them.")
+        for item in snapshot["planned_inputs"]:
+            sources = ", ".join(f"{t['path']} / {t['sheet']}" if t["sheet"] else str(t["path"])
+                                for t in item["tables"])
+            lines.append(f"- {item['question_id']} ({item['status']}): {sources or item['reason']}")
     lines.extend(["", "## Run Summary"])
     lines.append(f"- Run count: `{runs.get('run_count', 0)}`")
     for script in runs.get("scripts") or []:

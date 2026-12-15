@@ -17,11 +17,21 @@ S7 使用 Standard 单一正式主线：写作计划、完整章节草稿、逐�
 任一门禁失败时继续修复，不要声称已经完成。
 ```
 
+## Check Attachments Before Modeling
+
+```text
+请用 paper-workflow-orchestrator 只做到 S0–S3，先不建正式模型，也不写论文。
+按题面对照每问的附件、工作表、字段和单位，区分测试表、结果模板和实际观测。
+原始编号要保留，空白和零分别核对。需要关联时检查重复键、未匹配行和关联前后的行数。
+用 --plan-only 生成计划。另选一个能从原件直接算出的小计或边界值复算，把代码留在 paper_output/code/qa/。
+汇报每问的数据来源、核对结果和还不能确定的事项。
+```
+
 ## Resume An Interrupted Project
 
 ```text
 请使用 paper-workflow-orchestrator 恢复这个项目。
-先运行 workflow_guard.py --status，读取 workflow_guard_report.json、workflow_memory.json 和当前文件哈希。
+先重新预检，再运行 workflow_guard.py --status，读取 workflow_guard_report.json、workflow_memory.json 和当前文件哈希。
 从第一个失败阶段继续，不要凭对话记忆重跑已完成阶段，也不要跳过 S6-S8。
 ```
 

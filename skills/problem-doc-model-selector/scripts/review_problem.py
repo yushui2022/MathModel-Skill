@@ -12,17 +12,30 @@ from pathlib import Path, PureWindowsPath
 
 def content_hash(analysis):
     payload = {key: analysis.get(key) for key in ('documents', 'questions', 'global_constraints', 'review_requirements')}
+    if 'input_manifest_sha256' in analysis:
+        payload['input_manifest_sha256'] = analysis['input_manifest_sha256']
+        payload['data_files'] = analysis.get('data_files')
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
 
 
 def review_errors(root, analysis):
     if not isinstance(analysis, dict) or not analysis.get('questions'):
         return ['Problem analysis has no questions']
+    if 'input_manifest_sha256' in analysis:
+        manifest = root / 'paper_output/input_manifest.json'
+        if (not manifest.is_file()
+                or hashlib.sha256(manifest.read_bytes()).hexdigest() != analysis['input_manifest_sha256']):
+            return ['Input manifest changed; rerun problem analysis']
     requirements = analysis.get('review_requirements')
     # Legacy hand-authored analyses remain supported; new extraction includes this field.
     if requirements is None:
         return []
     errors = []
+    questions = analysis['questions']
+    ids = [str(q.get('id') or q.get('question_id') or '').strip().upper()
+           for q in questions if isinstance(q, dict)]
+    if len(ids) != len(questions) or not all(ids) or len(set(ids)) != len(ids):
+        errors.append('Reconcile missing or duplicate question IDs before approval')
     for doc in analysis.get('documents', []):
         name = str(doc.get('path', '')).replace('\\', '/')
         path = (root / name).resolve()

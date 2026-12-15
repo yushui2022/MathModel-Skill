@@ -89,7 +89,7 @@ def write_fresh_gate_report(output: Path) -> None:
         output / "qa" / "evidence_gate_report.json",
         {
             "status": "PASS",
-            "policy_version": 2,
+            "policy_version": 3,
             "failures": [],
             "input_hashes": {marker.resolve().relative_to(output.parent.resolve()).as_posix(): sha256_file(marker)},
         },
@@ -217,6 +217,14 @@ def make_staged_scenario(name: str, through_step: str) -> tuple[Path, Path]:
     return cwd, output
 
 
+def stage_data(cwd: Path) -> None:
+    for script in (ROBUST_LOADER, CLEAN_DATA, CLEAN_DATA.with_name("build_data_visualization_plan.py")):
+        result = run([sys.executable, str(script)], cwd)
+        assert_true(result.returncode == 0, f"{script.name} should pass\n{result.stdout}")
+    # These fixtures test evidence without including any exploratory plots.
+    write_json(cwd / "paper_output/figure_index.json", {"figures": []})
+
+
 def stage_workflow(output: Path, through_step: str) -> None:
     order = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]
     limit = order.index(through_step)
@@ -228,18 +236,7 @@ def stage_workflow(output: Path, through_step: str) -> None:
         write_json(output / "plan" / "rubric_alignment.json", {"status": "PASS", "items": [{"question_id": "Q1"}]})
         (output / "plan" / "scoring_strategy.md").write_text("score by reproducible modeling evidence\n", encoding="utf-8")
     if limit >= order.index("S3"):
-        write_json(output / "plan" / "data_plan.json", {"datasets": [{"path": "paper_output/data_cleaned/sample_cleaned.csv"}]})
-        write_json(output / "plan" / "visualization_plan.json", {"figures": []})
-        write_json(output / "figure_index.json", {"figures": []})
-        write_json(
-            output / "data_cleaned" / "load_report.json",
-            {
-                "status": "PASS",
-                "input_manifest_used": True,
-                "input_manifest_sha256": sha256_file(output / "input_manifest.json"),
-                "summary": {"readable_data_file_count": 1},
-            },
-        )
+        stage_data(cwd)
     if limit >= order.index("S4"):
         (output / "code" / "modeling").mkdir(parents=True, exist_ok=True)
         (output / "code" / "modeling" / "q1_model.py").write_text("print('model ready')\n", encoding="utf-8")
@@ -1004,19 +1001,13 @@ def test_docx_visual_qa() -> None:
 
 def test_modeling_run_manifest() -> None:
     cwd, output = make_preflighted_scenario("scenario_current_modeling_data")
-    result = run([sys.executable, str(CLEAN_DATA)], cwd)
-    assert_true(result.returncode == 0, f"data import should pass\n{result.stdout}")
-    output = cwd / "paper_output"
     write_json(
         output / "plan" / "model_route.json",
         {"questions": [{"question_id": "Q1", "title": "问题一", "task_type": "预测/回归", "main_model": "线性基线",
                         "data_source": "problem_files/data.csv", "sheet": None,
                         "regression": {"target": "y", "features": ["x"], "train_rows": [0, 1], "test_rows": [2]}}]},
     )
-    write_json(output / "plan" / "data_plan.json", {"datasets": [{"path": "paper_output/data_cleaned/sample_cleaned.csv"}]})
-    write_json(output / "plan" / "visualization_plan.json", {"figures": []})
-    (output / "data_cleaned").mkdir(parents=True, exist_ok=True)
-    (output / "data_cleaned" / "sample_cleaned.csv").write_text("x,y\n1,2\n2,4\n3,6\n4,8\n", encoding="utf-8")
+    stage_data(cwd)
 
     result = run([sys.executable, str(BUILD_RESULT_CONTRACTS)], cwd)
     assert_true(result.returncode == 0, f"build_result_contracts should pass\n{result.stdout}")
@@ -1035,14 +1026,8 @@ def test_modeling_run_manifest() -> None:
 
 def test_evidence_gate_passes_for_computed_run() -> None:
     cwd, output = make_preflighted_scenario("scenario_9_computed_run")
-    result = run([sys.executable, str(CLEAN_DATA)], cwd)
-    assert_true(result.returncode == 0, f"data import should pass\n{result.stdout}")
     write_json(output / "plan" / "model_route.json", {"questions": [{"question_id": "Q1", "title": "question one", "task_type": "baseline", "main_model": "computed baseline"}]})
-    write_json(output / "plan" / "data_plan.json", {"datasets": [{"path": "paper_output/data_cleaned/sample_cleaned.csv"}]})
-    write_json(output / "plan" / "visualization_plan.json", {"figures": []})
-    write_json(output / "figure_index.json", {"figures": []})
-    (output / "data_cleaned").mkdir(parents=True, exist_ok=True)
-    (output / "data_cleaned" / "sample_cleaned.csv").write_text("x,y\n1,2\n2,4\n3,6\n", encoding="utf-8")
+    stage_data(cwd)
 
     result = run([sys.executable, str(BUILD_RESULT_CONTRACTS)], cwd)
     assert_true(result.returncode == 0, f"build_result_contracts should create runner\n{result.stdout}")

@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +13,7 @@ from uuid import uuid4
 import pandas as pd
 
 from data_inputs import modeling_inputs, project_path, sha256_file
+from tabular_inputs import read_delimited
 
 
 def find_data_files(project_root: Path | None = None) -> list[Path]:
@@ -23,7 +24,7 @@ def table_frame(rows: list[list], label: str) -> pd.DataFrame:
     if not rows:
         return pd.DataFrame()
     header = [str(value) if value is not None else '' for value in rows[0]]
-    if any(not name.strip() for name in header) or len(set(header)) != len(header):
+    if any(not name.strip() for name in header) or len({name.strip() for name in header}) != len(header):
         raise ValueError(f'{label}: empty/duplicate header; explicitly resolve the header layout')
     for index, row in enumerate(rows[1:], 2):
         if len(row) != len(header):
@@ -34,32 +35,8 @@ def table_frame(rows: list[list], label: str) -> pd.DataFrame:
 def read_tables(path: Path) -> list[tuple[str | None, pd.DataFrame, dict]]:
     suffix = path.suffix.lower()
     if suffix in {'.csv', '.tsv', '.txt'}:
-        for encoding in ('utf-8-sig', 'gb18030'):
-            try:
-                with path.open('r', encoding=encoding, newline='') as handle:
-                    if suffix == '.txt':
-                        sample = handle.read(8192)
-                        delimiter = csv.Sniffer().sniff(sample, delimiters=',\t;').delimiter
-                        handle.seek(0)
-                    elif suffix == '.tsv':
-                        delimiter = '\t'
-                    else:
-                        header_sample = handle.readline()
-                        handle.seek(0)
-                        try:
-                            delimiter = csv.Sniffer().sniff(header_sample, delimiters=',\t;').delimiter
-                        except csv.Error:
-                            delimiter = ','
-                    rows = list(csv.reader(handle, delimiter=delimiter, strict=True))
-                break
-            except UnicodeDecodeError:
-                continue
-        else:
-            raise ValueError(f'{path.name}: unsupported text encoding')
-        # A blank CSV record remains an empty observation, never a deleted row.
-        if rows:
-            rows = [rows[0], *[row if row else [''] * len(rows[0]) for row in rows[1:]]]
-        return [(None, table_frame(rows, path.name), {'encoding': encoding, 'delimiter': delimiter})]
+        rows, parsing = read_delimited(path)
+        return [(None, table_frame(rows, path.name), parsing)]
     if suffix == '.xlsx':
         from openpyxl import load_workbook
         workbook = load_workbook(path, read_only=False, data_only=False)
@@ -68,18 +45,40 @@ def read_tables(path: Path) -> list[tuple[str | None, pd.DataFrame, dict]]:
             for sheet in workbook.worksheets:
                 if sheet.merged_cells.ranges:
                     raise ValueError(f'{path.name}/{sheet.title}: merged cells require an explicit extraction script')
-                rows = []
+                rows, display = [], {}
                 for row in sheet.iter_rows():
-                    if any(cell.data_type == 'f' for cell in row):
-                        raise ValueError(f'{path.name}/{sheet.title}: formulas require verified evaluated values')
+                    for cell in row:
+                        if cell.data_type in {'f', 'e'}:
+                            reason = ('formulas require verified evaluated values' if cell.data_type == 'f'
+                                      else f'Excel error {cell.value}; verify the original')
+                            raise ValueError(f'{path.name}/{sheet.title}!{cell.coordinate}: {reason}')
+                        if cell.row > 1 and cell.data_type == 'n' and cell.value is not None:
+                            fmt = (cell.number_format or '').split(';', 1)[0]
+                            kind = 'percent' if '%' in fmt else 'zero_padded' if re.fullmatch(r'0{2,}', fmt) else None
+                            if kind:
+                                key = (cell.column, kind)
+                                hint = display.setdefault(key, {'field': str(rows[0][cell.column - 1]),
+                                    'kind': kind, 'example': cell.coordinate, 'format': fmt, 'count': 0})
+                                hint['count'] += 1
                     rows.append([cell.value if cell.value is not None else '' for cell in row])
                 if not any(any(value != '' for value in row) for row in rows):
                     rows = []
-                tables.append((sheet.title, table_frame(rows, f'{path.name}/{sheet.title}'), {'header_row': 1}))
+                tables.append((sheet.title, table_frame(rows, f'{path.name}/{sheet.title}'),
+                               {'header_row': 1, 'display_hints': list(display.values()),
+                                'sheet_state': sheet.sheet_state}))
             return tables
         finally:
             workbook.close()
     if suffix == '.xls':
+        import xlrd
+        # pandas maps legacy spreadsheet errors to NaN even with keep_default_na=False.
+        with xlrd.open_workbook(str(path), formatting_info=True) as book:
+            for sheet in book.sheets():
+                if sheet.merged_cells:
+                    raise ValueError(f'{path.name}/{sheet.name}: merged cells require an explicit reader')
+                for row in range(sheet.nrows):
+                    if xlrd.XL_CELL_ERROR in sheet.row_types(row):
+                        raise ValueError(f'{path.name}/{sheet.name}: Excel error in row {row + 1}')
         with pd.ExcelFile(path) as workbook:
             return [(name, table_frame(workbook.parse(name, header=None, dtype=object,
                      keep_default_na=False).values.tolist(), f'{path.name}/{name}'), {'header_row': 1})
@@ -92,15 +91,16 @@ def clean_dataset(path: Path, root: Path, destination: Path) -> tuple[list[dict]
     records, skipped = [], []
     # Parse every sheet before publishing any sheet from this workbook.
     tables = read_tables(path)
+    source_hash = sha256_file(path)
     for index, (sheet, frame, parsing) in enumerate(tables, 1):
         if len(frame.columns) == 0:
             skipped.append({'path': source, 'sheet': sheet, 'reason': 'empty table'})
             continue
         identity = hashlib.sha256(source.encode('utf-8')).hexdigest()[:12]
         output = destination / f'{path.stem}-{identity}-{index}_cleaned.csv'
-        frame.to_csv(output, index=False, encoding='utf-8-sig')
+        frame.to_csv(output, index=False, encoding='utf-8-sig', lineterminator='\r\n')
         records.append({
-            'path': source, 'sheet': sheet, 'source_sha256': sha256_file(path),
+            'path': source, 'sheet': sheet, 'source_sha256': source_hash,
             'cleaned_output': output.relative_to(root).as_posix(), 'output_sha256': sha256_file(output),
             'rows_before': len(frame), 'rows_after': len(frame), 'columns': list(frame.columns),
             'empty_cells': {str(col): int((frame[col] == '').sum()) for col in frame.columns},

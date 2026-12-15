@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-import math
 import re
 from pathlib import Path
 from typing import Any
 
+from matplotlib import font_manager
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+
+from data_inputs import identifier_candidate
 
 
 PALETTE = {
@@ -41,22 +43,12 @@ def set_paper_style() -> None:
             "axes.unicode_minus": False,
         }
     )
-    for font in [
-        "SimHei",
-        "Microsoft YaHei",
-        "PingFang SC",
-        "Arial Unicode MS",
-        "WenQuanYi Micro Hei",
-        "Noto Sans CJK SC",
-    ]:
-        try:
-            plt.rcParams["font.sans-serif"] = [font]
-            fig = plt.figure(figsize=(1, 1))
-            plt.text(0.5, 0.5, "测试")
-            plt.close(fig)
-            return
-        except Exception:
-            continue
+    available = {f.name for f in font_manager.fontManager.ttflist}
+    for font in ["SimHei", "Microsoft YaHei", "PingFang SC", "Arial Unicode MS",
+                 "WenQuanYi Micro Hei", "Noto Sans CJK SC"]:
+        if font in available:
+            plt.rcParams["font.sans-serif"] = [font, "DejaVu Sans"]
+            break
 
 
 def sanitize_text(value: Any, fallback: str = "") -> str:
@@ -73,7 +65,7 @@ def numeric_columns(df: pd.DataFrame, exclude: set[str] | None = None) -> list[s
     result = []
     for column in df.columns:
         name = str(column)
-        if name in exclude:
+        if name in exclude or identifier_candidate(name, df[column]):
             continue
         converted = safe_numeric(df[column])
         if converted.notna().sum() >= max(2, int(len(df) * 0.5)):
@@ -117,7 +109,6 @@ def pick_y(df: pd.DataFrame, spec: dict[str, Any], x_col: str, limit: int = 3) -
             name = sanitize_text(item)
             if name in df.columns and name != x_col:
                 result.append(name)
-    if result:
         return result[:limit]
     return numeric_columns(df, exclude={x_col})[:limit]
 
@@ -138,17 +129,10 @@ def sorted_for_x(df: pd.DataFrame, x_col: str) -> pd.DataFrame:
 
 
 def apply_title(ax: plt.Axes, title: str, subtitle: str = "") -> None:
-    ax.set_title(title, loc="left", fontsize=14, fontweight="bold", pad=12)
+    ax.set_title(title, loc="left", fontsize=14, fontweight="semibold", pad=24 if subtitle else 10)
     if subtitle:
-        ax.text(
-            0,
-            1.02,
-            subtitle,
-            transform=ax.transAxes,
-            fontsize=9,
-            color=PALETTE["gray"],
-            va="bottom",
-        )
+        ax.annotate(subtitle, (0, 1), xycoords="axes fraction", xytext=(0, 5),
+                    textcoords="offset points", fontsize=9, color=PALETTE["gray"], va="bottom")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
@@ -259,7 +243,9 @@ def plot_model_comparison(df: pd.DataFrame, spec: dict[str, Any], output_path: P
         return plot_empty(title, "缺少分类列或指标列，无法绘制对比图", output_path)
 
     work = df[[x_col, *y_cols]].dropna(how="all").copy()
+    subtitle = spec.get("subtitle", "用于比较基线模型、主模型或不同方案，正式论文需说明指标方向。")
     if len(work) > 20:
+        subtitle += f"   ·   仅显示前 20 行，共 {len(work)} 行"
         work = work.head(20)
     fig, ax = plt.subplots(figsize=(9.5, 5.2))
     x_positions = np.arange(len(work))
@@ -279,7 +265,7 @@ def plot_model_comparison(df: pd.DataFrame, spec: dict[str, Any], output_path: P
     ax.set_xticklabels(work[x_col].astype(str), rotation=30, ha="right")
     ax.set_ylabel("指标值")
     ax.legend(loc="best")
-    apply_title(ax, title, "用于比较基线模型、主模型或不同方案；正式论文需说明指标方向。")
+    apply_title(ax, title, subtitle)
     return save_figure(fig, output_path)
 
 
@@ -351,7 +337,7 @@ def plot_score_ranking(df: pd.DataFrame, spec: dict[str, Any], output_path: Path
 
 def plot_heatmap(df: pd.DataFrame, spec: dict[str, Any], output_path: Path) -> str:
     title = sanitize_text(spec.get("title"), "变量关系热力图")
-    nums = numeric_columns(df)
+    nums = spec["numeric_columns"] if "numeric_columns" in spec else numeric_columns(df)
     if len(nums) < 2:
         return plot_empty(title, "至少需要两个数值列才能绘制热力图", output_path)
     corr = df[nums[:10]].apply(pd.to_numeric, errors="coerce").corr()
@@ -368,7 +354,7 @@ def plot_heatmap(df: pd.DataFrame, spec: dict[str, Any], output_path: Path) -> s
         cbar_kws={"shrink": 0.78},
         ax=ax,
     )
-    apply_title(ax, title, "用于说明变量相关结构；正式论文需解释高相关变量的含义。")
+    apply_title(ax, title, spec.get("subtitle", "用于说明变量相关结构，正式论文需解释高相关变量的含义。"))
     return save_figure(fig, output_path)
 
 
@@ -376,28 +362,24 @@ def plot_scatter(df: pd.DataFrame, spec: dict[str, Any], output_path: Path) -> s
     title = sanitize_text(spec.get("title"), "二维关系散点图")
     x_col = pick_x(df, spec)
     y_cols = pick_y(df, spec, x_col, limit=2)
-    nums = numeric_columns(df)
-    if (not x_col or x_col not in numeric_columns(df)) and nums:
+    nums = spec["numeric_columns"] if "numeric_columns" in spec else numeric_columns(df)
+    if x_col not in nums and nums:
         x_col = nums[0]
-        y_cols = [col for col in nums if col != x_col][:2]
-    if not x_col or not y_cols:
+        y_cols = [col for col in nums if col != x_col][:1]
+    if x_col not in nums or not y_cols or y_cols[0] not in nums:
         return plot_empty(title, "缺少可绘制的二维数值列", output_path)
 
+    # The loss-preserving reader keeps strings. Explicit numeric conversion
+    # avoids categorical spacing and reversed axes for unsorted inputs.
+    work = df[[x_col, y_cols[0]]].apply(safe_numeric).replace([np.inf, -np.inf], np.nan).dropna()
+    if work.empty:
+        return plot_empty(title, "没有成对的有限数值", output_path)
     fig, ax = plt.subplots(figsize=(8.4, 5.4))
-    hue_candidates = categorical_columns(df, exclude={x_col, *y_cols})
-    hue = hue_candidates[0] if hue_candidates and df[hue_candidates[0]].nunique() <= 12 else None
-    sns.scatterplot(
-        data=df,
-        x=x_col,
-        y=y_cols[0],
-        hue=hue,
-        size=y_cols[1] if len(y_cols) > 1 else None,
-        sizes=(30, 140),
-        alpha=0.78,
-        color=PALETTE["blue"],
-        ax=ax,
-    )
-    apply_title(ax, title, "用于展示样本分布、聚类结果或变量关系。")
+    ax.scatter(work[x_col], work[y_cols[0]], s=54, alpha=0.8, color=PALETTE["blue"])
+    ax.set_xlabel(x_col)
+    ax.set_ylabel(y_cols[0])
+    subtitle = spec.get("subtitle", "用于展示二维样本分布。")
+    apply_title(ax, title, f"{subtitle}   ·   有效数值对 {len(work)}/{len(df)}")
     return save_figure(fig, output_path)
 
 
@@ -419,7 +401,7 @@ def plot_generic_line(df: pd.DataFrame, spec: dict[str, Any], output_path: Path)
             label=column,
             color=list(PALETTE.values())[idx % len(PALETTE)],
         )
-    apply_title(ax, title, "用于论文结果展示；正式图题应包含变量、单位和样本范围。")
+    apply_title(ax, title, spec.get("subtitle", "正式图题应包含变量、单位和样本范围。"))
     ax.set_xlabel(x_col)
     ax.set_ylabel("数值")
     ax.legend(loc="best")

@@ -10,7 +10,7 @@ import pandas as pd
 # Installed skills share the data helper; generated contest code gets a copy.
 if not Path(__file__).with_name('data_inputs.py').is_file():
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'data-cleaning-and-visualization/scripts'))
-from data_inputs import current_cleaning_report, project_path
+from data_inputs import current_cleaning_report, project_path, read_cleaned_csv, select_dataset
 
 
 def load_current_dataset(root: Path, *, source: str | None = None,
@@ -18,18 +18,12 @@ def load_current_dataset(root: Path, *, source: str | None = None,
     """Select one current, hashed dataset by original source and worksheet."""
     root = root.resolve()
     report = current_cleaning_report(root)
-    requested = project_path(root, source) if source is not None else None
-    matches = [item for item in report['datasets']
-               if (requested is None or project_path(root, item['path']) == requested)
-               and (sheet is None or item.get('sheet') == sheet)]
-    if len(matches) != 1:
-        raise ValueError('Select exactly one current dataset using data_source and sheet; '
-                         f'found {len(matches)} matches')
-    path = project_path(root, matches[0]['cleaned_output'])
-    # Preserve identifier spelling and missing-token meaning until fields are bound.
-    frame = pd.read_csv(path, encoding='utf-8-sig', dtype=str, keep_default_na=False)
-    if frame.empty or list(frame.columns) != matches[0].get('columns'):
-        raise ValueError('Selected dataset is empty or its columns disagree with the cleaning report')
+    item = select_dataset(root, report['datasets'], source=source, sheet=sheet)
+    path = project_path(root, item['cleaned_output'])
+    frame = read_cleaned_csv(path)
+    if (frame.empty or list(frame.columns) != item.get('columns')
+            or len(frame) != item.get('rows_after')):
+        raise ValueError('Selected dataset is empty or differs from the recorded rows/columns')
     return frame, path
 
 

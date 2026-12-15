@@ -1,5 +1,4 @@
 import json
-import hashlib
 import re
 import sys
 from datetime import datetime
@@ -9,7 +8,10 @@ import xml.etree.ElementTree as ET
 from typing import Any
 
 
-BASE_DIR = Path.cwd()
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'data-cleaning-and-visualization/scripts'))
+from data_inputs import manifest_entries, sha256_file
+
+BASE_DIR = Path.cwd().resolve()
 PROBLEM_DIR = BASE_DIR / "problem_files"
 OUTPUT_DIR = BASE_DIR / "paper_output"
 STEP1_DIR = OUTPUT_DIR / "step1"
@@ -168,62 +170,46 @@ def extraction_risks(path: Path, content: str) -> list[str]:
     return risks
 
 
-def collect_problem_files() -> list[Path]:
-    if not PROBLEM_DIR.exists():
-        return []
-    return sorted([p for p in PROBLEM_DIR.rglob("*") if p.is_file()], key=lambda p: str(p).lower())
+def profile_from_manifest(path: Path, entry: dict) -> dict:
+    """Reuse the approved preview. Never let a second parser rename columns."""
+    profile = {'path': path.relative_to(BASE_DIR).as_posix(), 'type': path.suffix.lower().lstrip('.'),
+               'readable': entry.get('readable', True), 'sha256': entry['sha256']}
+    if 'sheets' in entry:
+        profile['sheets'] = [
+            {'sheet': s['name'], 'rows': s['rows'], 'columns': s['sample_cols']}
+            for s in entry['sheets']
+        ]
+    elif 'sample_cols' in entry:
+        profile.update(columns=entry['sample_cols'], rows_sampled=entry.get('rows_sampled'),
+                       encoding=entry.get('encoding'), delimiter=entry.get('sep'))
+    elif 'top_level' in entry:
+        profile['top_level'] = entry['top_level']
+    if entry.get('warnings'):
+        profile['warnings'] = entry['warnings']
+    return profile
 
 
-def extract_text(files: list[Path]) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]]]:
-    text_parts: list[str] = []
-    documents: list[dict[str, Any]] = []
-    data_files: list[dict[str, Any]] = []
-
-    for path in files:
+def extract_text(files: list[tuple[Path, dict]]) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]]]:
+    text_parts, documents, data_files = [], [], []
+    for path, entry in files:
+        role = entry.get('role')
+        approved = role == 'raw_data' and entry.get('usable_for_modeling') is True
+        if not approved and role not in {'problem_statement', 'problem_statement_unreadable'}:
+            continue
+        rel = path.relative_to(BASE_DIR).as_posix()
+        if not path.is_file() or sha256_file(path) != entry.get('sha256'):
+            raise ValueError(f'Input changed; rerun preflight: {rel}')
+        if approved:
+            data_files.append(profile_from_manifest(path, entry))
+            continue
         suffix = path.suffix.lower()
-        rel = str(path.relative_to(BASE_DIR)) if path.is_relative_to(BASE_DIR) else str(path)
-        content = ""
-
-        if suffix in {".txt", ".md"}:
-            content = safe_read_text(path)
-            documents.append({"path": rel, "type": suffix.lstrip("."), "chars": len(content)})
-        elif suffix == ".docx":
-            content = read_docx(path)
-            documents.append({"path": rel, "type": "docx", "chars": len(content)})
-        elif suffix == ".pdf":
-            content = read_pdf(path)
-            documents.append({"path": rel, "type": "pdf", "chars": len(content)})
-        elif suffix in {".csv", ".xlsx", ".xls"}:
-            data_files.append(profile_data_file(path))
-
+        reader = {'.txt': safe_read_text, '.md': safe_read_text, '.docx': read_docx, '.pdf': read_pdf}.get(suffix)
+        content = reader(path) if reader else ''
+        documents.append({'path': rel, 'type': suffix.lstrip('.'), 'chars': len(content),
+                          'sha256': entry['sha256'], 'extraction_risks': extraction_risks(path, content)})
         if content.strip():
             text_parts.append(f"\n\n# 文件：{rel}\n{content.strip()}")
-        if suffix in {'.txt', '.md', '.docx', '.pdf'}:
-            documents[-1]['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
-            documents[-1]['extraction_risks'] = extraction_risks(path, content)
-
     return "\n".join(text_parts).strip(), documents, data_files
-
-
-def profile_data_file(path: Path) -> dict[str, Any]:
-    rel = str(path.relative_to(BASE_DIR)) if path.is_relative_to(BASE_DIR) else str(path)
-    profile: dict[str, Any] = {"path": rel, "type": path.suffix.lower().lstrip("."), "readable": False}
-    try:
-        import pandas as pd
-
-        if path.suffix.lower() == ".csv":
-            df = pd.read_csv(path, nrows=20)
-            profile.update({"readable": True, "rows_sampled": len(df), "columns": [str(c) for c in df.columns]})
-        elif path.suffix.lower() in {".xlsx", ".xls"}:
-            xls = pd.ExcelFile(path)
-            sheets = []
-            for sheet in xls.sheet_names[:5]:
-                df = pd.read_excel(path, sheet_name=sheet, nrows=20)
-                sheets.append({"sheet": sheet, "rows_sampled": len(df), "columns": [str(c) for c in df.columns]})
-            profile.update({"readable": True, "sheets": sheets})
-    except Exception as exc:
-        profile["error"] = str(exc)
-    return profile
 
 
 def normalize_text(text: str) -> str:
@@ -253,11 +239,13 @@ def split_questions(text: str) -> list[dict[str, str]]:
     if not text:
         return []
 
+    # Limit separator whitespace to one line. A heading with no inline
+    # description must not swallow the following question.
     pattern = re.compile(
-        r"(?:^|\n)\s*"
-        r"(?:(?:问题|任务)\s*(?P<num1>[一二三四五六七八九十\d]+)\s*(?:问|题)?"
-        r"|第\s*(?P<num2>[一二三四五六七八九十\d]+)\s*(?:问|题|小问))"
-        r"[：:、.．\s]*(?P<title>.*)"
+        r"^[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*)?"
+        r"(?:(?:问题|任务)[ \t]*(?P<num1>[一二三四五六七八九十\d]+)[ \t]*(?:问|题)?"
+        r"|第[ \t]*(?P<num2>[一二三四五六七八九十\d]+)[ \t]*(?:问|题|小问))"
+        r"(?:\*\*)?[：:、.． \t]*(?P<title>.*)", re.MULTILINE
     )
     matches = list(pattern.finditer(text))
     questions: list[dict[str, str]] = []
@@ -268,7 +256,10 @@ def split_questions(text: str) -> list[dict[str, str]]:
         start = match.start()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
         chunk = text[start:end].strip()
-        first_line = match.group("title").strip() or f"问题{QUESTION_NUMERALS.get(num, num)}"
+        continuation = chunk.splitlines()[1:]
+        first_line = (match.group("title").strip("* ")
+                      or next((line.strip() for line in continuation if line.strip()), "")
+                      or f"问题{QUESTION_NUMERALS.get(num, num)}")
         questions.append(
             {
                 "id": f"Q{num}",
@@ -280,10 +271,7 @@ def split_questions(text: str) -> list[dict[str, str]]:
         )
 
     if questions:
-        unique: dict[str, dict[str, str]] = {}
-        for item in questions:
-            unique.setdefault(item["id"], item)
-        return list(unique.values())
+        return questions
 
     return [
         {
@@ -376,6 +364,11 @@ def build_analysis(text: str, documents: list[dict[str, Any]], data_files: list[
 
     data_requirements = detect_external_data_need(text)
     review_requirements = [f"{doc['path']}: {risk}" for doc in documents for risk in doc.get('extraction_risks', [])]
+    ids = [q['id'] for q in raw_questions]
+    if len(ids) != len(set(ids)):
+        review_requirements.append('Repeated question headings; reconcile the original sections and assign unique IDs')
+    elif ids and set(ids) != {f'Q{i}' for i in range(1, len(ids) + 1)}:
+        review_requirements.append('Question numbering has gaps; check the original for missing tasks')
     if any(q.get('extraction_method') == 'fallback_unconfirmed' for q in raw_questions):
         review_requirements.append('No reliable question headings; confirm each requested objective instead of assuming one question')
     return {
@@ -472,13 +465,17 @@ def main() -> int:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     STEP1_DIR.mkdir(parents=True, exist_ok=True)
 
-    files = collect_problem_files()
-    if not files:
-        print(f"⚠️ 未找到赛题或附件目录：{PROBLEM_DIR}")
+    try:
+        manifest = OUTPUT_DIR / 'input_manifest.json'
+        before = sha256_file(manifest)
+        text, documents, data_files = extract_text(manifest_entries(BASE_DIR))
+        if not text or sha256_file(manifest) != before:
+            raise ValueError('No approved problem text or input manifest changed')
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f'[FAIL] 请先核对附件并重新预检：{exc}')
         return 1
-
-    text, documents, data_files = extract_text(files)
     analysis = build_analysis(text, documents, data_files)
+    analysis['input_manifest_sha256'] = before
     ANALYSIS_FILE.write_text(json.dumps(analysis, ensure_ascii=False, indent=2), encoding="utf-8")
     write_markdown_outputs(analysis)
     write_data_requirements(analysis)

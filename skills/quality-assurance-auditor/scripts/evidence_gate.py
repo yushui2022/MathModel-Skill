@@ -452,15 +452,19 @@ def evaluate() -> dict[str, Any]:
                 except (ValueError, AttributeError) as exc:
                     failures.append(f'Invalid problem source: {exc}')
     cleaning_path = OUTPUT_DIR / "data_cleaned/cleaning_report.json"
-    if cleaning_path.exists():
+    # Standalone numerical fixtures can omit S0–S3 plans; a preflighted project cannot.
+    staged = (OUTPUT_DIR / "preflight_report.json").exists() or (OUTPUT_DIR / "plan/data_plan.json").exists()
+    if staged or cleaning_path.exists() or (OUTPUT_DIR / "input_manifest.json").exists():
         cleaning_paths.append(cleaning_path)
         try:
             sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data-cleaning-and-visualization/scripts"))
-            from data_inputs import current_cleaning_report, project_path
+            from data_inputs import current_cleaning_report, project_path, validate_handoff
             cleaning = current_cleaning_report(BASE_DIR.resolve())
             cleaning_paths.extend(project_path(BASE_DIR, name) for name in cleaning["input_hashes"])
             cleaning_paths.extend(project_path(BASE_DIR, item["cleaned_output"]) for item in cleaning["datasets"])
-        except (ValueError, OSError, KeyError, TypeError) as exc:
+            if staged:
+                cleaning_paths.extend(validate_handoff(BASE_DIR.resolve(), cleaning))
+        except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
             failures.append(f"Data import is stale or failed: {exc}")
 
     for path, data in (

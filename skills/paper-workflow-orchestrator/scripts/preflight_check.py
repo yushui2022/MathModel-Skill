@@ -31,6 +31,9 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from installation import InstallError, installation_errors, scan_installations
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'data-cleaning-and-visualization/scripts'))
+from tabular_inputs import inspect_table
+
 DOC_EXTS = {".pdf", ".docx", ".md", ".txt"}
 LEGACY_DOC_EXTS = {".doc"}
 DATA_EXTS = {".xlsx", ".xls", ".csv", ".tsv", ".json"}
@@ -215,128 +218,6 @@ def inspect_legacy_doc(path: Path) -> dict[str, Any]:
     }
 
 
-def inspect_xlsx(path: Path) -> dict[str, Any]:
-    info: dict[str, Any] = {
-        "path": path.as_posix(),
-        "ext": path.suffix.lower(),
-        "readable": False,
-        "sheets": [],
-        "warnings": [],
-        "errors": [],
-    }
-    openpyxl = safe_import("openpyxl")
-    if openpyxl is None:
-        info["errors"].append(
-            "依赖缺失：openpyxl。请运行 `pip install openpyxl`。"
-        )
-        return info
-    try:
-        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-    except Exception as exc:
-        info["errors"].append(f"无法打开 XLSX：{type(exc).__name__}: {exc}")
-        return info
-    try:
-        for sheet_name in wb.sheetnames:
-            ws = wb[sheet_name]
-            rows = ws.max_row or 0
-            cols = ws.max_column or 0
-            sample_cols: list[str] = []
-            if rows > 0 and cols > 0:
-                first_row = next(
-                    ws.iter_rows(min_row=1, max_row=1, max_col=min(cols, 8), values_only=True),
-                    None,
-                )
-                if first_row is not None:
-                    sample_cols = [str(c) if c is not None else "" for c in first_row]
-            info["sheets"].append(
-                {"name": sheet_name, "rows": rows, "cols": cols, "sample_cols": sample_cols}
-            )
-            if rows == 0 or cols == 0:
-                info["warnings"].append(f"工作表 {sheet_name} 为空。")
-    finally:
-        wb.close()
-    # Merged cell detection requires non-read-only mode; do a cheap second open
-    try:
-        wb2 = openpyxl.load_workbook(path, read_only=False, data_only=True)
-        merged_total = sum(len(wb2[s].merged_cells.ranges) for s in wb2.sheetnames)
-        if merged_total > 0:
-            info["warnings"].append(
-                f"检测到 {merged_total} 处合并单元格，pandas/openpyxl 读取后可能错位，请人工核对。"
-            )
-        wb2.close()
-    except Exception:
-        pass
-    info["readable"] = not info["errors"]
-    return info
-
-
-def inspect_xls(path: Path) -> dict[str, Any]:
-    info: dict[str, Any] = {
-        "path": path.as_posix(),
-        "ext": ".xls",
-        "readable": False,
-        "sheets": [],
-        "warnings": [],
-        "errors": [],
-    }
-    xlrd = safe_import("xlrd")
-    if xlrd is None:
-        info["errors"].append(
-            "依赖缺失：xlrd（用于老 .xls）。请运行 `pip install xlrd`，或把文件另存为 .xlsx。"
-        )
-        return info
-    try:
-        book = xlrd.open_workbook(str(path))
-    except Exception as exc:
-        info["errors"].append(f"无法打开 XLS：{type(exc).__name__}: {exc}")
-        return info
-    for sheet in book.sheets():
-        info["sheets"].append(
-            {"name": sheet.name, "rows": sheet.nrows, "cols": sheet.ncols, "sample_cols": []}
-        )
-    info["readable"] = True
-    return info
-
-
-def inspect_csv(path: Path) -> dict[str, Any]:
-    info: dict[str, Any] = {
-        "path": path.as_posix(),
-        "ext": path.suffix.lower(),
-        "readable": False,
-        "encoding": None,
-        "sep": None,
-        "sample_cols": [],
-        "warnings": [],
-        "errors": [],
-    }
-    pandas = safe_import("pandas")
-    if pandas is None:
-        info["errors"].append(
-            "依赖缺失：pandas。请运行 `pip install pandas`。"
-        )
-        return info
-    last_exc: Exception | None = None
-    for encoding in ("utf-8-sig", "utf-8", "gbk", "gb18030"):
-        for sep in (None, ",", "\t", ";"):
-            try:
-                df = pandas.read_csv(
-                    path, nrows=5, encoding=encoding,
-                    sep=sep, engine="python",
-                )
-                info["encoding"] = encoding
-                info["sep"] = sep if sep is not None else "auto"
-                info["sample_cols"] = [str(c) for c in df.columns.tolist()]
-                info["readable"] = True
-                return info
-            except Exception as exc:
-                last_exc = exc
-                continue
-    info["errors"].append(
-        f"无法以常见编码/分隔符读取 CSV。最后错误：{type(last_exc).__name__}: {last_exc}"
-    )
-    return info
-
-
 def inspect_json(path: Path) -> dict[str, Any]:
     info: dict[str, Any] = {
         "path": path.as_posix(),
@@ -365,7 +246,7 @@ def classify_and_inspect(files: list[Path]) -> tuple[list[dict], list[dict], lis
     suspicious: list[str] = []
     for p in files:
         ext = p.suffix.lower()
-        if is_suspicious_name(p.name) and ext in {".xlsx", ".xls", ".csv"}:
+        if is_suspicious_name(p.name) and ext in DATA_EXTS:
             suspicious.append(p.as_posix())
         if ext == ".pdf":
             doc_candidates.append(inspect_pdf(p))
@@ -375,12 +256,8 @@ def classify_and_inspect(files: list[Path]) -> tuple[list[dict], list[dict], lis
             doc_candidates.append(inspect_text_file(p))
         elif ext in LEGACY_DOC_EXTS:
             doc_candidates.append(inspect_legacy_doc(p))
-        elif ext == ".xlsx":
-            data_candidates.append(inspect_xlsx(p))
-        elif ext == ".xls":
-            data_candidates.append(inspect_xls(p))
-        elif ext in {".csv", ".tsv"}:
-            data_candidates.append(inspect_csv(p))
+        elif ext in {".xlsx", ".xls", ".csv", ".tsv"}:
+            data_candidates.append(inspect_table(p))
         elif ext == ".json":
             data_candidates.append(inspect_json(p))
     return doc_candidates, data_candidates, suspicious
@@ -461,6 +338,7 @@ def build_input_manifest(
             "encoding",
             "sep",
             "sample_cols",
+            "rows_sampled",
             "top_level",
         ):
             if key in info:
@@ -618,10 +496,16 @@ def write_report(report: dict[str, Any], root: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = report.pop("_input_manifest_payload", None)
     if isinstance(manifest, dict):
-        (out_dir / "input_manifest.json").write_text(
-            json.dumps(manifest, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        # A status check must not invalidate the entire run for a clock tick.
+        # Always inspect inputs again; retain the exact old bytes only on equality.
+        path = out_dir / "input_manifest.json"
+        try:
+            previous = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            previous = None
+        if (not isinstance(previous, dict) or not previous.get("generated_at")
+                or previous != {**manifest, "generated_at": previous["generated_at"]}):
+            path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     out_file = out_dir / "preflight_report.json"
     out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return out_file

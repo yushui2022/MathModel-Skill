@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import sys
 from datetime import datetime
@@ -14,7 +13,7 @@ from result_contract_templates import metric_templates, result_type, suggested_t
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_SCRIPTS = SCRIPT_DIR.parents[1] / "data-cleaning-and-visualization" / "scripts"
 sys.path.insert(0, str(DATA_SCRIPTS))
-from data_inputs import current_cleaned_files
+from data_inputs import current_cleaned_files, current_cleaning_report, project_path, validate_handoff
 
 
 BASE_DIR = Path.cwd().resolve()
@@ -309,7 +308,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from data_inputs import current_cleaned_files
+from data_inputs import current_cleaned_files, identifier_candidate, read_cleaned_csv
 from modeling_tools import load_current_dataset, regression_baseline
 from validation_tools import backtest_regression
 from solver_evidence import solve_linear_problem
@@ -425,12 +424,7 @@ def find_cleaned_csv_files() -> list[Path]:
 
 
 def read_dataframe(path: Path) -> pd.DataFrame:
-    for encoding in ("utf-8-sig", "utf-8", "gbk", "gb18030"):
-        try:
-            return pd.read_csv(path, encoding=encoding)
-        except Exception:
-            continue
-    raise RuntimeError(f"Unable to read CSV: {path}")
+    return read_cleaned_csv(path)
 
 
 def load_first_dataset(question: dict | None = None) -> tuple[pd.DataFrame | None, Path | None]:
@@ -444,6 +438,8 @@ def load_first_dataset(question: dict | None = None) -> tuple[pd.DataFrame | Non
 def numeric_frame(df: pd.DataFrame) -> pd.DataFrame:
     converted = pd.DataFrame()
     for col in df.columns:
+        if identifier_candidate(str(col), df[col]):
+            continue
         values = pd.to_numeric(df[col], errors="coerce")
         if values.notna().sum() >= max(2, int(len(df) * 0.5)):
             converted[str(col)] = values
@@ -862,6 +858,9 @@ def run_general(question: dict[str, Any], df: pd.DataFrame, source_path: Path) -
 
 
 def run_question_scaffold(question: dict[str, Any]) -> int:
+    if question.get("additional_sources") or question.get("no_table_reason"):
+        raise ValueError("Write task-specific modeling code for joins or a non-tabular question; "
+                         "the single-table scaffold cannot resolve it")
     df, source_path = load_first_dataset(question)
     if df is None or source_path is None:
         return no_data_result(question)
@@ -1505,8 +1504,11 @@ def main() -> int:
     visualization_plan = load_json(VISUALIZATION_PLAN_FILE)
     questions = load_questions(model_route)
     try:
-        cleaned_files = find_cleaned_csv_files()
-    except (ValueError, OSError, KeyError, TypeError) as exc:
+        report = current_cleaning_report(BASE_DIR)
+        if DATA_PLAN_FILE.exists() or (OUTPUT_DIR / "preflight_report.json").exists():
+            validate_handoff(BASE_DIR, report)
+        cleaned_files = [project_path(BASE_DIR, item["cleaned_output"]) for item in report["datasets"]]
+    except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
         print(f"[FAIL] Run data cleaning before building modeling code: {exc}")
         return 1
 

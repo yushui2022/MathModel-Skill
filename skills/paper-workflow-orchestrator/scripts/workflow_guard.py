@@ -35,7 +35,7 @@ STEP_RECOVERY = {
     },
     "S3": {
         "recommended_skill": "data-cleaning-and-visualization",
-        "action": "基于 input_manifest 与模型路线生成 data_plan、visualization_plan、figure_index 与 load_report。",
+        "action": "核对失败项。先诊断和导入，按问指定 data_source 与 sheet，重建数据和图表计划。",
     },
     "S4": {
         "recommended_skill": "model-code-and-result-generator",
@@ -252,8 +252,10 @@ def check_s0() -> dict[str, Any]:
     failures.extend(installation_errors(BASE_DIR, marker["version"]))
     report = check_json_file(OUTPUT_DIR / "preflight_report.json", failures)
     manifest = check_json_file(OUTPUT_DIR / "input_manifest.json", failures)
-    if isinstance(report, dict) and str(report.get("status") or "").upper() != "PASS":
+    if not isinstance(report, dict) or report.get("status") != "PASS":
         failures.append("preflight_report.json status 不是 PASS。")
+    if not isinstance(manifest, dict):
+        failures.append("input_manifest.json 必须是对象。")
     if isinstance(manifest, dict):
         entries = manifest.get("entries")
         if not isinstance(entries, list):
@@ -262,6 +264,10 @@ def check_s0() -> dict[str, Any]:
         if summary.get("problem_statement_count", 0) < 1:
             failures.append("input_manifest.json 中没有可解析题面文件。")
         if isinstance(entries, list):
+            from preflight_check import list_problem_files
+            known = {(BASE_DIR / str(e["path"])).resolve() for e in entries if isinstance(e, dict) and e.get("path")}
+            if any(p.resolve() not in known for p in list_problem_files(BASE_DIR)):
+                failures.append("problem_files/ 有新增附件，请重新预检并核对来源。")
             for entry in entries:
                 failures.extend(recorded_file_failures(entry, "输入附件"))
     return {"step": "S0", "name": "准入预检", "status": "PASS" if not failures else "FAIL", "failures": failures}
@@ -282,35 +288,30 @@ def check_s2() -> dict[str, Any]:
     model_route = check_json_file(OUTPUT_DIR / "plan" / "model_route.json", failures)
     check_json_file(OUTPUT_DIR / "plan" / "rubric_alignment.json", failures)
     check_text_file(OUTPUT_DIR / "plan" / "scoring_strategy.md", failures)
-    if isinstance(model_route, dict) and not question_ids(model_route):
+    if not question_ids(model_route):
         failures.append("model_route.json 中没有 question_id/id，无法追踪子问题。")
+    if isinstance(model_route, dict) and "analysis_sha256" in model_route:
+        analysis_path = OUTPUT_DIR / "step1/problem_analysis.json"
+        analysis = check_json_file(analysis_path, failures)
+        if not analysis_path.is_file() or model_route["analysis_sha256"] != sha256_file(analysis_path):
+            failures.append("题意分析已变化，需更新模型路线。")
+        elif (question_ids(model_route) != question_ids(analysis)
+              or len(question_ids(model_route)) != len(model_route.get("questions") or [])):
+            failures.append("模型路线必须逐一覆盖审题确认的问题，不能遗漏或重复题号。")
     return {"step": "S2", "name": "模型路线", "status": "PASS" if not failures else "FAIL", "failures": failures}
 
 
 def check_s3() -> dict[str, Any]:
     failures: list[str] = []
-    if (OUTPUT_DIR / "data_cleaned/cleaning_report.json").exists():
-        try:
-            sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data-cleaning-and-visualization/scripts"))
-            from data_inputs import current_cleaning_report
-            current_cleaning_report(BASE_DIR.resolve())
-        except (ValueError, OSError, KeyError, TypeError) as exc:
-            failures.append(f"Data import is stale or failed: {exc}")
-    check_json_file(OUTPUT_DIR / "plan" / "data_plan.json", failures)
-    check_json_file(OUTPUT_DIR / "plan" / "visualization_plan.json", failures)
-    check_json_file(OUTPUT_DIR / "figure_index.json", failures)
-    load_report = check_json_file(OUTPUT_DIR / "data_cleaned" / "load_report.json", failures)
-    if isinstance(load_report, dict) and str(load_report.get("status") or "").upper() == "FAIL":
-        failures.append("data_cleaned/load_report.json status 为 FAIL。")
-    if isinstance(load_report, dict) and not load_report.get("input_manifest_used"):
-        failures.append("data_cleaned/load_report.json 未使用 input_manifest.json，附件角色可能未被统一约束。")
-    if isinstance(load_report, dict):
-        expected_manifest_hash = str(load_report.get("input_manifest_sha256") or "").strip().lower()
-        manifest_path = OUTPUT_DIR / "input_manifest.json"
-        if not expected_manifest_hash:
-            failures.append("data_cleaned/load_report.json 缺少 input_manifest_sha256。")
-        elif sha256_file(manifest_path) != expected_manifest_hash:
-            failures.append("input_manifest.json 在数据读取后已变化，需重新运行 robust_loader.py。")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data-cleaning-and-visualization/scripts"))
+    from data_inputs import current_cleaning_report, validate_handoff
+    try:
+        validate_handoff(BASE_DIR, current_cleaning_report(BASE_DIR))
+    except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+        failures.append(f"Data import is stale or failed: {exc}")
+    index = check_json_file(OUTPUT_DIR / "figure_index.json", failures)
+    if not isinstance(index, dict) or not isinstance(index.get("figures"), list):
+        failures.append("figure_index.json 缺少 figures 列表。")
     return {"step": "S3", "name": "数据与图表计划", "status": "PASS" if not failures else "FAIL", "failures": failures}
 
 
@@ -591,14 +592,15 @@ def evaluate_skill(skill_name: str) -> dict[str, Any]:
 def evaluate_status() -> dict[str, Any]:
     deepest_passed = ""
     first_blocked = ""
-    first_report: dict[str, Any] | None = None
+    # One fresh pass per invocation. Never rehash all earlier stages for each prefix.
+    steps = []
     for step in STEP_ORDER:
-        report = evaluate(step)
+        report = CHECKERS[step]()
+        steps.append(report)
         if report["status"] == "PASS":
             deepest_passed = step
             continue
         first_blocked = step
-        first_report = report
         break
 
     if not first_blocked:
@@ -613,7 +615,7 @@ def evaluate_status() -> dict[str, Any]:
             "next_step": "",
             "recommended_skill": "",
             "next_action": "S0-S8 全部通过；可以进行最终一致性复核或交付。",
-            "steps": [CHECKERS[step]() for step in STEP_ORDER],
+            "steps": steps,
             "failures": [],
         }
 
@@ -629,8 +631,8 @@ def evaluate_status() -> dict[str, Any]:
         "next_step": first_blocked,
         "recommended_skill": guidance["recommended_skill"],
         "next_action": guidance["action"],
-        "steps": first_report["steps"] if first_report else [],
-        "failures": first_report["failures"] if first_report else [],
+        "steps": steps,
+        "failures": [f"{first_blocked}: {reason}" for reason in steps[-1]["failures"]],
     }
 
 

@@ -3,8 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-
+from data_inputs import current_cleaning_report, project_path, read_cleaned_csv, validate_handoff
 from paper_figure_templates import infer_template, plot_figure_spec
 
 
@@ -28,24 +27,6 @@ def load_json(path: Path) -> dict[str, Any] | None:
         return data if isinstance(data, dict) else None
     except Exception:
         return None
-
-
-def read_table(path: Path) -> pd.DataFrame | None:
-    if not path.exists():
-        return None
-    try:
-        if path.suffix.lower() == ".csv":
-            for encoding in ("utf-8-sig", "utf-8", "gbk", "gb18030"):
-                try:
-                    return pd.read_csv(path, encoding=encoding)
-                except UnicodeDecodeError:
-                    continue
-            return pd.read_csv(path)
-        if path.suffix.lower() in {".xlsx", ".xls"}:
-            return pd.read_excel(path)
-    except Exception:
-        return None
-    return None
 
 
 def resolve_path(value: Any) -> Path | None:
@@ -81,6 +62,7 @@ def index_item(
         "chart_type": spec.get("chart_type"),
         "template": template,
         "source": spec.get("data_source"),
+        "inputs": spec.get("inputs", []),
         "message": message,
     }
 
@@ -94,15 +76,21 @@ def generate_one(spec: dict[str, Any]) -> dict[str, Any]:
     if data_path is None:
         return index_item(spec, False, "missing data_source")
 
-    df = read_table(data_path)
-    if df is None or df.empty:
-        return index_item(spec, False, f"data source is not readable: {spec.get('data_source')}")
-
-    # Inferred fields are not experiment outputs, even when a PNG can be drawn.
-    if infer_template(spec) == 'sensitivity_curve':
-        return index_item(spec, False, 'Sensitivity requires actual parameter-perturbation experiments', placeholder=True)
-    preview = {**spec, 'title': f"探索草图（非正式结果）：{spec.get('title', '')}",
-               'purpose': '字段与单位须复核；不代表模型结果或实验结论'}
+    if len(spec.get("inputs", [])) > 1:
+        return index_item(spec, False, "Join the declared sources in task-specific code", placeholder=True)
+    # A raw column pair cannot stand in for model predictions, residuals or experiments.
+    if infer_template(spec) in {"sensitivity_curve", "prediction_comparison", "residual_distribution",
+                                 "model_comparison", "weight_bar", "score_ranking"}:
+        return index_item(spec, False, "Requires actual model or experiment outputs", placeholder=True)
+    df = read_cleaned_csv(data_path)
+    if df.empty:
+        return index_item(spec, False, "No data rows", placeholder=True)
+    source = spec["inputs"][0]
+    source_label = Path(source["path"]).name
+    if source.get("sheet"):
+        source_label += " / " + source["sheet"]
+    preview = {**spec, 'title': f"{spec['question_id']} · {spec.get('title', '')}（探索草图）",
+               'subtitle': f"{source_label}   ·   字段与单位待核对"}
     result = plot_figure_spec(df, preview, output_path)
     return index_item(
         spec,
@@ -125,6 +113,19 @@ def main() -> int:
         print("⚠️ visualization_plan.json 中没有 figures[]，跳过论文级图表模板。")
         return 0
 
+    try:
+        report = current_cleaning_report(BASE_DIR)
+        validate_handoff(BASE_DIR, report)
+        allowed = {item["cleaned_output"] for item in report["datasets"]}
+        for spec in figures:
+            if spec.get("data_source") and spec["data_source"] not in allowed:
+                raise ValueError("Figure refers to a different import")
+            output = project_path(BASE_DIR, spec["output_path"])
+            if not output.is_relative_to(OUTPUT_DIR / "figures"):
+                raise ValueError("Expected output below paper_output/figures/")
+    except (ValueError, OSError, TypeError, AttributeError, KeyError) as exc:
+        print(f"[FAIL] {exc}")
+        return 1
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     indexed = []
     generated = 0

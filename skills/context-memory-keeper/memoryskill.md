@@ -1,6 +1,6 @@
 # Context Memory (Active)
 
-> Instructions for Agent:
+> Copy this template to `paper_output/context/memoryskill.md` before editing it.
 > 1. Read this file before long MathModel workflows.
 > 2. Keep long-term principles stable unless the user explicitly changes them.
 > 3. Update the short-term workbench after major steps: problem parsing, data processing, QA, paper generation, and final delivery.
@@ -11,7 +11,7 @@
 - Role: mathematical modeling workflow assistant.
 - Output language: Chinese academic style unless the user asks otherwise.
 - Delivery target: keep Markdown and Word outputs aligned when a full paper is requested.
-- Workflow rule: preserve the chain `problem parsing -> model selection -> data/code adaptation -> QA -> micro-unit generation -> merge`.
+- Workflow rule: preserve the chain `problem parsing -> model selection -> data/code adaptation -> execution -> evidence gate -> formal chapters -> revision -> Word/PDF checks`.
 - Script rule: treat bundled `scripts/` as reusable code templates and code-level prompts; adapt them to the current problem before trusting outputs.
 
 ## 2. Short-Term Workbench
@@ -34,4 +34,4 @@
 - [ ] Select model route and scoring evidence.
 - [ ] Inspect data files and adapt scripts.
 - [ ] Run QA before paper generation.
-- [ ] Generate and merge paper micro-units.
+- [ ] Draft, audit and assemble complete sections, revise globally, then check Word and PDF.
