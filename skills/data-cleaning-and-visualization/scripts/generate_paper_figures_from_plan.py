@@ -85,11 +85,11 @@ def generate_one(spec: dict[str, Any]) -> dict[str, Any]:
     df = read_cleaned_csv(data_path)
     if df.empty:
         return index_item(spec, False, "No data rows", placeholder=True)
-    source = spec["inputs"][0]
+    source = (spec.get("inputs") or [{"path": data_path.name}])[0]
     source_label = Path(source["path"]).name
     if source.get("sheet"):
         source_label += " / " + source["sheet"]
-    preview = {**spec, 'title': f"{spec['question_id']} · {spec.get('title', '')}（探索草图）",
+    preview = {**spec, 'title': f"{spec['question_id']} · {spec.get('title', '')}（探索草图，非正式结果）",
                'subtitle': f"{source_label}   ·   字段与单位待核对"}
     result = plot_figure_spec(df, preview, output_path)
     return index_item(
